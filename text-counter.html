@@ -127,7 +127,7 @@ main > section:not([style]) h2,main > section:not([style]) h3{line-height:1.3;ov
 <h3>What each result means</h3>
 <ul>
 <li><strong>Words:</strong> groups of text separated by one or more spaces, tabs or line breaks. Repeated spaces do not create extra words.</li>
-<li><strong>Characters:</strong> individual Unicode characters, including spaces and line breaks. A visible emoji is counted as one character where it is represented by a single Unicode sequence.</li>
+<li><strong>Characters:</strong> Unicode code points, including spaces and line breaks. Some combined emoji or accented sequences contain multiple code points and may therefore count as more than one.</li>
 <li><strong>Characters without whitespace:</strong> characters remaining after spaces, tabs and line breaks are removed.</li>
 <li><strong>Sentences:</strong> groups ending in a period, question mark or exclamation mark when followed by whitespace or the end of the text. Abbreviations and decimal numbers may affect this estimate.</li>
 <li><strong>Paragraphs:</strong> non-empty text blocks separated by a blank line.</li>
