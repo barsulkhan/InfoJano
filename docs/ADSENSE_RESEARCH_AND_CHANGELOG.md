@@ -280,3 +280,10 @@ A web retrieval of `https://infojano.com/` and `https://infojano.com/text-counte
 - Outstanding blockers: wait/check the Pages deployment run; retest live content after deployment; run actual browser tests for the five calculator flows; test the privacy link and regional consent messages; verify ads.txt/site status inside the owner's AdSense Sites dashboard.
 - Rollback: not applicable (documentation/verification only).
 - Additional official references reviewed: Google CMP setup https://support.google.com/adsense/answer/7670013?hl=en ; certified CMP requirements for EEA/UK/Switzerland https://support.google.com/adsense/answer/13554116?hl=en
+
+
+### Deployment queue recheck — 29 Nov 2026
+- After the verification notes were committed, the dynamic Pages run for `6e801e43ca782bd8f136513788b23dec6ac1540e` changed from pending to **completed / cancelled**.
+- The next dynamic Pages run for research-log commit `e9c4fcdd4b8f4e78a589633618f92f98566986a3` was **pending**, and the subsequent run for handoff commit `083121c763d4f41dcc71c94e8362f30aedea92e9` was **queued** at the latest check.
+- Earlier adjacent Pages runs were also cancelled. This suggests commits are superseding/cancelling one another while deployment requests queue; it does not establish a successful production deploy. Wait for the newest run to complete successfully, then re-fetch live content.
+- Latest run links: https://github.com/barsulkhan/InfoJano/actions/runs/46220556275 and https://github.com/barsulkhan/InfoJano/actions/runs/46220551549
