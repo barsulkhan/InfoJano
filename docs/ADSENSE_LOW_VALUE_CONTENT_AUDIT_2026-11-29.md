@@ -224,3 +224,14 @@ The code requests latest rates from `https://open.er-api.com/v6/latest/{base}`, 
 The sampled Indian Number-to-Words source accepts an optional negative sign and up to two decimal places, selects Indian or international grouping, and supports plain/currency/cheque output modes. The short satellite pages should explain their own supported grouping, currency, decimal and cheque behavior rather than rely on repeated generic copy.
 
 No application files were changed during this source pass.
+
+
+## 17. Public-page text verification — 29 November 2026
+
+A fresh public-page text fetch was also performed for the homepage, Text Counter and Currency Converter:
+
+- Homepage: the rendered text confirms seven short “Useful Guides”, each mostly a definition/formula plus one short practical note. The About section contains a generic platform description and a short three-step “See it / Tap it / Get it done” explanation. The page lists 24 popular tools and a larger “Explore All Tools” list.
+- Text Counter: the public page confirms the repetitive “Online Text Count, Character and Sentence Counter” section and the phrase “character sentence”. The public text contains no visible FAQ section.
+- Currency Converter: the public text snapshot still shows “Fetching…”, “Loading rate…”, “Updating…” and “Loading comparison…”. This is a crawler-rendered snapshot and does not execute/verify the browser's asynchronous JavaScript network requests; it is not proof that the live API is broken.
+
+The public Privacy Policy URL could not be fetched by the page-text viewer in this pass; repository source was inspected instead. No live browser/device interaction test was available.
