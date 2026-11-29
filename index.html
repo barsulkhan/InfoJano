@@ -2198,43 +2198,34 @@ html body header.header .nav button.nav-search{background:#eaf5ff!important;colo
   .bottom-nav { bottom: calc(9px + env(safe-area-inset-bottom)) !important; }
 }
 </style>
-<!-- AI Assistant: temporarily paused until the external service and privacy controls are verified. -->
+<!-- AI Assistant: paused until the external service and privacy protections are verified. -->
 <style>
-  .ai-chat-btn {
-    position: fixed; bottom: 20px; right: 20px;
-    background: linear-gradient(135deg, #0876e8, #19c8f5);
-    color: white; border: none; border-radius: 50px;
-    padding: 15px 25px; font-size: 16px; font-weight: bold;
-    cursor: pointer; box-shadow: 0 10px 20px rgba(8, 118, 232, 0.4);
-    z-index: 1000; transition: transform 0.3s;
+  .ai-service-notice {
+    max-width: 980px;
+    margin: 18px auto 24px;
+    padding: 16px 18px;
+    border: 1px solid #dbe7f5;
+    border-radius: 14px;
+    background: #f8fafc;
+    color: #334155;
+    font-size: 14px;
+    line-height: 1.6;
   }
-  .ai-chat-btn:hover { transform: scale(1.05); }
-  .ai-chat-container {
-    position: fixed; bottom: 80px; right: 20px;
-    width: min(350px, calc(100vw - 28px)); min-height: 190px;
-    background: #fff; border-radius: 20px;
-    box-shadow: 0 15px 35px rgba(0,0,0,0.2);
-    display: none; flex-direction: column;
-    z-index: 1000; overflow: hidden; border: 1px solid #e0e0e0;
+  .ai-service-notice h2 {
+    margin: 0 0 6px;
+    color: #172033;
+    font-size: 17px;
   }
-  .ai-chat-container.active { display: flex; }
-  .ai-chat-header {
-    background: #0876e8; color: white; padding: 15px;
-    display: flex; justify-content: space-between; align-items: center;
+  .ai-service-notice p { margin: 0; }
+  .ai-service-notice a { color: #075fc4; font-weight: 700; }
+  @media (max-width: 700px) {
+    .ai-service-notice { margin: 14px 12px 20px; }
   }
-  .ai-chat-header h3 { margin: 0; font-size: 18px; }
-  .ai-chat-close { background: none; border: none; color: white; font-size: 20px; cursor: pointer; }
-  .ai-chat-notice { margin: 0; padding: 18px; color: #334155; font-size: 14px; line-height: 1.6; background: #f8fafc; }
-  .ai-chat-notice a { color: #075fc4; font-weight: 700; }
 </style>
-<button class="ai-chat-btn" type="button" aria-controls="ij-ai-chat" aria-expanded="false" onclick="const panel=document.getElementById('ij-ai-chat');panel.classList.toggle('active');this.setAttribute('aria-expanded',panel.classList.contains('active')?'true':'false')">💬 AI Assistant</button>
-<div class="ai-chat-container" id="ij-ai-chat" role="dialog" aria-label="InfoJano AI Assistant">
-  <div class="ai-chat-header">
-    <h3>InfoJano AI</h3>
-    <button class="ai-chat-close" type="button" aria-label="Close AI Assistant" onclick="document.getElementById('ij-ai-chat').classList.remove('active');document.querySelector('.ai-chat-btn').setAttribute('aria-expanded','false')">✖</button>
-  </div>
-  <p class="ai-chat-notice">The AI Assistant is temporarily unavailable while we verify the external service, security and privacy protections. <strong>This page does not currently send your prompts to an AI provider.</strong> For help, please use our <a href="contact.html">Contact page</a>.</p>
-</div>
+<section class="ai-service-notice" aria-labelledby="ai-service-notice-title" role="status">
+  <h2 id="ai-service-notice-title">AI Assistant temporarily unavailable</h2>
+  <p>We have temporarily paused the AI Assistant while we verify the external service, security and privacy protections. This page does not currently send prompts to an AI provider. For help, please use our <a href="contact.html">Contact page</a>.</p>
+</section>
 <script src="site-footer.js" defer></script>
 </body>
 </html>
