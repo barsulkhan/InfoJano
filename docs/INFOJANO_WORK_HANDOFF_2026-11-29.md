@@ -227,3 +227,29 @@ Section 10-এর প্রথম সংশোধনের পর targeted struc
 - PR #401-এর latest source commit `dc38d8dc2e4c69938ccb173828313d59d2be7b3b`; Open PR, not merged; ১৩ files, 386 additions, 5 deletions; mergeable=true (শেষ যাচাইয়ে)।
 - এই source commit-এর workflows: APK Build `46288216858` in_progress; Social QR Browser Tests `46288216866` in_progress; Global footer QA `46288216891` success। Final result নতুন করে যাচাই করতে হবে।
 - Handoff update commit এই source commit-এর পরে হতে পারে; source files অপরিবর্তিত থাকলে উপরোক্ত source-level checks একই থাকবে।
+
+
+## 12. সর্বশেষ QA সম্পন্ন — 2026-11-29
+
+### PR #401 latest verified head
+- সর্বশেষ যাচাইকৃত head: `f7dccb099ef77885dbc0a6785f1cf82afdbcaabe`; PR #401 এখনও open, not merged।
+- PR #401-এর ১২টি HTML source file-এ targeted structural pairing check: ১২/১২ balanced; কোনো `section`, `article`, `main`, `div` mismatch/unclosed tag পাওয়া যায়নি। এটি পূর্ণ HTML5 validation নয়।
+- PR #401-এর তিনটি workflow-ই এই head-এ completed:
+  - APK Build run `46288261435`: success। APK build ও package-count verification success; workflow artifact upload success; release publish step skipped (workflow run context-এ release প্রকাশ হয়নি)।
+  - Social QR Browser Tests run `46288261473`: success; Chromium desktop/mobile test step success; Playwright report/traces upload success।
+  - Global footer QA run `46288261454`: success; shared footer coverage ও privacy entry point validation success।
+- APK artifact: `InfoJano-Tool-APKs`, artifact ID `15320379939`, size 987,914 bytes; expiry 2026-12-29T17:15:05Z।
+- এই workflow ফলাফলগুলো কেবল উল্লিখিত PR head-এর জন্য। Live production deployment বা AdSense approval বোঝায় না।
+
+### OpenSEO audit read-only recheck
+- Project: InfoJano SEO (`infojano.com`); audit `706e744a-f1ec-41a9-9dc1-72c119896ce7` completed।
+- ৫০/৫০ page crawl; stop reason `crawl-page-limit`; আরও ৭৭টি discovered URL crawl হয়নি।
+- ৫০টি crawled page-এ একমাত্র reported issue: crawl-page-limit warning। Lighthouse 0/0; তাই performance/Core Web Vitals score নেই।
+- AI visibility tracker configured নয়; কোনো saved prompt/run নেই। নতুন tracker বা paid answer collection শুরু করা হয়নি।
+- Saved SEO reports নেই। কোনো OpenSEO project context পরিবর্তন করা হয়নি।
+
+### এখনকার অবস্থা / সীমা
+- PR #401-এর APK build ও দুই QA workflow শেষ এবং success।
+- PR #401 এখনও open; merge/deploy হয়নি। PR #402 untouched এবং open; তার close/merge বা পরিবর্তনের জন্য আলাদা অনুমতি দরকার।
+- Remaining SEO crawl coverage পেতে robots.txt/config বদলানো, বড় crawl বা নতুন paid AI visibility tracking শুরু করা হয়নি।
+- কোনো Privacy Policy factual edit, AdSense review submission, DNS/hosting/config, CSS/JS বা calculator logic পরিবর্তন হয়নি।
