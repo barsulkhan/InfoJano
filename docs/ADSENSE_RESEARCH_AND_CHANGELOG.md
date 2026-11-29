@@ -207,3 +207,32 @@ Added disclosure that AI Assistant is paused; described that the previous implem
 - Post-merge GitHub source fetch verified: `index.html` no longer contains the old DeepSeek Worker endpoint and contains the paused AI notice; `text-counter.html` contains the FAQ and Unicode code-point count; `privacy-policy.html` contains the AI disclosure and updated date; `sitemap.xml` and `sitemap.txt` no longer include the 33 satellite URLs; main English `number-to-words.html` and `percentage.html` remain indexable.
 - No GitHub Actions workflow runs were returned for the merge commit. This repository may use GitHub Pages' built-in deployment, but deployment status was not confirmed here.
 - Live website verification, Googlebot recrawl, Search Console URL inspection and AdSense review remain outstanding. Do not claim the site is live with these changes until an actual production fetch confirms it.
+
+## 8. Additional privacy-policy and production-snapshot review — 29 Nov 2026
+
+### Additional official Google guidance reviewed
+
+- Google AdSense Help — Required content: https://support.google.com/adsense/answer/1348695?ctx=as2
+- Google Publisher Policies — Privacy disclosures: https://support.google.com/publisherpolicies/answer/10437794?hl=en
+- Google — How Google uses information from partner sites/apps: https://policies.google.com/technologies/partner-sites?hl=en-IN
+
+Key requirements include disclosing Google's and other third-party advertising cookies/technologies, data use and sharing, and providing users with relevant privacy choices/opt-out information. Requirements can depend on region, consent and account setup.
+
+### Source-level checks
+
+- `privacy-policy.html` includes Google AdSense, cookies/identifiers, third-party ad vendors, Ads Settings, Google partner-site data-use information, and references to Privacy & Messaging.
+- `site-footer.js` adds a “Privacy and cookie settings” link and calls the Google Privacy & Messaging revocation API when available. It includes a fallback status if the API cannot load.
+- `ads.txt` contains a Google seller record for publisher ID `pub-2908196513377151`.
+- `robots.txt` allows crawling and references `https://infojano.com/sitemap.xml`.
+- These are source-level observations only. They do not confirm that a live consent message appears in every required region, that the revocation control works in a real browser, or that the ads.txt record is recognized by Google's crawler.
+
+### Public website fetch after merge
+
+A web retrieval of `https://infojano.com/` and `https://infojano.com/text-counter.html` still returned the older visible About text, AI chat input and Text Counter explanatory section. The repository `main` source already contains the updated versions. This may reflect deployment delay or crawler/cache behavior; the cause is not established. Therefore production deployment is **not verified**. Recheck with a normal browser and a fresh HTTP fetch before stating the changes are live.
+
+### Next steps added
+
+1. Confirm GitHub Pages deployment source/status and whether the merged commit has propagated.
+2. Once propagated, verify live homepage About and paused AI notice, Text Counter FAQ/labels, Privacy Policy, and sitemap contents in a normal browser and fresh HTTP fetch.
+3. Test the footer privacy-settings revocation link in a browser and test consent behavior in relevant regions without assuming the account configuration.
+4. Confirm the publisher ID and ads.txt status against the owner's AdSense account; do not assume the source file's presence means Google has approved it.
