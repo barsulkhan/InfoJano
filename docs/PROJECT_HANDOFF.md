@@ -218,3 +218,13 @@
 - The main English Number-to-Words and Percentage pages remain indexable. 33 satellite pages remain in source but have noindex and are omitted from both sitemaps; do not describe them as deleted.
 - Homepage AI Assistant prompt submission has been paused because the prior external Worker/provider and retention practices could not be verified. Do not re-enable until security, provider, data handling and privacy disclosures are checked.
 - Static source checks are not browser/runtime tests. Clearly state what has and has not been tested.
+
+## 2026-11-29 — AdSense remediation merged
+
+- PR #391 successfully squash-merged to `main`: https://github.com/barsulkhan/InfoJano/pull/391
+- Merge commit: `ce4caa63e0b6df26f99f2b042f8ad312d28a8c3a`.
+- Official policy research, file-by-file work log, validation limits and next tasks: `docs/ADSENSE_RESEARCH_AND_CHANGELOG.md`.
+- Post-merge source verification: homepage AI Worker endpoint absent and paused notice present; Text Counter FAQ/Unicode count present; Privacy Policy AI disclosure present; both main English calculators remain indexable; 33 satellite URLs absent from both sitemaps.
+- Hero Banner/Header/Navigation were preserved.
+- Production deployment is not verified; no workflow runs were returned for the merge commit. Do not claim live deployment, Google recrawl or AdSense approval without evidence.
+- Continue only after reviewing the research/change log and official Google guidance relevant to the next issue. Save each completed batch in both this handoff and the research/change log.
