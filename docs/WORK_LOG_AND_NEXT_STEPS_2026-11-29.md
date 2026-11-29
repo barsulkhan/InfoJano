@@ -127,3 +127,22 @@
 4. PT-BR percentage ও discount পেজের query intent, content uniqueness, language targeting এবং internal links বিশ্লেষণ; কোনো copy/metadata/layout পরিবর্তনের আগে অনুমতি নিতে হবে।
 5. Desktop/Android old-host URL references-কে website SEO canonical issue থেকে আলাদা backlog হিসেবে রাখা।
 6. Hero/banner/header/navigation-এ কোনো diff তৈরি করা যাবে না; কোনো সমাধানে এগুলো ছোঁয়া লাগলে কাজ থামিয়ে আগে রিপোর্ট করতে হবে।
+
+
+## 2026-11-29 — দ্বিতীয় ৫০-পেজ crawl-এর ফল
+
+- Audit ID: `4db37347-2bf3-4f0c-95e1-6b098c6c0c6b`; crawl সম্পন্ন হয়েছে: ৫০/৫০ পেজ।
+- নতুন crawl-এর issue report:
+  - Critical crawler finding: `qr-choice.html` থেকে `social-qr-maker.html` internal link-কে 503 দেখিয়েছে।
+  - একই URL-এর জন্য server-error 503 রিপোর্ট হয়েছে।
+  - Warning: page limit-এর কারণে আরও ৭৬টি URL crawl হয়নি।
+  - Info: `index.html`-এর canonical root `/`; এটি প্রত্যাশিত consolidation, আলাদা সমস্যা নয়।
+- এই 503-কে এখনই confirmed live outage বলা যাচ্ছে না: একই সময়ে public page fetch-এ `https://infojano.com/social-qr-maker.html`-এর page content সফলভাবে পাওয়া গেছে; GitHub source file-ও আছে, এবং `qr-choice.html`-এ link target সঠিক। তাই এটি crawler-এর transient 503 / rate-limit false positive হতে পারে। তবে independent HTTP status/header check না হওয়া পর্যন্ত পুরোপুরি resolved বলা যাবে না।
+- `social-qr-maker.html` source-এ একটি old-host reference পাওয়া গেছে; এটি runtime compatibility code, যা hostname `barsulkhan.github.io` হলে `/InfoJano/` asset root ব্যবহার করে। এটি self-canonical নয় এবং অনুমতি ছাড়া সরানো/পরিবর্তন করা হবে না।
+- এই দ্বিতীয় crawl-এও কোনো hero/banner/header/navigation পরিবর্তন করা হয়নি; কোনো application source/config edit করা হয়নি।
+
+### নতুন অগ্রাধিকার
+1. `social-qr-maker.html`-এর live HTTP status তিনবার আলাদা সময়ে পরীক্ষা; 200 থাকলে crawler transient finding হিসেবে close, 5xx থাকলে hosting/server-side diagnosis।
+2. `qr-choice.html` থেকে social QR link-এর browser click test desktop/mobile-এ করা।
+3. বাকি ৭৬টি URL-কে sitemap অনুযায়ী batch-এ crawl করা; crawl cap পাশ কাটাতে robots.txt পরিবর্তন করা হবে না।
+4. পুরোনো host canonical সমস্যা সমাধানের আগে actual redirect status এবং old-host Google property-এর index data সংগ্রহ।
