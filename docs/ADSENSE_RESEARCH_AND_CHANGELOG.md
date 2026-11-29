@@ -287,3 +287,13 @@ A web retrieval of `https://infojano.com/` and `https://infojano.com/text-counte
 - The next dynamic Pages run for research-log commit `e9c4fcdd4b8f4e78a589633618f92f98566986a3` was **pending**, and the subsequent run for handoff commit `083121c763d4f41dcc71c94e8362f30aedea92e9` was **queued** at the latest check.
 - Earlier adjacent Pages runs were also cancelled. This suggests commits are superseding/cancelling one another while deployment requests queue; it does not establish a successful production deploy. Wait for the newest run to complete successfully, then re-fetch live content.
 - Latest run links: https://github.com/barsulkhan/InfoJano/actions/runs/46220556275 and https://github.com/barsulkhan/InfoJano/actions/runs/46220551549
+
+
+## 2026-11-29 — Tool-family consolidation plan
+
+- Owner agreed to the recommended strategy: keep tool functionality available to visitors, retain the main family pages as the primary search pages, and avoid deleting satellite pages.
+- Read-only source inspection confirms `number-to-words.html` already offers number-system, currency/mode, case, bulk conversion, copy/speech/TXT/CSV/print controls; `percentage.html` already offers a mode selector, precision, live calculation, history, copy and share.
+- Specialist pages still need a page-by-page behavior comparison before any feature is integrated or any page is considered redundant. Hindi/Bengali language output, cheque conventions, tax, and other distinct workflows must be preserved where applicable.
+- A detailed decision framework and comparison plan is saved in `docs/TOOL_FAMILY_CONSOLIDATION_PLAN_2026-11-29.md` on branch `docs/tool-family-consolidation-plan-2026-11-29`.
+- No HTML, CSS, JavaScript, sitemap, URL, navigation, Hero Banner, Header, or deployment setting was changed in this batch. The existing 33 noindex pages remain directly accessible; no deletion or visitor-facing disablement was performed.
+- Next step: complete the source-level comparison of the 33 satellite pages, then request approval naming exact code files and behavior before implementing any integration, as required by `PROJECT_RULES.md` and `docs/APPROVED_SITE_BASELINE.md`.
