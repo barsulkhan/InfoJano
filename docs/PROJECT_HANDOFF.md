@@ -316,3 +316,41 @@ Recheck the AdSense audit's previously noted live/source mismatch without changi
 - Final GSC daily data available through 26 Nov: impressions dropped from 1,147 (18 Nov) to 3 (25 Nov) and 0 (26 Nov); the last ~3 days may be incomplete. Brazil 28-day row: 3,796 impressions / 1 click; India: 1,070 / 5. Cause is not established.
 - AdSense account-side Sites/Policy Center, ads.txt authorization and CMP settings remain unverified. Lighthouse attempt returned INSUFFICIENT_CREDITS; no scores or Core Web Vitals are available.
 - No website code, DNS, Cloudflare, hosting, redirect, AdSense or deployment settings changed. Only documentation was updated. Full evidence and remaining steps are in the AdSense readiness audit (docs/ADSENSE_APPROVAL_READINESS_AUDIT_2026-11-29.md).
+
+## 29 November 2026 — Search Console freshness and legacy-host audit
+
+### Search Console freshness
+- Rechecked the connected Google account and project binding: InfoJano remains correctly bound to `sc-domain:infojano.com`; permission is `siteOwner`; reconnect is not required; API is enabled. The old `https://barsulkhan.github.io/InfoJano/` URL-prefix property is separate and is not the selected InfoJano property.
+- Fresh final-state Performance query for 2026-11-20 through 2026-11-26 returned:
+  - Nov 20: 832 impressions, 0 clicks
+  - Nov 21: 498 impressions, 1 click
+  - Nov 22: 396 impressions, 2 clicks
+  - Nov 23: 352 impressions, 1 click
+  - Nov 24: 200 impressions, 0 clicks
+  - Nov 25: 3 impressions, 0 clicks
+  - Nov 26: 0 impressions, 0 clicks
+- The OpenSEO/GSC connector explicitly warns that the last ~3 days may be incomplete. Google Search Console's official Performance help says collected data is usually available after 2–3 days and the newest data can be preliminary. Therefore a report ending on Nov 26 when checked on Nov 29 is consistent with normal reporting lag; it is not by itself evidence of a site outage or deindexing.
+- Important separate signal: impressions fell sharply from Nov 20–24 to Nov 25–26. This may be a real search visibility change, but the latest two dates are also within the incomplete-data window. Do not claim the cause until later finalized data and query/page/device/country breakdowns are checked.
+- Google URL Inspection confirms crawling is still happening on some affected pages: e.g. business-days-calculator crawled Nov 27 22:10 UTC; qr-choice Nov 27 21:18 UTC; days-between-dates Nov 27 21:41 UTC; passport-id-photo-resizer Nov 26 10:39 UTC. These pages fetched successfully, robots allowed, indexing allowed.
+
+### Legacy GitHub Pages host / canonical conflict
+- Re-inspected 10 known canonical-conflict URLs in two batches. All 10 still report `Duplicate, Google chose different canonical than user`; Google-selected canonical is the corresponding `https://barsulkhan.github.io/InfoJano/<page>`, while declared canonical is `https://infojano.com/<page>`.
+- Sample exact current results: `business-days-calculator.html` last crawled Nov 27; `qr-choice.html` last crawled Nov 27; `days-between-dates-calculator.html` last crawled Nov 27; `passport-id-photo-resizer.html` last crawled Nov 26. Other affected pages include savings, resize-image-to-pixels, resize-image-by-percentage, social-media-image-resizer, print-document-image-resizer and date-duration-calculator.
+- All inspected current-domain pages fetched successfully, with robots allowed and indexing allowed. The user-declared canonicals are on infojano.com. Google's selected canonical remains old-host for these pages, so this is an actual host-consolidation/canonical-selection problem, not merely a Search Console property-selection confusion.
+- Correct the previous handoff's overconfident wording: GitHub's official custom-domain docs describe custom-domain setup and automatic redirects between configured apex/www variants; they do NOT establish that every project-site `github.io/InfoJano/<path>` URL automatically redirects to the custom domain. The old project-host path's current HTTP redirect behavior is still unverified here. Do not claim it redirects unless a real HTTP Location/status test or direct old-property inspection proves it.
+- The connected project cannot inspect old-host URLs while bound to `sc-domain:infojano.com`; the old URL-prefix property is listed as siteOwner but its URL Inspection status has not yet been queried. Do not change the existing project binding. If needed, use a separate diagnostic project/property binding to inspect the old URL-prefix property.
+- Repository search also found old-host URLs hard-coded in app/wrapper build sources: `desktop-app/main.cjs`, `desktop-app/README.md`, `android/app/build.gradle`, `.github/workflows/build-age-apk.yml`, `.github/workflows/build-tool-apks.yml`, and `.github/workflows/build-desktop-apps.yml`. These can make the desktop/Android wrappers open the old host. They are not proof that normal web navigation uses the old host. Do not change these without a separate explicit scope because they affect app builds/navigation.
+- GitHub code search for `audio` and `mp3` in the repository returned no results. If “audio” means a specific file, page, or app behavior, identify the exact URL or observed item before drawing a conclusion; no audio asset/source was located in this search.
+
+### Documentation / change control
+- No website source, canonical, sitemap, DNS, Cloudflare rule, GitHub Pages setting, app wrapper or hosting configuration was changed in this investigation.
+- This entry records the current evidence and limits only. It does not claim a redirect fix, indexing recovery, ranking recovery, or AdSense approval.
+
+### Next actions
+1. Wait until at least Nov 29–30 finalized Performance data is available; then compare the full time series and page/query/device/country breakdown to identify whether the sharp impressions drop persisted.
+2. Inspect the old GitHub Pages URL-prefix property in a separate diagnostic project without changing the existing InfoJano project binding. Inspect homepage plus representative old-host paths and capture status, last crawl and Google canonical.
+3. Perform a direct HTTP test for old-host homepage and affected paths, recording each redirect status, Location header and final URL. If the old host serves duplicate pages instead of redirecting, prepare a narrow and technically supported consolidation plan; do not assume a GitHub Pages `_redirects` file works.
+4. Audit internal links and generated app/wrapper URLs separately. Only change app wrapper URLs after explicit approval for the exact files and expected app effect.
+5. Clarify the user's reference to “audio” with the exact URL/page/file or screenshot if it means something other than old-host URLs appearing in Google.
+6. Continue adding a dated evidence/results/next-actions entry to this handoff after each completed investigation or work batch.
+
