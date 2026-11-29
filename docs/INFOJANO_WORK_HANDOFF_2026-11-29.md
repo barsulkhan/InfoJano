@@ -178,3 +178,34 @@
 - এই handoff আপডেট নিজেও PR #401 branch-এ commit করা হয়েছে; কোনো application source file পরিবর্তন করা হয়নি।
 - SEO audit `706e744a-f1ec-41a9-9dc1-72c119896ce7`: completed, 50/50 pages; crawl-page-limit; Lighthouse 0/0; 77 discovered URLs আগের রিপোর্ট অনুযায়ী crawl হয়নি।
 - পরবর্তী চ্যাটে প্রথমে PR #401 APK run `46287334523`-এর final conclusion দেখবে, তারপর Section 4 checklist-এর বাকি QA ও content/guides task-এ এগোবে।
+
+
+## 10. মালিকের অনুমতিতে HTML structure ও duplicate content সংশোধন — 2026-11-29
+
+ব্যবহারকারীর স্পষ্ট অনুমতি: PR #401-এর `index.html` ও `unit-converter.html`-এর HTML সমস্যা সংশোধন এবং PR #401/#402-এর overlapping content একত্র/duplicate কমানো। অনুমতির সীমা content-only HTML; CSS, JavaScript, calculator logic, tool workflow, assets, configuration, protected workflow, Privacy Policy, merge, close বা deploy অন্তর্ভুক্ত নয়।
+
+### সম্পন্ন পরিবর্তন (সব PR #401 branch-এ)
+- `index.html`: Unit Conversion Basics guide-এর অনুপস্থিত `</article>` যোগ; guides grid-এর শেষে অতিরিক্ত `</article>` সরানো। এতে পরবর্তী guide card-গুলো আলাদা article হিসেবে সঠিক nesting পায়।
+  - Commit: `6fa182e751b18cb2f66ced4a4cd17aa831eb2d8e`
+- `qr-choice.html`: QR static/dynamic destination ব্যাখ্যার duplicate অনুচ্ছেদ বাদ; “Before you publish” checklist-কে নিজস্ব labelled section-এ রাখা; section nesting ঠিক করা। Static বনাম changeable destination-এর মূল ব্যাখ্যা বিস্তারিত guide-এ রাখা হয়েছে।
+  - Commit: `230fa55e25f1eaec6858e7c1d81bc3ef7766211f`
+- `unit-converter.html`: দুটি overlapping conversion-example section একত্র করে একটি স্বতন্ত্র guide রাখা; length, area/volume, mass, temperature এবং result-checking উদাহরণ সংরক্ষণ; malformed empty related-tools section বাদ। Calculator markup ও JavaScript অপরিবর্তিত।
+  - Commit: `6fba4dd6c1a627e75bd98e48c62270c372bb2b29`
+- Savings worked example অপরিবর্তিত রাখা হয়েছে; পুনর্গণনায় 6% effective annual rate, ₹10,000 starting amount, মাস শেষে ₹1,000 contribution, 12 মাসের ফল ₹22,926.53 (প্রায়) — প্রদত্ত উদাহরণের সঙ্গে মেলে।
+- PR #402-এর কোনো ফাইল/branch পরিবর্তন করা হয়নি এবং PR close/merge করা হয়নি। PR #402 এখনও duplicate-content PR হিসেবে open; close করার জন্য আলাদা স্পষ্ট অনুমতি প্রয়োজন।
+
+### QA ও বর্তমান PR অবস্থা
+- পরিবর্তনের পরে PR #401 head: `6fba4dd6c1a627e75bd98e48c62270c372bb2b29`; PR #401 open, not merged; ১৩ files, 355 additions, 5 deletions; mergeable=true।
+- এই head-এ নতুন workflow runs শুরু হয়েছে:
+  - APK Build: `46288101323` — in_progress (শেষ যাচাইয়ে)
+  - Social QR Browser Tests: `46288101296` — in_progress (শেষ যাচাইয়ে)
+  - Global footer QA: `46288101340` — in_progress (শেষ যাচাইয়ে)
+- নতুন head-এর final browser/build ফলাফল এখনও নিশ্চিত নয়। শেষ হওয়ার পর পুনরায় status ও logs যাচাই করতে হবে।
+- Full HTML/browser QA এখনও সম্পন্ন বলে দাবি করা হচ্ছে না।
+- কোনো merge, close, deployment বা AdSense review submission হয়নি।
+
+### পরবর্তী কাজ
+1. উপরোক্ত তিনটি workflow run-এর final conclusion ও প্রয়োজন হলে logs পরীক্ষা।
+2. PR #401-এর সব ১৩টি HTML ফাইলের browser/HTML structural QA সম্পন্ন করা; বিশেষ করে homepage guide nesting, QR choice section structure, Unit Converter related-tools boundary।
+3. PR #402-এর duplicate PR হিসেবে পরবর্তী পদক্ষেপ মালিকের অনুমোদনের অপেক্ষায়।
+4. QA শেষে টুল পেজের বাকি checklist ধরে content audit ও original practical guides-এ অগ্রসর হওয়া।
