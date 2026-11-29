@@ -235,3 +235,14 @@
 - Source check: Privacy Policy contains AdSense/cookie/vendor disclosures and Ads Settings/Google partner-site links; `site-footer.js` adds a privacy-settings revocation link via Google Privacy & Messaging; `ads.txt` contains the Google publisher record; `robots.txt` references the XML sitemap.
 - Public web retrieval after merge still showed the older homepage/About/AI widget and Text Counter text, while GitHub main has the new source. Cause could be deployment delay or crawler/cache behavior; not established. Production is not confirmed live.
 - Next: confirm GitHub Pages deployment source/status, then browser/fresh-HTTP test the live homepage, Text Counter, Privacy Policy, sitemaps and privacy revocation control. Verify consent/ads.txt status with actual account/browser evidence.
+
+
+## 2026-11-29 — First five AdSense/deployment verification checks
+
+- Repository is public, default branch is `main`, and GitHub Pages is enabled. No repository-authored Pages deploy workflow exists; GitHub's dynamic Pages build/deployment run #3471 (ID `46220311881`) for commit `6e801e43ca782bd8f136513788b23dec6ac1540e` was **pending** when checked. The connector did not expose the Pages settings endpoint, so the exact publishing source/branch/folder is still unknown.
+- Public live fetch still returned old homepage About/AI prompt UI and old Text Counter keyword paragraph; main source has the newer content. Production is not verified live.
+- `site-footer.js` uses Google's documented `CONSENT_API_READY` callback and `showRevocationMessage()`; source pattern matches Google's API docs, but no real browser/region/account test was run. This method is documented for EU consent revocation and should not be assumed to cover all regional privacy choices.
+- `ads.txt` has `google.com, pub-2908196513377151, DIRECT, f08c47fec0942fa0`, matching the `ca-pub-2908196513377151` script ID in source. Owner's AdSense account and Google crawler's Authorized status were not available to inspect.
+- Static review only: Number-to-Words, Percentage, Currency Converter, Savings (`savings.html`) and BMR landing page. Currency uses ExchangeRate-API/Frankfurter; savings source includes validation/future-value logic; `bmr-calculator.html` links to `bmi.html?tool=bmr` rather than hosting its own calculator. No runtime/browser test is claimed.
+- No website files or protected Hero Banner/Header/Navigation were changed in this batch. Full evidence and official links are in `docs/ADSENSE_RESEARCH_AND_CHANGELOG.md`.
+- Next: recheck Pages run and live propagation; execute browser-based numeric/API/consent tests; verify AdSense Sites and ads.txt status from owner account evidence.
