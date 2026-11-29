@@ -154,3 +154,52 @@
 - Search Console URL Inspection-এ একই URL **Submitted and indexed**, fetch successful, Google canonical ও declared canonical উভয়ই `https://infojano.com/social-qr-maker.html`।
 - Public page fetch-এ page content-ও পাওয়া গেছে।
 - সিদ্ধান্ত: আগের ৫০-পেজ crawl-এর 503 রিপোর্টটি এই মুহূর্তে **transient crawler finding / false positive হিসেবে ধরা হচ্ছে**, live outage হিসেবে নয়। ভবিষ্যৎ crawl-এ আবার 5xx দেখা গেলে পুনরায় তদন্ত করতে হবে।
+
+
+## 2026-11-29 — একসঙ্গে বর্ধিত SEO / indexing / monetization investigation
+
+### Crawl coverage: ৯টি audit মিলিয়ে
+- মোট ৯টি audit result একত্রে deduplicate করে ৫৬টি distinct URL পাওয়া গেছে; এর মধ্যে ৫৫টি sitemap-এর ৭৫ URL-এর সঙ্গে মেলে এবং `index.html` sitemap-এর বাইরে অতিরিক্ত একটি canonicalized page।
+- ফলে sitemap-এর ২০টি URL এখনও crawler দ্বারা সরাসরি audited হয়নি। Audit-গুলোতে crawl budget ১০/৫০ পেজ হওয়ায় common homepage navigation-এ বেশি overlap হয়েছে; শুধু audit সংখ্যা যোগ করে ৯০টি আলাদা page দাবি করা হচ্ছে না।
+- ৫৬টি crawled unique page-এর মধ্যে কোনো missing title, missing image alt, non-indexable page বা final crawl output-এ HTTP 200 ছাড়া অন্য status পাওয়া যায়নি। `social-qr-maker.html`-এর আগের transient 503 dedicated audit-এ HTTP 200 দিয়ে resolve হয়েছে।
+- `currency-converter.html` এবং `url-toolkit.html`-এ মাত্র ১টি internal link পাওয়া গেছে; discovery/internal linking review দরকার।
+- নতুন metadata warnings:
+  - `days-between-dates-calculator.html`: title 69 characters (crawler target max 60)।
+  - `bmi-calculation-guide.html`: title 63 characters এবং meta description 169 characters (crawler target max 160)।
+  - `ayushman-card-print.html`: title 63 characters।
+- এগুলো low-severity metadata recommendations; কোনো title/description পরিবর্তন করা হয়নি।
+
+### Sitemap-এর অবশিষ্ট URL-এ Google index inspection
+- ২৫টি sitemap URL-কে ১০+১০+৫ batch-এ URL Inspection করা হয়েছে।
+- ফল: ১৮টি **Submitted and indexed**, ৫টি **Duplicate — Google chose different canonical** (`social-media-image-resizer.html`, `print-document-image-resizer.html`, `days-between-dates-calculator.html`, `business-days-calculator.html`, `date-duration-calculator.html`), ১টি **Crawled — currently not indexed** (`age-in-days-calculator.html`), ১টি **URL unknown to Google** (`bmi-health-guide.html`)।
+- ৫টি duplicate page-এর repository source-এ self-canonical `https://infojano.com/<page>`; কোনো পুরোনো host string পাওয়া যায়নি। Google এখনও old GitHub Pages URL বেছে নিচ্ছে—এটি stale/legacy Google signals-এর সঙ্গে সামঞ্জস্যপূর্ণ, কিন্তু exact redirect status ও external backlinks পরীক্ষা ছাড়া কারণ নিশ্চিত নয়।
+- আরও ৩টি indexed page (`birthday-countdown-calculator.html`, `day-of-week-born-calculator.html`, `what-happened-on-my-birthday.html`)-এর inspection-এ Google canonical infojano.com হলেও stored userCanonical পুরোনো GitHub Pages URL দেখিয়েছে। বর্তমান repository source-এ তিনটিরই self-canonical infojano.com এবং old-host string নেই; এই ক্ষেত্রগুলোতে Search Console inspection metadata সম্ভবত source-এর তুলনায় পুরোনো।
+- `age-in-days-calculator.html`-এর ক্ষেত্রেও source self-canonical infojano.com, কিন্তু inspection result-এ stored userCanonical পুরোনো host; পেজটি crawled but not indexed। Google recrawl না করা পর্যন্ত source এবং stored inspection-এর পার্থক্য রয়ে গেছে।
+
+### Brazil / Portuguese landing page findings
+- 2026-10-30—2026-11-26 GSC final data-তে `percentage-pt-br.html`: 2,076 impressions, 0 clicks, average position 9.3; `discount-pt-br.html`: 1,720 impressions, 1 click, average position 8.3 (সব দেশ মিলিয়ে)।
+- Brazil-only breakdown: percentage page 74 impressions, 0 clicks, average position 31.3; discount page 20 impressions, 0 clicks, average position 55.5।
+- Brazil query/page rows-এ Portuguese intent স্পষ্ট: `porcentagem online`, `calculadora de porcentagem online`, `calculadora de desconto`, `calcular desconto`, `quanto é 10% de 865` ইত্যাদি। অর্থাৎ Portuguese landing page-গুলো সঠিক query theme পাচ্ছে, কিন্তু Brazil-এ rank দুর্বল; country-wide page data-তে overall rank ভালো হলেও Brazil-specific rank আলাদা।
+- Source review: উভয় পেজের `lang="pt-BR"`, Portuguese title/description, মূল calculator heading, how-to section এবং FAQ রয়েছে। তাই এখনই language-tag বা content-absence সমস্যা বলা যায় না। পরবর্তী উন্নয়নে Brazil-specific intent/examples, unique helpful explanations, trust/context এবং internal linking-এর gap manual review করা দরকার।
+- বর্তমান GSC ডেটা থেকে title rewrite করলেই CTR বাড়বে—এমন সিদ্ধান্ত নেওয়া যাচ্ছে না; percentage page-এর overall average position 9.3 হলেও click 0, কিন্তু Brazil-only average position 31.3। অবস্থান ও country segmentation আগে বিবেচনা করতে হবে।
+
+### AdSense / Cloudflare / redirect status
+- Repository source recheck: `ads.txt`-এ `google.com, pub-2908196513377151, DIRECT, f08c47fec0942fa0`; `robots.txt`-এ Allow all এবং sitemap directive; root `CNAME` = `infojano.com`।
+- এগুলো repository source-এর উপস্থিতি নিশ্চিত করে; live delivery, AdSense account authorization/Policy Center approval, CMP consent configuration বা payment/ads serving status নিশ্চিত করে না।
+- Web reader দিয়ে `/ads.txt`, `/robots.txt`, `/sitemap.xml`, `www.infojano.com` এবং পুরোনো GitHub Pages URL-এর HTTP headers পড়া যায়নি। তাই 301/308, live file status, Cloudflare redirect rule active—কোনোটিই নতুন করে নিশ্চিত করা যায়নি।
+- Connected tools-এ Cloudflare বা AdSense owner dashboard action পাওয়া যায়নি। Search Console-এ old GitHub Pages property verified হিসেবে তালিকাভুক্ত, কিন্তু বর্তমান প্রকল্প `sc-domain:infojano.com`-এ bound; পুরোনো property inspect করতে project binding বদলানো হয়নি।
+- Lighthouse এখনও চালানো হয়নি; ফলে CWV, performance, accessibility বা SEO score নেই।
+
+### সুপারিশকৃত পরিবর্তনের তালিকা — এখনো প্রয়োগ করা হয়নি
+1. Canonical duplicate ১০টি URL-এ old-host discovery/referring links, old property index data এবং real HTTP redirect headers যাচাই; তারপর প্রয়োজন হলে domain consolidation-এর একক পরিকল্পনা।
+2. `bmi-calculation-guide.html`, `days-between-dates-calculator.html`, `ayushman-card-print.html`-এর title/description ছোট করার প্রস্তাব; exact copy পরিবর্তনের আগে অনুমতি।
+3. `currency-converter.html`, `url-toolkit.html`-এর contextual internal links পর্যালোচনা।
+4. Brazil-specific Portuguese query coverage, examples ও internal links উন্নত করার editorial plan।
+5. `bmi-health-guide.html`-এর discovery/internal link এবং sitemap/Google recrawl path পরীক্ষা।
+6. বাকি ২০টি sitemap URL-এ targeted crawl; current crawler-এর ৫০-page cap এবং overlap মাথায় রেখে।
+7. Owner dashboard-এ AdSense Sites/Policy Center, ads.txt authorization, CMP/consent এবং Cloudflare redirect rules যাচাই।
+
+### অনুমোদন ও নিরাপত্তা
+- `PROJECT_RULES.md`-এর মালিক-অনুমোদন শর্ত বহাল। এই ধাপে কোনো HTML/CSS/JS, asset, metadata, feature, app config, DNS, Cloudflare, hosting, redirect, AdSense setting বা Search Console property binding পরিবর্তন/commit/deploy করা হয়নি।
+- Homepage hero, সব পেজের hero/banner, header ও navigation সম্পূর্ণ no-touch scope-এ রাখা হয়েছে।
+- শুধু read-only audit, source inspection, Search Console inspection এবং এই কাজের লগ নথিভুক্ত করা হয়েছে।
