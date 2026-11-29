@@ -258,3 +258,15 @@
 - Keep the main calculator/tool pages accessible. The existing 33 near-duplicate satellite pages remain reversible noindex pages; do not delete them or disable core tools for page-count reduction.
 - Next: verify latest Pages deployment; inspect the owner's AdSense Sites/Policy Center and ads.txt authorization; inspect Privacy & messaging CMP settings and test consent/revocation for relevant regions; then perform page-by-page functional and unique-help-content QA.
 - No source, SEO, sitemap, DNS, redirect, hosting, or AdSense account changes in this audit. Hero Banner, Header, and Navigation untouched. No browser/CMP/account/deployment verification claimed.
+
+
+## 29 November 2026 — Live propagation recheck
+
+- Fresh public retrieval now confirms the updated homepage About text and paused-AI notice are live; the old AI prompt/model UI is absent from the retrieved homepage text.
+- Fresh public retrieval of `text-counter.html` confirms the revised explanation, character-count rules and FAQ are live. These are text-fetch checks, not browser interaction tests.
+- The live Privacy Policy page is retrievable and includes the 29 Nov 2026 revision, AdSense/third-party disclosures and AI pause disclosure.
+- Read-only `main` source checks: `ads.txt` contains the expected Google publisher line; `robots.txt` allows crawling and points to `sitemap.xml`; `sitemap.xml` contains 75 URL entries. Public retrieval of those three text resources failed in the available web reader, so live HTTP status and Google crawler recognition are not verified.
+- `index.html` loads `site-footer.js`; source creates a Privacy and cookie settings link using Google's consent-revocation callback. No real browser click, regional CMP test or AdSense dashboard check was possible.
+- Live content parity is observed for the homepage and Text Counter. The connected GitHub actions did not expose definitive Pages run details or the publishing source, so no specific successful deployment run is claimed.
+- No website files, core tools, Hero Banner, Header, Navigation, DNS, redirects, hosting or AdSense settings were changed. Documentation only.
+- Next: inspect the owner's AdSense Sites/Policy Center and ads.txt authorization evidence; run real-browser consent/revocation checks for applicable regions; continue page-by-page tool and unique-content QA.
