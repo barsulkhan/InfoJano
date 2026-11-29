@@ -287,3 +287,24 @@ A web retrieval of `https://infojano.com/` and `https://infojano.com/text-counte
 - The next dynamic Pages run for research-log commit `e9c4fcdd4b8f4e78a589633618f92f98566986a3` was **pending**, and the subsequent run for handoff commit `083121c763d4f41dcc71c94e8362f30aedea92e9` was **queued** at the latest check.
 - Earlier adjacent Pages runs were also cancelled. This suggests commits are superseding/cancelling one another while deployment requests queue; it does not establish a successful production deploy. Wait for the newest run to complete successfully, then re-fetch live content.
 - Latest run links: https://github.com/barsulkhan/InfoJano/actions/runs/46220556275 and https://github.com/barsulkhan/InfoJano/actions/runs/46220551549
+
+
+## 2026-11-29 — Tool-family consolidation plan
+
+- Owner agreed to the recommended strategy: keep tool functionality available to visitors, retain the main family pages as the primary search pages, and avoid deleting satellite pages.
+- Read-only source inspection confirms `number-to-words.html` already offers number-system, currency/mode, case, bulk conversion, copy/speech/TXT/CSV/print controls; `percentage.html` already offers a mode selector, precision, live calculation, history, copy and share.
+- Specialist pages still need a page-by-page behavior comparison before any feature is integrated or any page is considered redundant. Hindi/Bengali language output, cheque conventions, tax, and other distinct workflows must be preserved where applicable.
+- A detailed decision framework and comparison plan is saved in `docs/TOOL_FAMILY_CONSOLIDATION_PLAN_2026-11-29.md` on branch `docs/tool-family-consolidation-plan-2026-11-29`.
+- No HTML, CSS, JavaScript, sitemap, URL, navigation, Hero Banner, Header, or deployment setting was changed in this batch. The existing 33 noindex pages remain directly accessible; no deletion or visitor-facing disablement was performed.
+- Next step: complete the source-level comparison of the 33 satellite pages, then request approval naming exact code files and behavior before implementing any integration, as required by `PROJECT_RULES.md` and `docs/APPROVED_SITE_BASELINE.md`.
+
+
+## 2026-11-29 — Completed Number-to-Words and Percentage satellite comparison
+
+- Compared all 33 pages already set to `noindex,follow` against their family hubs and adjacent specialist tools. Full page-by-page matrix: `docs/TOOL_FAMILY_PAGE_COMPARISON_2026-11-29.md`.
+- Number-to-Words: 12/15 satellite pages substantially overlap existing hub options (Indian/international system, INR/USD, cheque, decimal, bulk, ordinal, million/billion, lakh/crore and case formatting). Hindi/Bengali locale behavior needs preservation/parity checks. Words-to-Number is a distinct reverse task not present in the current hub markup.
+- Percentage: 16/18 satellite pages map to existing hub modes. Percentage-to-fraction has no matching hub mode; Portuguese copy/UI is language-specific. The satellite pages largely share one generic switch-based JS engine with a fixed page mode.
+- Preserve indexable `percentage-change.html`, `discount.html` and `gst-calculator.html` as separate specialist tools; Discount includes a smart offer comparison flow beyond the basic hub discount mode.
+- Recommendation remains: keep all 33 satellite pages noindex and directly usable; do not delete, redirect, or hide from visitors. Consider adding a percentage-to-fraction mode to `percentage.html` only after exact approval and browser regression testing.
+- Static source review only. No browser, keyboard, accessibility, or numeric runtime tests; no AdSense outcome is guaranteed.
+- No website source, sitemap, canonical, navigation, Hero Banner, Header, DNS, redirect, hosting or deployment setting changed.

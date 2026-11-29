@@ -249,3 +249,24 @@
 
 
 - Deployment queue recheck: Pages run for commit `6e801e43ca782bd8f136513788b23dec6ac1540e` completed as **cancelled**; subsequent documentation runs for `e9c4fcdd4b8f4e78a589633618f92f98566986a3` (pending) and `083121c763d4f41dcc71c94e8362f30aedea92e9` (queued) were not successful/complete at the latest check. Several adjacent runs were cancelled. Production must remain marked unverified until the newest Pages run succeeds and the live site is re-fetched. See research log for run links.
+
+
+## 2026-11-29 — Tool family consolidation handoff
+
+- Owner approved the general direction: preserve visitor access to useful tool functions; keep the main English family pages as primary indexable pages; avoid deleting satellite pages while reviewing consolidation.
+- Source inspection: `number-to-words.html` already has Indian/international system selection, conversion mode/currency, case selection, bulk conversion, and copy/speak/TXT/CSV/print actions. `percentage.html` already has a multi-mode calculator, precision, optional live calculation, history, copy and share actions.
+- The 33 satellite pages previously set to noindex remain available by direct URL. They were not deleted, redirected, or hidden from visitors.
+- Detailed plan: `docs/TOOL_FAMILY_CONSOLIDATION_PLAN_2026-11-29.md` (branch `docs/tool-family-consolidation-plan-2026-11-29`).
+- No website code, sitemap, navigation, Hero Banner, Header, DNS, redirect, or deployment setting was changed in this batch.
+- Next: compare each satellite page's actual implementation and edge cases against its family hub; only then seek file-specific approval for exact integrations. Follow `PROJECT_RULES.md` and `docs/APPROVED_SITE_BASELINE.md` before editing tracked website files.
+
+
+## 2026-11-29 — Satellite tool comparison complete
+
+- Full source-level comparison of the 33 existing noindex satellite pages completed; report: `docs/TOOL_FAMILY_PAGE_COMPARISON_2026-11-29.md`.
+- Number-to-Words: most English variants duplicate hub controls; preserve Bengali/Hindi locale behavior; Words-to-Number is a distinct reverse task.
+- Percentage: 16/18 pages map to existing hub modes; percentage-to-fraction is not in the hub; Portuguese copy/UI is language-specific.
+- Preserve `percentage-change.html`, `discount.html`, and `gst-calculator.html` as specialist indexable tools.
+- Keep the 33 satellite URLs noindex but accessible to visitors. No deletion, redirects, or visitor-facing disabling.
+- No website source or sitemap changed; no browser runtime tests were performed. No AdSense approval outcome is implied.
+- Potential later implementation: add fraction output to `percentage.html` only after file-specific approval under `PROJECT_RULES.md` and `docs/APPROVED_SITE_BASELINE.md`, then run browser tests.
