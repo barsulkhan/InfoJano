@@ -352,3 +352,47 @@ A web retrieval of `https://infojano.com/` and `https://infojano.com/text-counte
 - These are source-level checks only; browser interaction and live deployment tests remain pending until the PR is reviewed and merged.
 
 **Status:** prepared on the work branch; not yet merged or deployed. Do not request AdSense review based only on this batch.
+
+
+## 8. Site-wide source review and content cleanup — 29 Nov 2026
+
+**Owner authorization:** The site owner authorized the remaining site-quality work in this conversation.
+
+**Branch:** `adsense-sitewide-quality-followup-2026-11-29`
+
+### Full sitemap source review
+
+- Parsed the repository sitemap: 75 URLs at the time of review.
+- Read the source of all 75 sitemap HTML pages and checked title, meta description, canonical, robots directive, H1 count, main landmark pairing and approximate visible word count.
+- All 75 sampled sitemap pages had one H1 and one balanced main landmark. Canonical URLs matched the corresponding infojano.com page in the source scan. No sitemap page had a missing title or missing meta description.
+- The source review found no reason to change calculator, conversion, image, QR generation, ID-print, or other tool logic.
+- The OpenSEO same-origin crawler separately completed 50 pages and reported only the page-budget warning; 77 discovered URLs remained uncrawled by that 50-page run. This is a crawl coverage limit, not 77 confirmed defects.
+- The sitemap contains 75 URLs; 33 satellite pages in the Number-to-Words and Percentage families are intentionally marked `noindex,follow` and are not included in the sitemap. Their source was sampled for metadata and page length. They remain available as tool-specific entry points; no redirects or deletions were made.
+
+### Changes in this batch
+
+- `percentage-pt-br.html`: replaced a visible paragraph repeating Portuguese search-query variants with useful guidance distinguishing “X% of a value” from “what percentage one part is of a total”, plus a discount calculation example. Calculator code, metadata and canonical remain unchanged.
+- `bmi-calculation-guide.html`, `bmi-weight-categories.html`, `bmi-healthy-weight-range.html`, and `bmi-health-guide.html`: removed both visible keyword-cloud sections and replaced the lower phrase lists with relevant WHO/CDC references. Existing explanations, examples, FAQs and health-information notices remain; no medical claims or calculator logic were changed.
+- `what-happened-on-my-birthday.html`: replaced a search-phrase paragraph with instructions for reading the date-based historical results and checking each event's displayed year and source.
+- `sitemap.xml`: added the existing, canonical, indexable `percentage-pt-br.html` page. Search Console inspection on 29 Nov reported it indexed with its own canonical; the previous sitemap omitted it.
+- `docs/ADSENSE_RESEARCH_AND_CHANGELOG.md`: recorded this source review and its limits.
+
+### Existing findings confirmed
+
+- `text-counter.html` now has practical explanations of word/character counting rules, Unicode code points, reading-time estimates, browser processing and limitations; the earlier keyword-repetition finding no longer applies to the current source.
+- The homepage About section contains several substantive paragraphs describing tool scope, examples, limitations and privacy links; a separate About page is not necessary solely to add another URL.
+- BMI guide pages contain general-screening disclaimers and useful examples; no medical recommendations were added.
+- `robots.txt` source permits crawling and references the sitemap.
+- `ads.txt` source contains `google.com, pub-2908196513377151, DIRECT, f08c47fec0942fa0`. Live delivery of `ads.txt`, `robots.txt` and the sitemap could not be confirmed by the public page reader during this run.
+- The footer source loads the AdSense script and exposes the Google Privacy & Messaging revocation API. Source presence does not prove the AdSense account's consent message, regional display, certified CMP configuration or consent signals are correctly configured.
+- Search Console property `sc-domain:infojano.com` is connected. The 3-month final-data read (through 26 Nov 2026) reported 17 clicks and 7,397 impressions across device rows. Brazil contributed 3,796 impressions and 1 click; India contributed 1,070 impressions and 5 clicks. These are Search Console measurements, not traffic forecasts.
+- Search Console inspection reported the homepage, privacy policy, contact page, QR Maker, Number-to-Words main page, BMI guide, Portuguese discount and Portuguese percentage page indexed with matching declared/Google canonical URLs. These inspections do not establish AdSense approval.
+- The homepage inspection included unrelated external referring URLs. They are not proof of a site compromise; no disavow, DNS or security change was made.
+
+### Validation and deployment status
+
+- Source checks on the modified files confirmed one H1 and balanced main landmarks.
+- Existing page scripts and calculation logic were not modified.
+- The previous follow-up PR #403 was merged after all three checks passed: browser regression, APK build and global footer QA.
+- This batch is prepared on the branch above; browser regression and build checks must pass before merge and the Pages deployment workflow must succeed afterward.
+- No AdSense review request was submitted. AdSense account status, live CMP configuration, real-user consent display, and live `ads.txt` delivery remain account/live-environment checks, not source-code facts.
