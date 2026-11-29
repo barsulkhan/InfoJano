@@ -184,3 +184,22 @@
 5. প্রতিটি ধাপের documentation update.
 
 **বর্তমান অবস্থা:** roadmap তৈরি করা হয়েছে; এই roadmap-এর কোনো নতুন verification বা configuration কাজ এই নথি update করার সময় করা হয়নি। Website source code, Cloudflare settings, DNS records বা redirect rule-এ কোনো নতুন পরিবর্তন করা হয়নি।
+
+
+## 9. AdSense Low Value Content source audit — 29 November 2026
+
+- A read-only source audit was completed against `main`, using the repository sitemap, project rules, homepage, shared footer, contact/privacy pages, and representative pages across the major tool/content clusters.
+- Detailed findings are saved in [`docs/ADSENSE_LOW_VALUE_CONTENT_AUDIT_2026-11-29.md`](ADSENSE_LOW_VALUE_CONTENT_AUDIT_2026-11-29.md).
+- Highest-priority source findings:
+  1. Fifteen sampled Number-to-Words satellite pages contain about 141–186 visible words and use near-identical section structures.
+  2. Seventeen sampled percentage calculator pages contain about 274–344 visible words and repeat the same five-section template; page-specific examples, formulas and edge cases need verification.
+  3. `text-counter.html` has repetitive, awkward keyword-focused copy.
+  4. Homepage guides and About section are brief; About section is generic.
+  5. Homepage `index.html` sends AI Assistant prompts to `https://deepseek-api.bank8420.workers.dev`, but the current Privacy Policy source does not mention DeepSeek/AI Assistant. Verify Worker/provider data handling before drafting a disclosure.
+  6. `currency-converter.html` starts in loading states; live API success/failure requires browser testing.
+  7. `contact.html` and `privacy-policy.html` exist; no standalone About or Terms page was found at the checked paths. Homepage has an About section.
+- Correction: current `age.html` source does include an advanced past/future calculation date and an FAQ answer confirming it; the earlier suspected contradiction is not supported by current source.
+- The audit is a representative source sample, not a line-by-line review of all 108 sitemap URLs or a browser runtime test. No claim is made that these items are Google's confirmed reason for rejection.
+- **Changes made:** documentation only. Created the audit report in the repository (commit `7c975ceaf3af8df5fdf958447c64b12cb17b1d1c`). No website code, CSS, JavaScript, assets, design, Hero/Banner, Header, Navigation, DNS, redirects, canonicals, or deployment settings were changed.
+- **AdSense:** no review request submitted. The Dashboard was not accessed; Low value content status is based on the owner's supplied screenshot summary.
+- **Next:** complete source-level review of remaining tool families and runtime checks; prepare exact file-by-file remediation proposal. Follow `PROJECT_RULES.md` and `docs/APPROVED_SITE_BASELINE.md`: tracked website files require specific owner approval before modification.
