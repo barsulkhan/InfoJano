@@ -315,3 +315,11 @@ Section 10-এর প্রথম সংশোধনের পর targeted struc
 ### Preview deployment note
 - PR bot comment-এ Cloudflare Worker preview deployment success দেখা গেছে, commit `6820b1c`-এর জন্য (`infojano-shortlink-api` preview worker)।
 - এটি automated PR preview only; production Worker বা website deploy/merge নয়। বর্তমান content PR-এর HTML page changes production-এ প্রকাশিত হয়নি।
+
+
+### CI completion update — 2026-11-29
+- Social QR Browser Tests run `46289543905`: success (Chromium desktop/mobile).
+- Global footer QA run `46289543907`: success.
+- APK build run `46289543918`: success; APK package-count verification and artifact upload passed. Release publishing was skipped (no release published).
+- Artifact `InfoJano-Tool-APKs`, ID `15321557762`, size 987,951 bytes, expires 2026-12-29T17:30:24Z. Artifact belongs to code head `838d45685336ae2f134c49997f04acf04ef404db`; later commits only update handoff documentation and PR description.
+- No production release, merge, website deploy or AdSense submission.
