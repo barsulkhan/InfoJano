@@ -87,3 +87,43 @@
 
 ## পরিবর্তন লগ
 - 2026-11-29: এই কাজের লগ তৈরি; বিদ্যমান audit ফলাফল ও পরবর্তী করণীয় একত্রিত করা হয়েছে।
+
+
+## 2026-11-29 — কাজ শুরুর পর অতিরিক্ত read-only তদন্ত
+
+### Canonical source বনাম Google-এর পছন্দ
+- Search Console-এর ১০টি canonical mismatch URL আবার inspect করা হয়েছে। সব ১০টির fetch successful, robots allowed এবং indexing allowed।
+- একই ১০টি repository HTML file-এ self-referencing canonical `https://infojano.com/<নিজস্ব-পথ>` পাওয়া গেছে; ওই ১০টি ফাইলে পুরোনো `barsulkhan.github.io` host string নেই।
+- তবু Google-এর stored inspection result-এ সব ১০টির Google-selected canonical এখনও `https://barsulkhan.github.io/InfoJano/<পথ>`। অর্থাৎ শুধু canonical tag ভুল—এমন প্রমাণ নেই; Google পুরোনো host-এর duplicate/legacy signals এখনও ধরে রেখেছে।
+- পুরোনো GitHub Pages URL থেকে শুরু করা একটি ১০-পেজ crawl-এর returned startUrl `https://infojano.com/qr-choice.html` হয়েছে এবং crawl করা সব ১০টি পেজ custom domain-এ HTTP 200। এটি পুরোনো host থেকে custom domain-এ redirect/normalization হওয়ার ইঙ্গিত দেয়, কিন্তু audit output-এ source HTTP status বা Location header প্রকাশিত হয়নি। তাই 301/308 status এখনও নিশ্চিত বলা যাচ্ছে না।
+- Search Console account-এ `https://barsulkhan.github.io/InfoJano/` আলাদা verified URL-prefix property হিসেবে আছে; বর্তমান প্রকল্প `sc-domain:infojano.com`-এ যুক্ত। এই প্রকল্পের property binding না বদলানোয় পুরোনো property-র index status আলাদাভাবে পরীক্ষা করা হয়নি।
+
+### পুরোনো host reference inventory
+- Exact old-host source search-এ বর্তমান app/build files-এ reference পাওয়া গেছে: `desktop-app/README.md`, `desktop-app/main.cjs`, `android/app/build.gradle`, এবং desktop/APK build workflow files।
+- আরও কিছু historical project notes ও backup-এ পুরোনো host URL আছে। এগুলো সব live website-এর SEO source নয়।
+- এই references-এ bulk replace করা হয়নি। Desktop/Android app release URL-এ পরিবর্তন করলে app navigation/build behavior প্রভাবিত হতে পারে; আলাদা scope ও owner approval প্রয়োজন।
+
+### Brazil / Search Console recheck
+- 2026-10-30 থেকে 2026-11-26 পর্যন্ত final GSC country data: Brazil 3,796 impressions / 1 click; India 1,070 / 5 clicks।
+- Brazil-filtered page rows-এ `percentage-pt-br.html` 74 impressions (average position 31.3) এবং `discount-pt-br.html` 20 impressions (average position 55.5) দেখা গেছে। এই দুই PT-BR landing page-এর Brazil ranking দুর্বল; শুধু অনুবাদ থাকলেই যথেষ্ট নয়—query-to-page relevance, content usefulness ও SERP intent পরীক্ষা দরকার।
+- একই সময় Brazil query list-এ Portuguese এবং English—দুই ধরনের query-ই আছে। এটি থেকে একা কোনো algorithm update বা technical failure-এর কারণ প্রমাণ হয় না।
+- আগের সময়সীমা 2026-10-02 থেকে 2026-10-29-এর জন্য একই Search Console connector কোনো row ফেরত দেয়নি; তাই এই সংযোগের মাধ্যমে আগের ২৮ দিনের সঙ্গে নির্ভরযোগ্য সংখ্যাগত তুলনা করা যায়নি।
+
+### Crawl coverage / নতুন audit
+- আগের ৫০-পেজ audit-এর issue report-এ একমাত্র warning ছিল crawl page limit: ৫০টি crawl, আরও ৭৭টি URL বাদ।
+- ৫০-পেজ crawl summary পুনরায় বিশ্লেষণে সব ৫০টি পেজ HTTP 200, fetchClass ok, indexable; missing title, missing image alt বা non-indexable page পাওয়া যায়নি। `currency-converter.html` ও `url-toolkit.html`-এ internalLinkCount 1।
+- আরও coverage পাওয়ার জন্য `tools.html` থেকে audit শুরু করা হয়েছিল, কিন্তু crawler startUrl-কে `index.html` হিসেবে resolve করেছে। Audit ID: `4db37347-2bf3-4f0c-95e1-6b098c6c0c6b`; সর্বশেষ status check-এ ৩০/৫০ পেজ crawl এবং running ছিল। ফল সম্পূর্ণ না হওয়া পর্যন্ত কোনো অতিরিক্ত issue ঘোষণা করা হচ্ছে না।
+- Lighthouse এখনও চালানো হয়নি; তাই Core Web Vitals বা performance score নেই।
+
+### এই ধাপের নিরাপত্তা যাচাই
+- `PROJECT_RULES.md` পুনরায় পড়া হয়েছে: মালিকের নির্দিষ্ট অনুমতি ছাড়া HTML/CSS/JS/assets/configuration বা feature পরিবর্তন নিষিদ্ধ।
+- ব্যবহারকারীর অতিরিক্ত নির্দেশ অনুযায়ী homepage hero banner, সব পেজের hero/banner, header ও navigation-কে আরও বিস্তৃত protected no-touch scope হিসেবে মানা হবে।
+- এই ধাপে কোনো website source, design, app build config, DNS, Cloudflare, hosting, redirect, Search Console property binding বা AdSense setting পরিবর্তন করা হয়নি। শুধু read-only inspection এবং এই কাজের লগ নথিভুক্ত করা হচ্ছে।
+
+### পরবর্তী নিরাপদ করণীয়
+1. Running ৫০-পেজ audit শেষ হলে তার issue ও page list পড়ে প্রথম crawl-এর সঙ্গে overlap বাদ দিয়ে নতুন URL coverage গণনা।
+2. পুরোনো GitHub Pages URL-এর redirect status/Location header independent HTTP client বা owner-এর Cloudflare/GitHub Pages dashboard থেকে যাচাই; বর্তমান crawler normalization-কে 301/308-এর প্রমাণ হিসেবে ব্যবহার নয়।
+3. Google-selected পুরোনো canonical থাকা ১০টি URL-এর referring URLs এবং internal link source audit; legacy-host property আলাদাভাবে inspect করতে হলে আলাদা project/property access প্রয়োজন—বর্তমান binding বদলানো হবে না।
+4. PT-BR percentage ও discount পেজের query intent, content uniqueness, language targeting এবং internal links বিশ্লেষণ; কোনো copy/metadata/layout পরিবর্তনের আগে অনুমতি নিতে হবে।
+5. Desktop/Android old-host URL references-কে website SEO canonical issue থেকে আলাদা backlog হিসেবে রাখা।
+6. Hero/banner/header/navigation-এ কোনো diff তৈরি করা যাবে না; কোনো সমাধানে এগুলো ছোঁয়া লাগলে কাজ থামিয়ে আগে রিপোর্ট করতে হবে।
