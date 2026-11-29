@@ -258,11 +258,12 @@ Section 10-এর প্রথম সংশোধনের পর targeted struc
 ## 13. বাকি QA ও duplicate PR নিষ্পত্তি — 2026-11-29
 
 ### PR #401 — গভীর content/structure review
-- সর্বশেষ branch head: `c1d6aadbea62d27cb5c3266e4acbcd76dcc8d778`; PR open, not merged; mergeable=true।
+- Structural source commit: `c1d6aadbea62d27cb5c3266e4acbcd76dcc8d778`; পরবর্তী handoff-only commit `f2940335fef4e981ae39f103ecf7d717c00089ef`। PR open, not merged; mergeable=true।
 - মোট ১৭টি changed file: ১৬টি HTML + এই handoff Markdown নথি। CSS, JS, calculator logic, workflows, assets, config বা privacy policy পরিবর্তন হয়নি।
 - PR-এর ১২টি নির্বাচিত content page-এ এক H1, duplicate ID নেই, aria-labelledby target missing নেই, image alt অনুপস্থিত নেই, empty link নেই, দীর্ঘ exact duplicate paragraph নেই।
 - আরও ৪টি sitemap page-এ semantic main landmark অনুপস্থিত ছিল: `countdown-timer-india.html`, `countdown-timer-bangladesh.html`, `countdown-timer-usa.html`, `elapsed-time-calculator-guide.html)। PR #401 branch-এ wrapper class/style না বদলে structural `main` landmark যোগ করা হয়েছে। চার ফাইলেই main/div/section/article pairing recheck-এ balanced।
-- PR body-তে নতুন QA scope এবং latest head-এর CI pending status আপডেট করা হয়েছে।
+- PR body ও conversation-এ নতুন QA scope, metadata findings এবং latest head-এর CI pending status আপডেট করা হয়েছে।
+- Latest PR head `f2940335fef4e981ae39f103ecf7d717c00089ef`-এ workflow-run query-তে কোনো নতুন run পাওয়া যায়নি।
 - পূর্বের content head `f7dccb099ef77885dbc0a6785f1cf82afdbcaabe`-এ APK Build, Social QR Browser Tests, Global Footer QA—তিনটিই success ছিল। নতুন semantic landmark commit `c1d6aad...`-এর জন্য নতুন workflow run এখনও পাওয়া যায়নি; নতুন head-এর CI pass হয়েছে বলা যাবে না।
 
 ### PR #402 — duplicate হিসেবে বন্ধ
