@@ -284,3 +284,29 @@ Section 10-এর প্রথম সংশোধনের পর targeted struc
 - PR #401 open; merge/deploy হয়নি। নতুন head-এর workflow QA pending।
 - sitemap/robots, privacy policy, analytics/consent configuration, metadata, calculator/JS, assets বা AdSense settings পরিবর্তন করা হয়নি।
 - AdSense review request জমা হয়নি।
+
+
+## 14. বাকি sitemap source review ও metadata cleanup — 2026-11-29
+
+### ২১টি অতিরিক্ত sitemap URL
+- আগের ৫৪টি distinct crawled URL-এর বাইরে থাকা ২১টি sitemap URL-এর PR branch source scan করা হয়েছে।
+- সব ২১টিতে একটি করে H1, duplicate ID নেই, `aria-labelledby` reference missing নেই, image alt অনুপস্থিত নেই, এবং `main/div/section/article` tag pairing balanced।
+- ২১টি পেজের title ও meta description length recheck: title সর্বোচ্চ ৬০ অক্ষর, description সর্বোচ্চ ১৬০ অক্ষর।
+- এই ২১টি পেজে source-level scan হয়েছে; এটি live browser rendering বা independent crawler audit নয়।
+
+### Metadata corrections (PR #401 branch)
+- আগের OpenSEO warnings: `age-in-days-calculator.html` meta description ১৬৯ থেকে ১৩৫ অক্ষর; `ayushman-card-print.html` title ৬৩ থেকে ৫১ অক্ষর।
+- অতিরিক্ত source-level length findings সংশোধন: `birthday-countdown-calculator.html`, `what-happened-on-my-birthday.html`, `business-days-calculator.html`, `date-duration-calculator.html`, `bmi-weight-categories.html`, `bmi-healthy-weight-range.html`, `bmr-calculator.html`, `aadhaar-card-print.html`, `digital-ration-card-print.html`, `work-hours-calculator.html`, `elapsed-time-calculator-guide.html`।
+- যেখানে একই metadata social/structured fields-এ পুনরাবৃত্ত ছিল, সেগুলোও একই নতুন title/description-এ align করা হয়েছে। Canonical URL, page body, CSS, JS বা tool logic পরিবর্তন করা হয়নি।
+- মোট ১৩টি sitemap page-এর metadata সংক্ষিপ্ত/সামঞ্জস্য করা হয়েছে।
+
+### OpenSEO crawl limitation
+- নতুন targeted audit শুরু এবং পুরোনো audit-এর নির্দিষ্ট auditId দিয়ে page details পড়ার চেষ্টা করলে OpenSEO connector `NOT_FOUND` ফেরত দিয়েছে। Project এবং সর্বশেষ audit summary এখনও list/status endpoint-এ দৃশ্যমান।
+- তাই ২১টি পেজের জন্য নতুন পৃথক crawler audit নিশ্চিত করা যায়নি। এই সীমাবদ্ধতা PR body-তেও স্পষ্টভাবে লেখা হয়েছে; source scan-কে crawler audit বলা হয়নি।
+
+### Latest PR #401 CI snapshot
+- Latest head: `838d45685336ae2f134c49997f04acf04ef404db`; PR open, not merged; mergeable=true; 29 changed files (+504/-48)।
+- Global footer QA run `46289543907`: success।
+- Social QR Browser Tests run `46289543905`: in progress; Chromium installation active; browser tests pending।
+- APK build run `46289543918`: in progress; icon/manifest/APK matrix validation passed; APK build active; package count, artifact upload and release steps pending।
+- Merge, production deploy বা AdSense submission হয়নি।
