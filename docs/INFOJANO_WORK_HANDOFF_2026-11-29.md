@@ -310,3 +310,8 @@ Section 10-এর প্রথম সংশোধনের পর targeted struc
 - Social QR Browser Tests run `46289543905`: in progress; Chromium installation active; browser tests pending।
 - APK build run `46289543918`: in progress; icon/manifest/APK matrix validation passed; APK build active; package count, artifact upload and release steps pending।
 - Merge, production deploy বা AdSense submission হয়নি।
+
+
+### Preview deployment note
+- PR bot comment-এ Cloudflare Worker preview deployment success দেখা গেছে, commit `6820b1c`-এর জন্য (`infojano-shortlink-api` preview worker)।
+- এটি automated PR preview only; production Worker বা website deploy/merge নয়। বর্তমান content PR-এর HTML page changes production-এ প্রকাশিত হয়নি।
