@@ -39,3 +39,4 @@ Do not modify website code, assets, configuration, protected workflows, DNS, nam
 
 - **[404 / SEO Audit Log](InfoJano_404_Problems_and_Fixes_2026-11-28.md)** — detailed historical Search Console findings, crawler results, PRs, and remaining SEO issues.
 - **[AdSense Low Value Content Audit](docs/ADSENSE_LOW_VALUE_CONTENT_AUDIT_2026-11-29.md)** — read-only source review, thin/templated content clusters, privacy-disclosure gap, and proposed remediation order.
+- **[Google Search & AdSense Research / Change Log](docs/ADSENSE_RESEARCH_AND_CHANGELOG.md)** — official Google guidance reviewed, decisions made, changed files, validation evidence, rollback steps and remaining work.

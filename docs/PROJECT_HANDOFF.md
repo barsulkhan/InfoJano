@@ -207,3 +207,14 @@
 - Follow-up targeted source inspection added to the audit report: Text Counter's exact whitespace/sentence/paragraph/reading-time rules; Savings Calculator's effective annual-to-monthly rate and end-of-month contribution convention; BMR's Mifflin–St Jeor equations and caveats; Currency Converter's ExchangeRate-API latest-rate request and Frankfurter historical source; Indian Number-to-Words input constraints. No runtime test or application-file change was performed.
 
 - Fresh public text fetch added to the audit: homepage confirms seven short guides and a generic About section; Text Counter confirms the awkward “character sentence” keyword phrase and no visible FAQ; Currency Converter's crawler snapshot shows initial loading labels, which do not prove JavaScript/API failure. Public Privacy Policy fetch was unavailable in this viewer; repository source remains the evidence. No browser interaction test was performed.
+
+## 2026-11-29 — Google AdSense / Search policy-led work
+
+- Owner explicitly authorized broad website improvements, with Hero Banner, Header and Navigation kept unchanged.
+- Before each problem fix, review the relevant official Google Search Central, AdSense Help and Publisher Policies guidance. Record research, decision, changed files, validation and rollback in `docs/ADSENSE_RESEARCH_AND_CHANGELOG.md` after each work batch.
+- Read the research/change log before continuing this work. It includes official references, the 33-page temporary noindex decision, Text Counter improvements, About/AI Assistant changes, Privacy Policy disclosure, validation limits and next work queue.
+- Current work is on `fix/adsense-content-quality-nov-2026`; PR #391: https://github.com/barsulkhan/InfoJano/pull/391
+- PR #391 was open and GitHub reported `mergeable: false` at the last check. Do not force merge. Production deployment and Google Search/AdSense review are not verified.
+- The main English Number-to-Words and Percentage pages remain indexable. 33 satellite pages remain in source but have noindex and are omitted from both sitemaps; do not describe them as deleted.
+- Homepage AI Assistant prompt submission has been paused because the prior external Worker/provider and retention practices could not be verified. Do not re-enable until security, provider, data handling and privacy disclosures are checked.
+- Static source checks are not browser/runtime tests. Clearly state what has and has not been tested.
