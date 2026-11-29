@@ -270,3 +270,15 @@
 - Live content parity is observed for the homepage and Text Counter. The connected GitHub actions did not expose definitive Pages run details or the publishing source, so no specific successful deployment run is claimed.
 - No website files, core tools, Hero Banner, Header, Navigation, DNS, redirects, hosting or AdSense settings were changed. Documentation only.
 - Next: inspect the owner's AdSense Sites/Policy Center and ads.txt authorization evidence; run real-browser consent/revocation checks for applicable regions; continue page-by-page tool and unique-content QA.
+
+
+## 29 November 2026 — Search Console old-domain investigation
+
+- The InfoJano SEO project is connected to the correct `sc-domain:infojano.com` property. The connected Google account also lists a separate URL-prefix property `https://barsulkhan.github.io/InfoJano/` plus a separate USAJIO GitHub Pages property.
+- Search Console data for `sc-domain:infojano.com` (2026-10-30 to 2026-11-26): 68 page URLs, 7,465 impressions and 17 clicks. The homepage itself had 6 impressions and 1 click. The report is not empty.
+- URL Inspection: homepage and Text Counter are both Submitted and indexed; page fetch succeeded; Google-selected canonical matches the declared `infojano.com` canonical on each.
+- GitHub repo `CNAME` contains `infojano.com`. The old GitHub Pages property remains a separate Search Console property and is not included in the `infojano.com` Domain property.
+- The connected inspection action could not inspect old GitHub Pages URLs while the project is bound to `sc-domain:infojano.com`; no property binding was changed. Old property index inventory and live redirect behavior therefore remain unverified.
+- Likely explanation: property selector confusion between the current domain property and the retained old GitHub Pages URL-prefix property. This is distinct from whether Google Search results themselves still show the old host.
+- No Search Console settings, website files, DNS, redirects or hosting settings were changed. See `docs/ADSENSE_RESEARCH_AND_CHANGELOG.md` for detailed evidence and Google references.
+- Next: inspect the old GitHub Pages property directly and, if the user has a Google result that opens the old host, inspect its exact query/result URL before changing redirects or removing properties.
