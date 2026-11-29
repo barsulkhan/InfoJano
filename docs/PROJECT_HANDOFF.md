@@ -246,3 +246,6 @@
 - Static review only: Number-to-Words, Percentage, Currency Converter, Savings (`savings.html`) and BMR landing page. Currency uses ExchangeRate-API/Frankfurter; savings source includes validation/future-value logic; `bmr-calculator.html` links to `bmi.html?tool=bmr` rather than hosting its own calculator. No runtime/browser test is claimed.
 - No website files or protected Hero Banner/Header/Navigation were changed in this batch. Full evidence and official links are in `docs/ADSENSE_RESEARCH_AND_CHANGELOG.md`.
 - Next: recheck Pages run and live propagation; execute browser-based numeric/API/consent tests; verify AdSense Sites and ads.txt status from owner account evidence.
+
+
+- Deployment queue recheck: Pages run for commit `6e801e43ca782bd8f136513788b23dec6ac1540e` completed as **cancelled**; subsequent documentation runs for `e9c4fcdd4b8f4e78a589633618f92f98566986a3` (pending) and `083121c763d4f41dcc71c94e8362f30aedea92e9` (queued) were not successful/complete at the latest check. Several adjacent runs were cancelled. Production must remain marked unverified until the newest Pages run succeeds and the live site is re-fetched. See research log for run links.
