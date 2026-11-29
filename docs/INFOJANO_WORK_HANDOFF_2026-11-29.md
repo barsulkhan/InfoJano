@@ -253,3 +253,33 @@ Section 10-এর প্রথম সংশোধনের পর targeted struc
 - PR #401 এখনও open; merge/deploy হয়নি। PR #402 untouched এবং open; তার close/merge বা পরিবর্তনের জন্য আলাদা অনুমতি দরকার।
 - Remaining SEO crawl coverage পেতে robots.txt/config বদলানো, বড় crawl বা নতুন paid AI visibility tracking শুরু করা হয়নি।
 - কোনো Privacy Policy factual edit, AdSense review submission, DNS/hosting/config, CSS/JS বা calculator logic পরিবর্তন হয়নি।
+
+
+## 13. বাকি QA ও duplicate PR নিষ্পত্তি — 2026-11-29
+
+### PR #401 — গভীর content/structure review
+- সর্বশেষ branch head: `c1d6aadbea62d27cb5c3266e4acbcd76dcc8d778`; PR open, not merged; mergeable=true।
+- মোট ১৭টি changed file: ১৬টি HTML + এই handoff Markdown নথি। CSS, JS, calculator logic, workflows, assets, config বা privacy policy পরিবর্তন হয়নি।
+- PR-এর ১২টি নির্বাচিত content page-এ এক H1, duplicate ID নেই, aria-labelledby target missing নেই, image alt অনুপস্থিত নেই, empty link নেই, দীর্ঘ exact duplicate paragraph নেই।
+- আরও ৪টি sitemap page-এ semantic main landmark অনুপস্থিত ছিল: `countdown-timer-india.html`, `countdown-timer-bangladesh.html`, `countdown-timer-usa.html`, `elapsed-time-calculator-guide.html)। PR #401 branch-এ wrapper class/style না বদলে structural `main` landmark যোগ করা হয়েছে। চার ফাইলেই main/div/section/article pairing recheck-এ balanced।
+- PR body-তে নতুন QA scope এবং latest head-এর CI pending status আপডেট করা হয়েছে।
+- পূর্বের content head `f7dccb099ef77885dbc0a6785f1cf82afdbcaabe`-এ APK Build, Social QR Browser Tests, Global Footer QA—তিনটিই success ছিল। নতুন semantic landmark commit `c1d6aad...`-এর জন্য নতুন workflow run এখনও পাওয়া যায়নি; নতুন head-এর CI pass হয়েছে বলা যাবে না।
+
+### PR #402 — duplicate হিসেবে বন্ধ
+- PR #402-এর চারটি পরিবর্তিত ফাইল (`index.html`, `qr-choice.html`, `savings.html`, `unit-converter.html`) PR #401-এর একই ফাইলগুলোর সঙ্গে তুলনা করা হয়েছে।
+- PR #401-এ About, QR choice, savings content আরও সম্পূর্ণ; unit-converter guide-এ PR #402-এর area/volume reference এবং precision checks-সহ পূর্ণতর section রয়েছে।
+- PR #402-এ comment দিয়ে PR #401-কে canonical continuation হিসেবে উল্লেখ করে 2026-11-29-এ closed করা হয়েছে। PR #402 merged নয়। PR #401 open রয়েছে।
+- PR #402 close URL: https://github.com/barsulkhan/InfoJano/pull/402
+
+### Sitemap ও crawl coverage
+- main branch-এর `sitemap.xml`-এ ৭৫টি URL পাওয়া গেছে; `robots.txt`-এ `User-agent: * / Allow: /` এবং sitemap reference আছে।
+- প্রধান SEO audit `70184b6f-7782-4bdf-ad47-f9c3ad7c727d`: ৫০/৫০ pages; Free-plan crawl cap ৫০-এ থেমেছে। Issue list-এ crawl-page-limit warning ছাড়া আর কোনো issue নেই।
+- পাঁচটি targeted seed audit (প্রতিটি ৫০ পেজ cap) চালানো হয়েছে: social-media image resizer, age-in-days, BMI guide, Ayushman card, India countdown। এগুলো মিলিয়ে ৫৪টি distinct URL crawl হয়েছে—মূল ৫০টির সঙ্গে চারটি seed-specific page যোগ হয়েছে; বাকি sitemap pages crawler cap-এর কারণে পুরোপুরি audit হয়নি।
+- পাঁচটি targeted audit-এ crawl-limit warning প্রতিটি run-এ ছিল। অতিরিক্ত findings: `age-in-days-calculator.html` meta description ১৬৯ অক্ষর (audit-এর ১৬০ limit-এর বেশি); `ayushman-card-print.html` title ৬৩ অক্ষর (audit-এর ৬০ limit-এর বেশি)। বর্তমান অনুমোদিত PR scope-এ metadata edit করা হয়নি; এগুলো পরবর্তী metadata pass-এর জন্য নথিভুক্ত।
+- sitemap-এর ৫০টি crawl করা URL-এর বাইরে থাকা ২৫টি URL-এর source-level content/metadata/heading scan করা হয়েছে। সেগুলোর মধ্যে উপরের চারটি missing-main landmark fix করা হয়েছে। এটি পূর্ণ ২৫-পৃষ্ঠার crawler/browser QA নয়।
+- Lighthouse চালানো হয়নি; তাই এই audit batch থেকে Core Web Vitals/performance score নেই।
+
+### অবশিষ্ট সীমাবদ্ধতা
+- PR #401 open; merge/deploy হয়নি। নতুন head-এর workflow QA pending।
+- sitemap/robots, privacy policy, analytics/consent configuration, metadata, calculator/JS, assets বা AdSense settings পরিবর্তন করা হয়নি।
+- AdSense review request জমা হয়নি।
