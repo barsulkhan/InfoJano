@@ -164,3 +164,17 @@
 - `PROJECT_RULES.md` বলছে স্পষ্ট মালিক-অনুমতি ছাড়া কোনো ফাইল সম্পাদনা বা commit করা যাবে না।
 - কাজের সূচি ধরে কাজ চালিয়ে যাওয়ার নির্দেশকে protected code/config বা যেকোনো HTML edit-এর blanket approval ধরা যাবে না। কেবল হ্যান্ডঅফ/কাজের হিসাব সংরক্ষণের অনুরোধে এই handoff file update করা হয়েছে।
 - পরবর্তী content changes, PR close/merge, deploy, Privacy Policy factual edit বা AdSense review-এর আগে প্রযোজ্য স্পষ্ট অনুমতি নিতে হবে।
+
+
+## 9. সর্বশেষ পুনঃসংযোগ যাচাই — 2026-11-29 (পরবর্তী সেশন)
+
+- PR #401 বর্তমান head: `a60b3a70bca129ef1c9a9190e179f53b38e0add9`; OPEN, NOT MERGED; ১৩ files, ৩৫২ additions, ৫ deletions; mergeable=true।
+- PR #402: OPEN, NOT MERGED; head `05abc816e042d5b0d528af8522a4a6c7801838b1`; ৪ files, ৫৭ additions; mergeable=true।
+- PR #401-এর সর্বশেষ head-এর Global Footer QA `46287334526`: success।
+- PR #401-এর সর্বশেষ head-এর Social QR Browser Tests `46287334542`: success।
+- PR #401-এর সর্বশেষ head-এর APK Build `46287334523`: তখন in_progress; নতুন চ্যাটে পুনরায় poll করতে হবে।
+- PR #401-এর আগের head `17dcc7a...`-এর APK Build `46286821776`: success। আগের head-এর সব QA success।
+- PR #401/#402 overlap রয়ে গেছে; কোনো PR close/merge হয়নি।
+- এই handoff আপডেট নিজেও PR #401 branch-এ commit করা হয়েছে; কোনো application source file পরিবর্তন করা হয়নি।
+- SEO audit `706e744a-f1ec-41a9-9dc1-72c119896ce7`: completed, 50/50 pages; crawl-page-limit; Lighthouse 0/0; 77 discovered URLs আগের রিপোর্ট অনুযায়ী crawl হয়নি।
+- পরবর্তী চ্যাটে প্রথমে PR #401 APK run `46287334523`-এর final conclusion দেখবে, তারপর Section 4 checklist-এর বাকি QA ও content/guides task-এ এগোবে।
