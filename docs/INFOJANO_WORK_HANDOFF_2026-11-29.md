@@ -135,3 +135,32 @@
 6. প্রতিটি সেশনের শেষে এই handoff file-এ Done / In progress / Pending / Needs owner approval আপডেট করবে, যাতে নেটওয়ার্ক বিচ্ছিন্ন হলেও কাজ হারিয়ে না যায়।
 
 **সর্বশেষ অবস্থা:** PR #401 open, PR #402 open (overlap), PR #400 merged। PR #401-এর Global Footer QA ও Social QR Browser Tests success; APK build তখন in_progress। কোনো pending PR merge বা AdSense review submission হয়নি।
+
+
+## 8. সংযোগ বিচ্ছিন্ন হওয়ার পর পুনরায় যাচাই — 2026-11-29
+
+এই অংশটি আগের handoff-এর পর নতুন করে GitHub ও OpenSEO থেকে যাচাই করা হয়েছে।
+
+### বর্তমান PR অবস্থা
+- PR #401 এখনও OPEN, NOT MERGED; বর্তমান head `42a2d32fd14f25d4d902237c01efc648291e7fa8`; ১৩টি ফাইল, ৩২৩ additions, ৫ deletions; mergeable=true।
+- PR #401-এ এই handoff ফাইলটিও যোগ হয়েছে। এই ফাইলের সংযোজন কেবল কাজের হিসাব/হ্যান্ডঅফ।
+- PR #402 এখনও OPEN, NOT MERGED; head `05abc816e042d5b0d528af8522a4a6c7801838b1`; ৪টি ফাইল, ৫৭ additions, ০ deletions; mergeable=true।
+- PR #401/#402-এর `index.html`, `qr-choice.html`, `savings.html`, `unit-converter.html` পরিবর্তন overlap করে। কোনো PR close বা merge করা হয়নি।
+- PR #401-এর সর্বশেষ head-এর Global Footer QA run `46286821784`: success।
+- PR #401-এর সর্বশেষ head-এর Social QR Browser Tests run `46286821829`: success।
+- PR #401-এর APK build run `46286821776`: success (আগে in_progress ছিল)।
+- আগের head-গুলোর APK build run `46286798505`, `46286779967`, `46286649145`-ও success; এগুলো পুরোনো commit, তাই সর্বশেষ head-এর run-টাই authoritative।
+- সর্বশেষ head-এ basic tag-pair count check ১২টি HTML পেজে balanced ছিল। এটি browser-based regression বা পূর্ণ HTML validation নয়।
+- PR #401 এখনও merge/deploy হয়নি; PR #402-ও merge/deploy হয়নি।
+
+### SEO audit পুনরায় যাচাই
+- Audit `706e744a-f1ec-41a9-9dc1-72c119896ce7` completed।
+- Pages crawled: 50/50; crawl stop: `crawl-page-limit`।
+- Lighthouse: 0/0; তাই Lighthouse/CWV score নেই।
+- পূর্বের issue/page findings এই handoff-এর Section 3-এ আছে; নতুন চ্যাটে চাইলে issues/pages endpoint থেকে পুনরায় বিস্তারিত নিতে হবে।
+- ৭৭টি discovered URL crawl হয়নি — আগের report অনুযায়ী এই সীমাবদ্ধতা রয়ে গেছে।
+
+### গুরুত্বপূর্ণ অনুমতি-সংক্রান্ত ব্যাখ্যা
+- `PROJECT_RULES.md` বলছে স্পষ্ট মালিক-অনুমতি ছাড়া কোনো ফাইল সম্পাদনা বা commit করা যাবে না।
+- কাজের সূচি ধরে কাজ চালিয়ে যাওয়ার নির্দেশকে protected code/config বা যেকোনো HTML edit-এর blanket approval ধরা যাবে না। কেবল হ্যান্ডঅফ/কাজের হিসাব সংরক্ষণের অনুরোধে এই handoff file update করা হয়েছে।
+- পরবর্তী content changes, PR close/merge, deploy, Privacy Policy factual edit বা AdSense review-এর আগে প্রযোজ্য স্পষ্ট অনুমতি নিতে হবে।
