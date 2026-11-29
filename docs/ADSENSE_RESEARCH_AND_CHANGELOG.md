@@ -328,3 +328,27 @@ A web retrieval of `https://infojano.com/` and `https://infojano.com/text-counte
 - Diagnosis: the likely confusion is selecting the retained GitHub Pages URL-prefix property in the Search Console property selector instead of `sc-domain:infojano.com`, or expecting the new domain property to include the unrelated `github.io` hostname. Current evidence does not show that Google has selected the old GitHub URL as canonical for the inspected main-domain pages. Low homepage impressions are a separate visibility/ranking issue, not proof of a property or canonical failure.
 - No Search Console property selection, verification, website source, DNS, redirect, hosting or AdSense setting was changed. The old GitHub Pages property was not removed.
 - Next: if the old property itself needs a full index/canonical audit, inspect it while explicitly selecting `https://barsulkhan.github.io/InfoJano/` in Search Console (or bind it temporarily in a separate audit project); do not remove it until its indexed URL inventory and redirects are understood. If the user is seeing an actual Google result that opens the old host, capture the exact query and result URL and inspect that exact URL.
+
+
+## 7. Follow-up content cleanup — 29 Nov 2026
+
+**Owner authorization:** The site owner explicitly authorized the follow-up fixes in this conversation.
+
+**Branch:** `adsense-low-value-content-fixes-2026-11-29`
+
+### Changes in this batch
+
+- `percentage.html`: removed the redundant “Common Percentage Calculator Questions” block, which repeated keyword variations and added no distinct user guidance. Existing percentage examples, calculator modes, formula explanations, FAQ, canonical metadata and calculator script remain.
+- `url-qr-code-generator.html`: replaced the “What people search for” keyword list with practical guidance on checking the destination URL, HTTPS, permanence of the encoded address, mobile scanning, and print testing.
+- `bulk-qr-generator.html`: replaced two repeated search-phrase blocks with practical CSV/list preparation guidance, verified against the existing parser's recognized first-column headers (`value`, `url`, `link`, `text`, `data`), duplicate review, destination checks and sample scanning.
+
+### Validation performed
+
+- Re-fetched all three files from the work branch.
+- Confirmed the old search-phrase headings/blocks are absent.
+- Confirmed one opening and closing `main` element in each file.
+- Confirmed the percentage calculator mode script, bulk CSV parser and URL QR Maker link remain present.
+- No CSS, JavaScript, calculator logic, shared navigation, protected print workflow, account setting, DNS or hosting configuration was changed in this batch.
+- These are source-level checks only; browser interaction and live deployment tests remain pending until the PR is reviewed and merged.
+
+**Status:** prepared on the work branch; not yet merged or deployed. Do not request AdSense review based only on this batch.
