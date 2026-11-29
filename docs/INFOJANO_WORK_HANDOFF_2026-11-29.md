@@ -1,0 +1,137 @@
+# InfoJano — কাজের হ্যান্ডঅফ ও পরবর্তী চ্যাটের নোট
+
+**শেষ আপডেট:** 2026-11-29  
+**রিপোজিটরি:** https://github.com/barsulkhan/InfoJano  
+**লাইভ সাইট:** https://infojano.com
+
+এই নথি নতুন চ্যাটে কাজ চালিয়ে যাওয়ার জন্য স্থায়ী হ্যান্ডঅফ। নতুন চ্যাটে প্রথমে এই ফাইল, `PROJECT_RULES.md`, এবং নিচে উল্লেখ করা PR/অডিট আবার খুলে বর্তমান অবস্থা যাচাই করতে হবে। এই নথির স্ট্যাটাসগুলো 2026-11-29-এ দেখা অবস্থার ভিত্তিতে; নতুন চ্যাটে এগুলো পুনরায় যাচাই করতে হবে।
+
+## 1. ব্যবহারকারীর নির্ধারিত কাজের সূচি
+
+এই ক্রমেই কাজ করতে হবে:
+
+1. **টুল পেজের মান উন্নত করা:** প্রতিটি টুলে বাস্তব উদাহরণ, ধাপে ধাপে ব্যবহার, ফলাফলের ব্যাখ্যা, সীমাবদ্ধতা ও নির্দিষ্ট ব্যবহারের ক্ষেত্র যোগ/যাচাই।
+2. **নিজস্ব বিস্তারিত গাইড তৈরি:** সংজ্ঞা বা সাধারণ FAQ নয়; ব্যবহারকারীর বাস্তব সমস্যা সমাধানের পরীক্ষিত নির্দেশিকা।
+3. **Privacy Policy যাচাই:** সাইটে বাস্তবে কোন ডেটা যায়, কোন analytics/third-party service চালু, consent কীভাবে কাজ করে—প্রমাণসহ যাচাই করে তারপর নীতি সংশোধন।
+4. **হোমপেজের তথ্য উন্নত করা:** সংক্ষিপ্ত গাইডকে কার্যকর গাইড করা এবং গুরুত্বপূর্ণ টুলের বিশেষ সুবিধা ও সীমাবদ্ধতা স্পষ্ট করা।
+5. **Google Search উপস্থিতি:** গুরুত্বপূর্ণ পেজ index হচ্ছে কি না এবং বাস্তব organic traffic আসছে কি না পর্যবেক্ষণ।
+6. **সবশেষে AdSense সিদ্ধান্ত:** কনটেন্ট, গোপনীয়তা, কার্যকারিতা ও QA শেষ না করে রিভিউ পাঠানোর সুপারিশ নয়।
+
+## 2. সম্পন্ন কাজ
+
+### PR #400 — MERGED
+- URL: https://github.com/barsulkhan/InfoJano/pull/400
+- ১৩টি অনুমোদিত HTML পেজে ব্যবহারিক কনটেন্ট, FAQ ও প্রাসঙ্গিক internal link উন্নত করা হয়েছে।
+- কোনো CSS/JS, calculator logic, protected workflow বা configuration পরিবর্তন করা হয়নি।
+- Pre-merge QA সফল: Global Footer QA, Tool Regression Browser Tests, Social QR Browser Tests, APK build।
+- Merge commit: `3d3c27865bde7e19ed47c92fd91c50d621d21309`
+- Merge-এর পর GitHub Pages deployment workflow স্বয়ংক্রিয়ভাবে শুরু হয়েছিল; বর্তমান live deployment status নতুন চ্যাটে যাচাই করতে হবে।
+
+### PR #401 — OPEN, NOT MERGED
+- URL: https://github.com/barsulkhan/InfoJano/pull/401
+- Branch: `adsense-content-quality-batch-2026-11-29`
+- সর্বশেষ দেখা head: `17dcc7a0a0df77899b275fc75703e68dbcb0dd2b`
+- সর্বশেষ দেখা: ১২টি HTML ফাইল, ১৮৬ additions, ৫ deletions; mergeable=true।
+- ফাইল: `barcode-scanner-online.html`, `discount-pt-br.html`, `document-studio.html`, `extract-pdf-pages.html`, `gst-calculator.html`, `image-to-pdf.html`, `index.html`, `qr-choice.html`, `qr-scanner.html`, `savings.html`, `social-qr-maker.html`, `unit-converter.html`।
+- কনটেন্টে barcode scan ব্যাখ্যা/সতর্কতা, discount comparison, document export guidance, PDF page selection guidance, GST worked example, image-to-PDF page order/OCR সীমা, homepage About, QR choice/safety, savings projection, unit conversion examples রয়েছে।
+- আগের একটি commit-এ Portuguese discount page-এর FAQ markup ভুল ছিল; পরে সংশোধন করা হয়েছে।
+- সর্বশেষ head-এ ১২টি ফাইলে basic opening/closing tag count check-এ html/head/body/main/section/article/div/h1/h2/h3/script/style mismatch পাওয়া যায়নি। এটি পূর্ণ HTML/browser validation নয়।
+- সর্বশেষ head-এর Global Footer QA ও Social QR Browser Tests সফল।
+- সর্বশেষ APK build run `46286821776` তখনও in_progress ছিল; নতুন চ্যাটে ফলাফল যাচাই করতে হবে।
+- PR #401 এখনও মার্জ বা deploy করা হয়নি।
+
+### PR #402 — OPEN, NOT MERGED
+- URL: https://github.com/barsulkhan/InfoJano/pull/402
+- Branch: `adsense-content-value-review-2026-11-29`
+- Head: `05abc816e042d5b0d528af8522a4a6c7801838b1`
+- ৪টি HTML ফাইল, ৫৭ additions, ০ deletions: `index.html`, `qr-choice.html`, `savings.html`, `unit-converter.html`।
+- PR #401-এর সঙ্গে এই চারটি ফাইলের পরিবর্তন overlap করে। **দুটো PR আলাদা করে merge করা যাবে না।** PR #401-এ বর্তমানে ওই কনটেন্টগুলোও অন্তর্ভুক্ত আছে; তাই PR #402-কে duplicate হিসেবে বিবেচনা করে GitHub status ও diff পুনরায় যাচাই করতে হবে। ব্যবহারকারীর অনুমতি ছাড়া close/merge নয়।
+- PR #402-এর Global Footer QA ও APK Build আগের যাচাইয়ে সফল হয়েছিল; নতুন চ্যাটে status পুনরায় দেখুন।
+- PR #402 merge/deploy হয়নি।
+
+## 3. SEO অডিট ও Search Console
+
+- OpenSEO project ID: `d8497570-0240-49de-b0aa-6e6c14a80f9e`
+- আগের audit ID: `a652e609-dcf4-4929-9c5d-59e7ca202ad6`
+- নতুন audit ID: `706e744a-f1ec-41a9-9dc1-72c119896ce7`
+- নতুন audit-এ ৫০টি পেজ পরীক্ষা হয়েছে; রিপোর্টে ওই ৫০টির মধ্যে broken link, missing title, duplicate metadata বা canonical conflict পাওয়া যায়নি।
+- আরও ৭৭টি discovered URL পেজ-সীমার কারণে crawl হয়নি। তাই পুরো সাইটকে ত্রুটিমুক্ত বলা যাবে না।
+- Lighthouse audit credits না থাকায় Lighthouse/CWV score পাওয়া যায়নি।
+- GSC property: `sc-domain:infojano.com`।
+- ১০টি URL inspection-এর মধ্যে ৮টি indexed এবং canonical মিলেছে; Image Compressor/Resizer তখন “Crawled — currently not indexed” ছিল, fetch/canonical ঠিক ছিল।
+- Nov 18–24 impressions কমার লক্ষণ দেখা গিয়েছিল; কারণ নিশ্চিত নয়, সাম্প্রতিক ডেটা অসম্পূর্ণ হতে পারে।
+- নতুন চ্যাটে OpenSEO audit status/issues/pages, GSC performance/indexing এবং ৭৭টি uncrawled URL-এর অগ্রাধিকার আবার যাচাই করুন।
+
+## 4. এখনও বাকি / যাচাই করতে হবে
+
+### অগ্রাধিকার ১ — PR ও কোড QA
+- [ ] PR #401-এর সর্বশেষ APK build `46286821776` শেষ হয়েছে কি না এবং conclusion যাচাই।
+- [ ] PR #401-এর সর্বশেষ head-এ সব workflow status আবার যাচাই; কোনো failure থাকলে logs পড়া।
+- [ ] PR #401-এর ১২টি HTML ফাইলে browser-level/HTML validator QA; basic tag count শুধু প্রাথমিক check।
+- [ ] Image-to-PDF, Savings, Social QR, Document Studio-র নতুন কনটেন্টের অবস্থান, heading hierarchy ও closing markup আলাদাভাবে যাচাই।
+- [ ] PR #402-এর overlap নিশ্চিত করে duplicate PR-এর উপযুক্ত পরবর্তী পদক্ষেপ সুপারিশ; ব্যবহারকারীর অনুমতি ছাড়া PR close/merge নয়।
+- [ ] PR #401-এর diff-এ কেবল অনুমোদিত content-only scope আছে কি না নিশ্চিত করা।
+- [ ] ব্যবহারকারী অনুমোদন না দেওয়া পর্যন্ত PR #401/#402 merge বা deploy নয়।
+
+### অগ্রাধিকার ২ — টুল পেজ ও গাইড
+- [ ] বাকি low-value/short-content candidate পেজগুলো নতুন করে audit করে তালিকা করা।
+- [ ] প্রতিটি টুলে বাস্তব উদাহরণ, input validation-এর ব্যাখ্যা, result interpretation, limitations, intended use ও safety guidance যাচাই।
+- [ ] একই ধরনের FAQ বা keyword-stuffing না বাড়িয়ে অনন্য, ব্যবহারিক সহায়ক কনটেন্ট তৈরি।
+- [ ] গুরুত্বপূর্ণ টুলের standalone how-to guide পরিকল্পনা/তৈরি, প্রাসঙ্গিক internal linkসহ।
+- [ ] PR #400/#401-এ আগে করা কনটেন্ট live হয়েছে কি না merge/deploy status অনুযায়ী নিশ্চিত করা।
+
+### অগ্রাধিকার ৩ — Privacy Policy ও consent
+- [ ] লাইভ সাইটে GA4 measurement ID `G-GP5S2PDWYS`-এর ব্যবহার যাচাই।
+- [ ] সব HTML/JS-এ analytics, external API, third-party library, upload/processing endpoint, cookie/local storage ব্যবহার খুঁজে তালিকা করা।
+- [ ] consent banner/CMP বাস্তবে আছে কি না, consent-এর আগে analytics চলে কি না, opt-out/revoke কাজ করে কি না পরীক্ষা।
+- [ ] প্রতিটি tool-এর local processing বনাম server/third-party processing সত্যতা যাচাই।
+- [ ] প্রমাণ ছাড়া Privacy Policy-তে নতুন disclosure লেখা যাবে না। যাচাই শেষে সঠিক disclosure প্রস্তাব করতে হবে।
+
+### অগ্রাধিকার ৪ — হোমপেজ
+- [ ] PR #401-এর homepage About update-এর পাশাপাশি সাতটি সংক্ষিপ্ত guide-এর মান যাচাই।
+- [ ] গুরুত্বপূর্ণ টুলের কাজ, input, output, limitations, privacy এবং সংশ্লিষ্ট guide link স্পষ্ট করা।
+- [ ] Homepage content duplicate বা keyword stuffing হচ্ছে কি না পরীক্ষা।
+
+### অগ্রাধিকার ৫ — Google Search / Organic
+- [ ] sitemap, robots, canonical, redirects এবং live URL status যাচাই।
+- [ ] গুরুত্বপূর্ণ পেজের GSC indexing status, impressions, clicks, CTR, query এবং organic traffic trend পর্যবেক্ষণ।
+- [ ] “Crawled — currently not indexed” পেজগুলোর unique value/internal link/content quality পর্যালোচনা।
+- [ ] Google recrawl/indexing-এর সময় দিতে হবে; তাৎক্ষণিক ফল আশা বা নিশ্চয়তা নয়।
+
+### অগ্রাধিকার ৬ — AdSense
+- [ ] AdSense account-এর প্রকৃত rejection/status reason ব্যবহারকারীর dashboard থেকে না পাওয়া পর্যন্ত অনুমান নয়।
+- [ ] Low value content feedback-এর জবাবে site-wide content usefulness, originality, tool reliability, privacy disclosure ও navigation যাচাই।
+- [ ] কেবল সব প্রমাণ/QA শেষে review readiness recommendation।
+- [ ] ব্যবহারকারীর স্পষ্ট অনুমতি ছাড়া AdSense review request জমা নয়।
+
+## 5. স্থায়ী নিরাপত্তা ও অনুমতির নিয়ম
+
+অবশ্যই `PROJECT_RULES.md` পড়তে হবে এবং মানতে হবে।
+
+- মালিকের স্পষ্ট অনুমতি ছাড়া HTML/CSS/JS/assets/config পরিবর্তন, feature/refactor/rollback, commit/merge/deploy নিষিদ্ধ।
+- বর্তমানে ব্যবহারকারী এই নির্দিষ্ট কাজের সূচি অনুযায়ী content-only tool/page/guide/homepage improvements চালিয়ে যেতে বলেছেন। এই অনুমতি CSS/JS/logic/protected workflows/config/hosting/DNS/Cloudflare/AdSense settings/Privacy Policy factual claims-এ স্বয়ংক্রিয় অনুমতি নয়।
+- Protected workflows: ID Card Print Studio hero/header; Voter ID crop workflow, 85×55 mm, 300 DPI; Digital Ration Card dimensions/crop/inset/PDF quality; Aadhaar/Ayushman workflows; Studio two-column layout।
+- Privacy Policy-তে বাস্তব service/consent behavior প্রমাণ ছাড়া পরিবর্তন নয়।
+- কোনো PR merge/deploy বা AdSense review submission-এর আগে স্পষ্ট অনুমতি নিতে হবে।
+- কোনো পরীক্ষাকে সম্পন্ন বলে দাবি করা যাবে না, যদি তা বাস্তবে চালানো না হয়।
+
+## 6. পুরোনো কাজের তথ্য
+
+- PR #399 merged: currency converter timeout handling (AbortController, 12s)।
+- PR #398 merged: homepage guide cards এবং noindex register।
+- PR #397 merged: homepage empty-state/inline tool panel cleanup, section reorder, About nav।
+- PR #396 merged: titles/descriptions, crosslinks, Portuguese content।
+- PR #391 merged: 33 number-to-words/percentage satellite pages noindex, sitemap থেকে বাদ; Text Counter explanations, About, AI prompt disabled।
+- ৩৩টি satellite page `noindex,follow`; ৩টি পুরোনো Word shortcut noindex redirect; মোট ৩৬টি excluded URL। এগুলো reindex/remove/redirect পরিবর্তন করতে হলে আলাদা অনুমতি দরকার।
+- `404.html` noindex; এটি বন্ধ করা tool নয়।
+
+## 7. নতুন চ্যাটে প্রথমে যা করবে
+
+1. এই handoff file ও `PROJECT_RULES.md` খুলে পড়বে।
+2. PR #401/#402-এর বর্তমান status/head/diff/workflow runs যাচাই করবে; কোনো অনুমতি ছাড়া merge/close নয়।
+3. APK build ও সব QA run-এর final conclusion/logs যাচাই করবে।
+4. OpenSEO audit `706e744a-f1ec-41a9-9dc1-72c119896ce7`-এর status/issues/pages পুনরায় খুলবে।
+5. অগ্রাধিকার ১-এর QA শেষ করে, অনুমোদিত content-only scope-এর মধ্যে পরবর্তী পেজ/গাইডের কাজ করবে।
+6. প্রতিটি সেশনের শেষে এই handoff file-এ Done / In progress / Pending / Needs owner approval আপডেট করবে, যাতে নেটওয়ার্ক বিচ্ছিন্ন হলেও কাজ হারিয়ে না যায়।
+
+**সর্বশেষ অবস্থা:** PR #401 open, PR #402 open (overlap), PR #400 merged। PR #401-এর Global Footer QA ও Social QR Browser Tests success; APK build তখন in_progress। কোনো pending PR merge বা AdSense review submission হয়নি।
