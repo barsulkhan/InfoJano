@@ -228,3 +228,10 @@
 - Hero Banner/Header/Navigation were preserved.
 - Production deployment is not verified; no workflow runs were returned for the merge commit. Do not claim live deployment, Google recrawl or AdSense approval without evidence.
 - Continue only after reviewing the research/change log and official Google guidance relevant to the next issue. Save each completed batch in both this handoff and the research/change log.
+
+## 2026-11-29 — Privacy research and live deployment discrepancy
+
+- Reviewed additional official Google privacy guidance: AdSense Required Content, Publisher Policies Privacy Disclosures and Google's partner-site data use disclosure. Full links and notes are in `docs/ADSENSE_RESEARCH_AND_CHANGELOG.md`.
+- Source check: Privacy Policy contains AdSense/cookie/vendor disclosures and Ads Settings/Google partner-site links; `site-footer.js` adds a privacy-settings revocation link via Google Privacy & Messaging; `ads.txt` contains the Google publisher record; `robots.txt` references the XML sitemap.
+- Public web retrieval after merge still showed the older homepage/About/AI widget and Text Counter text, while GitHub main has the new source. Cause could be deployment delay or crawler/cache behavior; not established. Production is not confirmed live.
+- Next: confirm GitHub Pages deployment source/status, then browser/fresh-HTTP test the live homepage, Text Counter, Privacy Policy, sitemaps and privacy revocation control. Verify consent/ads.txt status with actual account/browser evidence.
