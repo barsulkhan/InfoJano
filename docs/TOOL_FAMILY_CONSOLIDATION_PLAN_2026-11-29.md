@@ -63,3 +63,16 @@ Some linked tasks may be distinct enough to deserve a dedicated tool experience.
 ## Next decision point
 
 After this page-by-page comparison is complete, request approval naming the exact files and exact feature(s) to integrate. Recommended first implementation candidate: review whether the Number-to-Words hub can expose its already-existing bulk/currency/number-system capabilities more clearly before adding any new code. No feature integration is approved by this plan alone.
+
+
+## Completed page-by-page comparison — 29 November 2026
+
+The detailed comparison of all 33 noindex satellite pages is saved in `docs/TOOL_FAMILY_PAGE_COMPARISON_2026-11-29.md`.
+
+Key results:
+- Number-to-Words: 12 of 15 satellite pages substantially duplicate existing hub controls; Bengali/Hindi language support must be preserved and compared; Words-to-Number is a distinct reverse-conversion task not found in the hub's current markup.
+- Percentage: 16 of 18 satellite pages match existing hub modes; percentage-to-fraction is a distinct output missing from the hub, and Portuguese is a distinct localized experience.
+- Keep the separate `percentage-change.html`, `discount.html`, and `gst-calculator.html` specialist tools. The Discount page includes a smart offer comparison workflow beyond the hub's basic discount mode.
+- Continue to keep the 33 pages noindex but visitor-accessible. No page deletion, redirects, or visitor-facing disabling.
+- Source inspection only. No browser regression test or website source edit was performed.
+- Potential later code change: add a fraction-output mode to `percentage.html`, only after exact file-specific approval and browser testing. No code change is approved by this audit alone.
