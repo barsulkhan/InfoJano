@@ -259,3 +259,14 @@
 - Detailed plan: `docs/TOOL_FAMILY_CONSOLIDATION_PLAN_2026-11-29.md` (branch `docs/tool-family-consolidation-plan-2026-11-29`).
 - No website code, sitemap, navigation, Hero Banner, Header, DNS, redirect, or deployment setting was changed in this batch.
 - Next: compare each satellite page's actual implementation and edge cases against its family hub; only then seek file-specific approval for exact integrations. Follow `PROJECT_RULES.md` and `docs/APPROVED_SITE_BASELINE.md` before editing tracked website files.
+
+
+## 2026-11-29 — Satellite tool comparison complete
+
+- Full source-level comparison of the 33 existing noindex satellite pages completed; report: `docs/TOOL_FAMILY_PAGE_COMPARISON_2026-11-29.md`.
+- Number-to-Words: most English variants duplicate hub controls; preserve Bengali/Hindi locale behavior; Words-to-Number is a distinct reverse task.
+- Percentage: 16/18 pages map to existing hub modes; percentage-to-fraction is not in the hub; Portuguese copy/UI is language-specific.
+- Preserve `percentage-change.html`, `discount.html`, and `gst-calculator.html` as specialist indexable tools.
+- Keep the 33 satellite URLs noindex but accessible to visitors. No deletion, redirects, or visitor-facing disabling.
+- No website source or sitemap changed; no browser runtime tests were performed. No AdSense approval outcome is implied.
+- Potential later implementation: add fraction output to `percentage.html` only after file-specific approval under `PROJECT_RULES.md` and `docs/APPROVED_SITE_BASELINE.md`, then run browser tests.
