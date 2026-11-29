@@ -282,3 +282,26 @@
 - Likely explanation: property selector confusion between the current domain property and the retained old GitHub Pages URL-prefix property. This is distinct from whether Google Search results themselves still show the old host.
 - No Search Console settings, website files, DNS, redirects or hosting settings were changed. See `docs/ADSENSE_RESEARCH_AND_CHANGELOG.md` for detailed evidence and Google references.
 - Next: inspect the old GitHub Pages property directly and, if the user has a Google result that opens the old host, inspect its exact query/result URL before changing redirects or removing properties.
+
+
+## 9. 29 November 2026 — live homepage / paused AI state recheck
+
+### Purpose
+Recheck the AdSense audit's previously noted live/source mismatch without changing site code or deployment settings.
+
+### What was checked
+- Opened the public homepage `https://infojano.com/` through a fresh web page fetch.
+- The extracted live page contains the heading **“AI Assistant temporarily unavailable”** and the notice that prompts are not currently sent to an AI provider (visible in the page extraction near the end of the page).
+- Fetched the current `main` branch `index.html`; its paused-AI notice matches the live extracted text. Current file blob SHA: `ee42363975c01a316cf4253805e07c70e0fb9ee3`.
+- The homepage extraction still includes the string “No matching tool found” in the text output. Current source places it inside `#noResults.card.hide`; the text extraction alone does not prove that visitors see it.
+- Tried to open `ads.txt`, `robots.txt`, `sitemap.xml`, `tools.html`, and `www.infojano.com` through the same reader; those fetches were not accessible, so no live HTTP status, redirect header, or file-body conclusion is recorded for them.
+
+### Result
+- **Previous AI UI/source mismatch: no longer observed in this check.** The public homepage extraction and current `main/index.html` agree that the AI Assistant is paused.
+- This is a text-extraction check, not a real-browser interaction test. It does not prove deployment provenance, form behavior beyond the published notice, or that every cache/region serves identical content.
+- No source, asset, configuration, DNS, redirect, hosting, AdSense, or deployment setting was changed. No commit/deploy was performed.
+
+### Next safe steps
+1. If a full release-level confirmation is needed, inspect the latest GitHub Pages deployment in the owner's GitHub UI and compare its published commit with the current `main` commit.
+2. Verify `ads.txt`, `robots.txt`, `sitemap.xml`, `/tools.html` redirect and `www` canonical/redirect behavior with a real browser or independent HTTP-header test; do not infer their status from this reader's access failure.
+3. Keep the AI feature paused until the external provider, security, privacy, and data-handling checks are complete.
