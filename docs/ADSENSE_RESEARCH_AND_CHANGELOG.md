@@ -236,3 +236,47 @@ A web retrieval of `https://infojano.com/` and `https://infojano.com/text-counte
 2. Once propagated, verify live homepage About and paused AI notice, Text Counter FAQ/labels, Privacy Policy, and sitemap contents in a normal browser and fresh HTTP fetch.
 3. Test the footer privacy-settings revocation link in a browser and test consent behavior in relevant regions without assuming the account configuration.
 4. Confirm the publisher ID and ads.txt status against the owner's AdSense account; do not assume the source file's presence means Google has approved it.
+
+
+## 2026-11-29 — প্রথম ৫টি verification work batch
+
+### 1) GitHub Pages deployment
+- Repository metadata confirms public repository, default branch `main`, and `has_pages: true`.
+- GitHub Actions workflow inventory contains no repository-authored Pages deployment YAML; it does contain `global-footer-qa.yml` and several browser-QA workflows. The dynamic GitHub Pages build/deployment is managed by GitHub itself.
+- GitHub Actions API showed dynamic run **#3471**, ID `46220311881`, for head commit `6e801e43ca782bd8f136513788b23dec6ac1540e`, created at `2026-11-29T03:25:47Z`. At the moment it was checked, status was **pending** and the jobs endpoint returned no jobs yet.
+- GitHub connector does not expose repository Pages settings endpoint in this session; therefore publishing source branch/folder could not be read directly. Do not assume the exact source configuration.
+- Official GitHub guidance says Pages can publish from a branch/folder or from GitHub Actions; Pages settings is the authoritative place to identify the selected source: https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site
+
+### 2) Live-site propagation check
+- Fresh public text retrieval of `https://infojano.com/` still showed the older About text and the AI Assistant prompt input/model selector, rather than the updated About copy and paused-AI notice in `main`.
+- Fresh public text retrieval of `https://infojano.com/text-counter.html` still showed the old explanatory section and awkward “character sentence” keyword paragraph; current `main` source has the replacement explanation/FAQ and Unicode code-point counting.
+- The live viewer could not retrieve `/ads.txt`, `/privacy-policy.html` or `/sitemap.xml` in this check. This is a viewer limitation, not proof those resources return an HTTP error.
+- Because the Pages build run was pending at the check and production content was stale, production propagation is **not yet verified**. Recheck the Pages run until completed, then retest the live pages with a normal browser and fresh HTTP response. Do not manually change DNS, redirects or Pages settings as part of this source-quality batch.
+
+### 3) Privacy settings / consent revocation
+- Source review of `site-footer.js`: footer adds a “Privacy and cookie settings” link; on click it ensures the AdSense script is loaded, queues a `CONSENT_API_READY` callback and calls `googlefc.showRevocationMessage()` when the API is available. A visible fallback message appears if the API does not load.
+- Official Google Privacy & Messaging API documentation confirms that `CONSENT_API_READY` is a supported callback and `showRevocationMessage()` clears an existing EU regulations consent record and reopens the EU regulations message: https://developers.google.com/funding-choices/fc-api-docs
+- This confirms the source uses a documented API pattern, but **does not prove runtime success**. No interactive browser click, regional consent simulation, or AdSense account configuration check was available.
+- Scope note: the documented `showRevocationMessage()` behavior is specifically for EU regulations consent; do not assume it alone covers every US-state privacy choice or all regional consent flows. Review account-configured messages and regional behavior in a real browser before claiming complete consent compliance.
+
+### 4) ads.txt and publisher ID
+- Current GitHub `main` `ads.txt` contains exactly: `google.com, pub-2908196513377151, DIRECT, f08c47fec0942fa0`.
+- The shared footer's AdSense script URL uses `ca-pub-2908196513377151`; source-level publisher IDs therefore match.
+- Google's documented ads.txt format matches the four fields in this line: https://support.google.com/adsense/answer/12171612?hl=en-EN
+- Google's AdSense Sites dashboard is the authoritative place to verify site approval and ads.txt status (for example Authorized / Not found / Unauthorized): https://support.google.com/adsense/answer/12170222
+- Owner's AdSense account was not accessible in this session and public live `/ads.txt` retrieval failed in the web viewer. Thus account ownership, Google crawler visibility, ads.txt Authorized status and site Ready status remain **unverified**. No ads.txt edit was needed based on repository source alone.
+
+### 5) Key calculator source review (static only)
+- `number-to-words.html`: main converter UI, Indian/international formats, bulk input and conversion/copy/speak actions are present; conversion logic is in the inline script and local locale helper. No browser interaction or edge-case execution was run.
+- `percentage.html`: multiple modes, validation/result/formula output, reset/copy/share/history and quick-mode links are present. Static inspection only; numerical test cases were not executed in a browser.
+- `currency-converter.html`: fetches latest rates from ExchangeRate-API and historical data from Frankfurter; includes loading/error states, refresh/swap, comparison and fee calculations. These external services, CORS/network behavior and live-rate accuracy were not runtime-tested.
+- `savings.html` (actual repository filename; no `savings-calculator.html` at root): has input validation and future-value calculation; source explains assumed monthly rate and end-of-month contribution convention. No numeric runtime test was run.
+- `bmr-calculator.html`: this file is an explanatory page with an educational caveat and a CTA to `bmi.html?tool=bmr`; it is not itself a standalone calculator form. The linked BMI/BMR flow still needs browser verification before its operation can be certified.
+- The existing `tool-regression-browser-tests.yml` is configured for QR, UPI QR, image resizer and percentage (pull-request/manual triggers); it does not cover all five pages above. The `global-footer-qa.yml` workflow validates shared footer coverage but is not a calculator runtime test.
+- Result: **source inspection only**. No browser, mobile, keyboard, accessibility, numerical test suite or external API runtime result is claimed.
+
+### Batch outcome and next actions
+- No website source, DNS, redirect, Pages configuration, Hero Banner, Header or Navigation files were changed in this verification batch.
+- Outstanding blockers: wait/check the Pages deployment run; retest live content after deployment; run actual browser tests for the five calculator flows; test the privacy link and regional consent messages; verify ads.txt/site status inside the owner's AdSense Sites dashboard.
+- Rollback: not applicable (documentation/verification only).
+- Additional official references reviewed: Google CMP setup https://support.google.com/adsense/answer/7670013?hl=en ; certified CMP requirements for EEA/UK/Switzerland https://support.google.com/adsense/answer/13554116?hl=en
