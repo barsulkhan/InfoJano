@@ -198,3 +198,12 @@ Added disclosure that AI Assistant is paused; described that the previous implem
 - Checked pull request review threads and submitted reviews: none were returned.
 - Checked GitHub Actions workflow runs for the latest documentation commit: none were returned. No CI/browser test evidence is available from that check.
 - PR #391 remains open and unmerged. GitHub previously reported `mergeable: false`; do not force merge. The connector did not expose a conflict explanation in the checks performed here.
+
+## 7. Merge and post-merge source verification — 29 Nov 2026
+
+- Pull Request #391 was successfully squash-merged into `main`.
+- Merge commit: `ce4caa63e0b6df26f99f2b042f8ad312d28a8c3a`
+- Pull request: https://github.com/barsulkhan/InfoJano/pull/391
+- Post-merge GitHub source fetch verified: `index.html` no longer contains the old DeepSeek Worker endpoint and contains the paused AI notice; `text-counter.html` contains the FAQ and Unicode code-point count; `privacy-policy.html` contains the AI disclosure and updated date; `sitemap.xml` and `sitemap.txt` no longer include the 33 satellite URLs; main English `number-to-words.html` and `percentage.html` remain indexable.
+- No GitHub Actions workflow runs were returned for the merge commit. This repository may use GitHub Pages' built-in deployment, but deployment status was not confirmed here.
+- Live website verification, Googlebot recrawl, Search Console URL inspection and AdSense review remain outstanding. Do not claim the site is live with these changes until an actual production fetch confirms it.
