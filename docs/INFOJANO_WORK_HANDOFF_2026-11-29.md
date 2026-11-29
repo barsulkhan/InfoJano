@@ -258,7 +258,7 @@ Section 10-এর প্রথম সংশোধনের পর targeted struc
 ## 13. বাকি QA ও duplicate PR নিষ্পত্তি — 2026-11-29
 
 ### PR #401 — গভীর content/structure review
-- Structural source commit: `c1d6aadbea62d27cb5c3266e4acbcd76dcc8d778`; handoff documentation commits `f2940335fef4e981ae39f103ecf7d717c00089ef` and `1a292bbc55e94b3a50818d84b58657ad1dddca3d`। Latest PR head `1a292bbc55e94b3a50818d84b58657ad1dddca3d`; PR open, not merged. Latest PR snapshot reports mergeable=false, while compare against main reports ahead by 41 / behind by 0 (main is ancestor); treat mergeability as unresolved until GitHub refreshes it.
+- Structural source commit: `c1d6aadbea62d27cb5c3266e4acbcd76dcc8d778`; subsequent handoff-only commits were added to the same branch. Check the live PR for the exact current head before continuing. PR remains open and not merged; latest verified snapshot reports mergeable=true, with main as ancestor and branch ahead of main.
 - মোট ১৭টি changed file: ১৬টি HTML + এই handoff Markdown নথি। CSS, JS, calculator logic, workflows, assets, config বা privacy policy পরিবর্তন হয়নি।
 - PR-এর ১২টি নির্বাচিত content page-এ এক H1, duplicate ID নেই, aria-labelledby target missing নেই, image alt অনুপস্থিত নেই, empty link নেই, দীর্ঘ exact duplicate paragraph নেই।
 - আরও ৪টি sitemap page-এ semantic main landmark অনুপস্থিত ছিল: `countdown-timer-india.html`, `countdown-timer-bangladesh.html`, `countdown-timer-usa.html`, `elapsed-time-calculator-guide.html)। PR #401 branch-এ wrapper class/style না বদলে structural `main` landmark যোগ করা হয়েছে। চার ফাইলেই main/div/section/article pairing recheck-এ balanced।
