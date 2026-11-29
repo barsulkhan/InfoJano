@@ -287,3 +287,14 @@ A web retrieval of `https://infojano.com/` and `https://infojano.com/text-counte
 - The next dynamic Pages run for research-log commit `e9c4fcdd4b8f4e78a589633618f92f98566986a3` was **pending**, and the subsequent run for handoff commit `083121c763d4f41dcc71c94e8362f30aedea92e9` was **queued** at the latest check.
 - Earlier adjacent Pages runs were also cancelled. This suggests commits are superseding/cancelling one another while deployment requests queue; it does not establish a successful production deploy. Wait for the newest run to complete successfully, then re-fetch live content.
 - Latest run links: https://github.com/barsulkhan/InfoJano/actions/runs/46220556275 and https://github.com/barsulkhan/InfoJano/actions/runs/46220551549
+
+
+## AdSense approval readiness audit — 29 Nov 2026
+
+- Added detailed report: `docs/ADSENSE_APPROVAL_READINESS_AUDIT_2026-11-29.md`.
+- Reviewed current official Google guidance on site readiness, common approval issues, Publisher Policies, and CMP requirements for personalized ads in the EEA/UK/Switzerland.
+- Live homepage extraction showed 24 Popular Tools, a separate Explore All Tools directory, seven guide topics, About content, and an AI Assistant prompt/model UI. Current `main/index.html` instead shows the paused-AI notice and says no prompts are sent. This is a live/source deployment mismatch; no conclusion is made about whether the old live form actually transmits prompts.
+- Current source review confirmed homepage canonical/index directive, a 12-section privacy policy, contact page, ads.txt publisher line, robots.txt sitemap reference, and sitemap omission of the previously paused satellite URLs.
+- Recommendation: preserve all useful core tools; retain the 33 similar satellite URLs as reversible `noindex,follow`; prioritize live deployment parity, AdSense account/Policy Center status, ads.txt authorization, CMP verification, and real tool QA. Do not shut down the main tools for page-count reduction.
+- No website source, SEO metadata, sitemap, DNS, redirect, hosting, or AdSense account settings changed. Hero Banner, Header, and Navigation untouched. No browser interaction, CMP regional test, AdSense dashboard check, or deployment success is claimed.
+- Official sources: https://support.google.com/adsense/answer/7299563?hl=en ; https://support.google.com/adsense/answer/81904?hl=en ; https://support.google.com/publisherpolicies/answer/48182?hl=en ; https://support.google.com/adsense/answer/13554116?hl=en ; https://support.google.com/adsense/answer/7670013?hl=en
