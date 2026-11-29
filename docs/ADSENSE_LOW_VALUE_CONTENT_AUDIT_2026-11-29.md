@@ -189,3 +189,38 @@ This list is a review proposal, **not authorization to edit these files**.
 ---
 **Audit status:** Source review findings recorded; remediation not started.  
 **Change status:** Documentation only; website unchanged.
+
+
+## 16. Targeted formula and tool-source inspection — 29 November 2026
+
+A second read-only pass inspected the relevant JavaScript for selected tools:
+
+### Text Counter — exact counting behavior
+- Words: trimmed input split on one-or-more whitespace characters (`/\\s+/u`).
+- Characters: JavaScript string `.length` (UTF-16 code units; some emoji/supplementary Unicode symbols may count as two).
+- Characters without spaces: whitespace removed with `/\\s/g`.
+- Sentences: counts runs of `.`, `!`, or `?` only when followed by whitespace or end-of-input.
+- Paragraphs: splits on blank-line sequences.
+- Reading time: estimates 200 words per minute, rounded up, minimum one minute for non-empty input.
+
+This gives the page a clear opportunity to explain its actual counting rules and limitations rather than repeat the target phrase.
+
+### Savings Calculator — formula assumption
+The source computes a monthly effective rate as `(1 + annual/100)^(1/12) - 1`, then applies:
+`balance = balance × (1 + monthlyRate) + monthlyContribution`
+for each month. This means the displayed result assumes each monthly contribution is added at the end of that month's growth period (end-of-month contribution convention). The page should state this explicitly, explain that the entered annual return is treated as an effective annual rate, and say that real returns are not guaranteed. The source accepts 0–100% annual return and 1–1,200 whole months.
+
+### BMR Calculator — formula and limitations
+The page shows the Mifflin–St Jeor equations:
+- Male reference: (10 × weight_{kg} + 6.25 × height_{cm} - 5 × age + 5)
+- Female reference: (10 × weight_{kg} + 6.25 × height_{cm} - 5 × age - 161)
+
+It distinguishes BMR from activity-adjusted TDEE and says the equation is an adult estimate, not a laboratory measurement, diet prescription or medical advice. Although the extracted page is short (about 278 words), its formula and caveat are meaningful; do not classify it as thin solely by word count. Verify that the live calculator's inputs and output match the guide.
+
+### Currency Converter — source-level behavior
+The code requests latest rates from `https://open.er-api.com/v6/latest/{base}`, checks the HTTP response and `result === "success"`, and displays a clear failure message if rates cannot load. The historical-rate section identifies Frankfurter as its source. This is better than the initial loading labels alone suggested. A real browser test is still needed to verify current provider availability, rate timestamp, refresh and historical chart.
+
+### Number-to-Words — input constraints
+The sampled Indian Number-to-Words source accepts an optional negative sign and up to two decimal places, selects Indian or international grouping, and supports plain/currency/cheque output modes. The short satellite pages should explain their own supported grouping, currency, decimal and cheque behavior rather than rely on repeated generic copy.
+
+No application files were changed during this source pass.
