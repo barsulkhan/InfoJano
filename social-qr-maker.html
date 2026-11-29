@@ -295,7 +295,15 @@ main.wrap>.ij-social-workspace>.card{
 <button id="social-build-button" type="button">Create Social Media QR Code</button>
 <p class="note" id="social-status" aria-live="polite">Enter the details for the social profile you want to share.</p>
 <textarea id="content" hidden></textarea><button id="generate-button" type="button" hidden>Generate QR Code</button>
-</section><section class="card ij-social-preview"><h2>▦ Your Social QR Preview</h2><p class="note">Your generated QR code and download option will appear here.</p><div id="qr" aria-live="polite"><div class="ij-social-preview-placeholder"><span>▦</span><b>Your QR code will appear here</b><small>Select a platform, enter your details and create your QR code.</small></div></div></section></div><a class="back" href="qr-choice.html">← Back to QR Code Options</a></main>
+</section><section class="card ij-social-preview"><h2>▦ Your Social QR Preview</h2><p class="note">Your generated QR code and download option will appear here.</p><div id="qr" aria-live="polite"><div class="ij-social-preview-placeholder"><span>▦</span><b>Your QR code will appear here</b><small>Select a platform, enter your details and create your QR code.</small></div></div></section></div><a class="back" href="qr-choice.html">← Back to QR Code Options</a><section class="card">
+<h2>Plan a Social Profile QR Code</h2>
+<p>Choose the profile or profiles that people should reach after scanning. Use public profile URLs rather than passwords, private invitation tokens or personal details that you do not want to share. Check that each profile is visible to the intended audience; a QR code cannot bypass a platform's privacy settings.</p>
+<h3>Single profile or multiple links?</h3>
+<p>A single-profile code is direct and easy to explain on a business card or poster. A multi-link profile can be more convenient when visitors need to choose between several social channels, but it adds an extra step and depends on the hosted profile page remaining available. Share only the accounts that are relevant to the audience and remove outdated links.</p>
+<h3>Test before printing</h3>
+<p>Scan the downloaded code from another device, verify the destination and test it at the smallest size you plan to print. Leave a clear margin around the code and use strong contrast. If a profile URL changes later, test the printed code again; a static QR code does not automatically update its embedded destination.</p>
+</section>
+</main>
 <script>(function(){const s=document.getElementById('social-platform');document.querySelectorAll('[data-pick]').forEach(b=>b.addEventListener('click',()=>{s.value=b.dataset.pick;s.dispatchEvent(new Event('change'));document.querySelectorAll('[data-pick]').forEach(x=>{const active=x===b;x.classList.toggle('active',active);x.setAttribute('aria-pressed',String(active));});}));s.addEventListener('change',()=>document.querySelectorAll('[data-pick]').forEach(b=>{const active=b.dataset.pick===s.value;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));}));})();</script><script>
 async function makeQR(){
 const value=document.getElementById('content').value.trim(),box=document.getElementById('qr'),button=document.getElementById('generate-button');
