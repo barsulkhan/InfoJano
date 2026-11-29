@@ -40,3 +40,11 @@ Do not modify website code, assets, configuration, protected workflows, DNS, nam
 - **[404 / SEO Audit Log](InfoJano_404_Problems_and_Fixes_2026-11-28.md)** — detailed historical Search Console findings, crawler results, PRs, and remaining SEO issues.
 - **[AdSense Low Value Content Audit](docs/ADSENSE_LOW_VALUE_CONTENT_AUDIT_2026-11-29.md)** — read-only source review, thin/templated content clusters, privacy-disclosure gap, and proposed remediation order.
 - **[Google Search & AdSense Research / Change Log](docs/ADSENSE_RESEARCH_AND_CHANGELOG.md)** — official Google guidance reviewed, decisions made, changed files, validation evidence, rollback steps and remaining work.
+
+
+## Latest live-site verification — 29 November 2026
+
+- A fresh public homepage text fetch shows **AI Assistant temporarily unavailable**, with the notice that prompts are not currently sent to an AI provider.
+- This matches the paused-AI notice in the current `main/index.html` (blob SHA `ee42363975c01a316cf4253805e07c70e0fb9ee3`). The earlier live/source text mismatch was not reproduced in this check.
+- This was a page-text extraction, not a real-browser or deployment-provenance test. See [Project Handoff & Operations Log](docs/PROJECT_HANDOFF.md) for limitations and next verification steps.
+- No website code, hosting, DNS, redirect, AdSense, or deployment settings were changed.
