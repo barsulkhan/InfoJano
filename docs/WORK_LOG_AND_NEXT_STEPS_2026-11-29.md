@@ -146,3 +146,11 @@
 2. `qr-choice.html` থেকে social QR link-এর browser click test desktop/mobile-এ করা।
 3. বাকি ৭৬টি URL-কে sitemap অনুযায়ী batch-এ crawl করা; crawl cap পাশ কাটাতে robots.txt পরিবর্তন করা হবে না।
 4. পুরোনো host canonical সমস্যা সমাধানের আগে actual redirect status এবং old-host Google property-এর index data সংগ্রহ।
+
+
+### `social-qr-maker.html` 503 finding — targeted recheck completed
+- Dedicated ১০-পেজ audit ID: `22817d00-bb9b-4a16-ba35-c4c28d76defa`।
+- Targeted audit-এ `social-qr-maker.html` HTTP 200, fetchClass ok, indexable পাওয়া গেছে; audit issue list-এ কোনো server error বা broken link নেই (শুধু ১০-পেজ crawl limit warning)।
+- Search Console URL Inspection-এ একই URL **Submitted and indexed**, fetch successful, Google canonical ও declared canonical উভয়ই `https://infojano.com/social-qr-maker.html`।
+- Public page fetch-এ page content-ও পাওয়া গেছে।
+- সিদ্ধান্ত: আগের ৫০-পেজ crawl-এর 503 রিপোর্টটি এই মুহূর্তে **transient crawler finding / false positive হিসেবে ধরা হচ্ছে**, live outage হিসেবে নয়। ভবিষ্যৎ crawl-এ আবার 5xx দেখা গেলে পুনরায় তদন্ত করতে হবে।
