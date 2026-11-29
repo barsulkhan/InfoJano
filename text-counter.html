@@ -181,7 +181,7 @@ const sentences=trimmed?(trimmed.match(/[.!?]+(?=\s|$)/g)||[]).length:0;
 const paragraphs=trimmed?trimmed.split(/\n\s*\n/).filter(p=>p.trim()).length:0;
 document.getElementById('words').textContent=words.toLocaleString();
 document.getElementById('chars').textContent=Array.from(text).length.toLocaleString();
-document.getElementById('noSpaces').textContent=text.replace(/\s/g,'').length.toLocaleString();
+document.getElementById('noSpaces').textContent=Array.from(text.replace(/\s/gu,'')).length.toLocaleString();
 document.getElementById('sentences').textContent=sentences.toLocaleString();
 document.getElementById('paragraphs').textContent=paragraphs.toLocaleString();
 document.getElementById('reading').textContent=(words?Math.max(1,Math.ceil(words/200)):0)+' min';
