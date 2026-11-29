@@ -90,3 +90,53 @@ After that, a separate page-by-page core-tool content and functional audit shoul
 ## 8. Conclusion
 
 The strongest path is not “fewer tools at any cost.” It is a focused, trustworthy site: useful core tools remain available; repetitive satellite URLs stay out of search temporarily; paused/unverified features are not presented as active; privacy/consent behavior is verified; and every important tool page provides clear, original help. Google alone decides approval, so no one can promise a particular review outcome.
+
+## 9. Fresh verification — 29 November 2026
+
+A new 50-page same-origin crawl completed on 29 Nov 2026 (audit ID: 2f3b411f-79dc-4340-9c53-c3189872fd97). This supplements the earlier 29 Nov source review and the 28 Nov crawl.
+
+### Fresh crawl results
+- 50/50 crawled pages returned HTTP 200 to the audit crawler.
+- All 50 were reported indexable and present in the sitemap.
+- No missing titles, no missing image alt text, and no crawl-reported broken links, duplicate metadata, canonical conflicts, or thin-content issues appeared in this crawl's issue list.
+- Two pages had only one internal link in the crawled snapshot: currency-converter.html and url-toolkit.html. This is a navigation/discovery opportunity, not a confirmed defect.
+- url-toolkit.html had a 230 ms response in this crawl; the remaining observed pages were below that value.
+- The only issue was the 50-page crawl cap: 77 discovered URLs were not crawled. The sitemap itself contains 75 URLs, so this crawl is not a full-site audit.
+- The earlier audit flagged the Image Resizer title as 65 characters and description as 161 characters. The fresh crawl now sees the shorter title “Free Image Resizer | JPG, PNG & WebP – InfoJano”; the old title-length warning no longer appears. The current description also appears within the audit's 160-character ceiling.
+
+### Repository-published technical files (source check)
+- ads.txt contains the publisher record google.com, pub-2908196513377151, DIRECT, f08c47fec0942fa0.
+- robots.txt allows all user agents and points to https://infojano.com/sitemap.xml.
+- sitemap.xml contains 75 <loc> entries, all using the HTTPS infojano.com host; the old GitHub Pages host is not present.
+- Root CNAME contains infojano.com.
+- These are repository-source checks. Direct live fetches of /ads.txt, /robots.txt, and /sitemap.xml were not available through the page reader in this session, so public HTTP delivery of those files remains unverified.
+
+### Homepage and domain checks
+- Fresh live homepage fetch succeeded and returned the current InfoJano homepage, including 24 Popular Tools, the guides, and the notice “AI Assistant temporarily unavailable”.
+- Current main/index.html contains the same paused-AI notice and says prompts are not currently sent to an AI provider. The earlier live/source text mismatch was not reproduced.
+- The extracted homepage text includes “No matching tool found”; current source puts that message inside the hidden #noResults.card.hide element. Text extraction does not prove that it is visible to visitors; confirm in a real browser before changing it.
+- Direct page-reader requests for www.infojano.com and /tools.html were inaccessible. No HTTP status, Location header, redirect chain, or final URL is claimed from those failed fetches.
+- The handoff's earlier evidence remains: Cloudflare dashboard showed the 301 rule deployed and the user's mobile screenshot landed on the homepage with Popular Tools visible. Raw HTTP 301 headers and current rule status still need a fresh Cloudflare/browser check.
+
+### Search Console recheck
+- OpenSEO still reads the selected verified property sc-domain:infojano.com; the two separate GitHub Pages properties remain unselected.
+- Ten previously affected URLs were inspected again. All ten still report “Duplicate, Google chose different canonical than user”; Google continues choosing the corresponding https://barsulkhan.github.io/InfoJano/... URL instead of the declared https://infojano.com/... URL. Fetch is successful and robots/indexing are allowed. This is an unresolved host-canonical consolidation issue, not a robots block.
+- Ten core URLs were also inspected: homepage, contact, privacy policy, Portuguese discount, percentage, number-to-words and QR Maker are submitted/indexed with the infojano.com canonical; About is “URL is unknown to Google”; Image Compressor and Image Resizer are “Crawled — currently not indexed”.
+- Final GSC daily data currently available through 26 Nov shows impressions falling from 1,147 on 18 Nov to 832 on 20 Nov, 396 on 22 Nov, 200 on 24 Nov, 3 on 25 Nov and 0 on 26 Nov. Average position also worsened sharply after 19 Nov. The last ~3 days can be incomplete, and the final daily rows end on 26 Nov; do not infer a permanent traffic loss or a confirmed cause from this alone.
+- In the same 28-day country report, Brazil had 3,796 impressions and 1 click; India had 1,070 impressions and 5 clicks. Brazil remains the dominant impression source in the reported rows but CTR is extremely low. The earlier PT-BR visibility decline remains a priority for investigation; no cause is established.
+
+### AdSense / performance limitations
+- Source-level ads.txt, robots, sitemap, canonical and privacy-policy checks are encouraging but do not establish AdSense approval.
+- The owner's AdSense Sites status, Policy Center, ads.txt authorization state, Privacy & messaging CMP configuration and regional consent/revocation behavior remain inaccessible in this review.
+- Lighthouse did not produce scores: the existing Lighthouse attempt returned INSUFFICIENT_CREDITS. No performance, accessibility, best-practices, SEO score or Core Web Vitals claim is made.
+
+### Change-control
+- No HTML, CSS, JavaScript, assets, sitemap, robots, ads.txt, DNS, Cloudflare redirect, hosting, AdSense, or deployment settings were changed.
+- Only project documentation was updated in this session. No production deploy, indexing request, or AdSense review request was made.
+
+### Remaining actions requiring owner/dashboard access or explicit approval
+1. In Cloudflare, confirm zone status, current DNS/proxy records and the enabled InfoJano Tools Page Redirect rule; then run a real HTTP-header test for /tools.html, www, HTTPS and a random missing path.
+2. In AdSense, read the exact Sites/Policy Center status, confirm ads.txt is authorized, and inspect Privacy & messaging/CMP configuration and consent/revocation behavior.
+3. Resolve the Google-selected GitHub Pages canonicals only after inspecting both host properties and the actual redirect/canonical signals. Any code, DNS, redirect, hosting or configuration change requires separate explicit owner approval under PROJECT_RULES.md.
+4. Run a broader crawl in batches or a higher page budget to cover the 77 discovered-but-uncrawled URLs; the current crawl is not exhaustive.
+5. Run Lighthouse only when credits are available; the failed attempt yielded no metrics.
