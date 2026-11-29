@@ -372,7 +372,7 @@ A web retrieval of `https://infojano.com/` and `https://infojano.com/text-counte
 ### Changes in this batch
 
 - `percentage-pt-br.html`: replaced a visible paragraph repeating Portuguese search-query variants with useful guidance distinguishing “X% of a value” from “what percentage one part is of a total”, plus a discount calculation example. Calculator code, metadata and canonical remain unchanged.
-- `bmi-calculation-guide.html`, `bmi-weight-categories.html`, `bmi-healthy-weight-range.html`, and `bmi-health-guide.html`: removed visible keyword-cloud blocks. The guides already contain the explanations, examples, FAQs and health-information notices; no health claims or calculator logic were changed.
+- `bmi-calculation-guide.html`, `bmi-weight-categories.html`, `bmi-healthy-weight-range.html`, and `bmi-health-guide.html`: removed both visible keyword-cloud sections and replaced the lower phrase lists with relevant WHO/CDC references. Existing explanations, examples, FAQs and health-information notices remain; no medical claims or calculator logic were changed.
 - `what-happened-on-my-birthday.html`: replaced a search-phrase paragraph with instructions for reading the date-based historical results and checking each event's displayed year and source.
 - `sitemap.xml`: added the existing, canonical, indexable `percentage-pt-br.html` page. Search Console inspection on 29 Nov reported it indexed with its own canonical; the previous sitemap omitted it.
 - `docs/ADSENSE_RESEARCH_AND_CHANGELOG.md`: recorded this source review and its limits.
