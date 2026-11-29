@@ -48,3 +48,11 @@ Do not modify website code, assets, configuration, protected workflows, DNS, nam
 - This matches the paused-AI notice in the current `main/index.html` (blob SHA `ee42363975c01a316cf4253805e07c70e0fb9ee3`). The earlier live/source text mismatch was not reproduced in this check.
 - This was a page-text extraction, not a real-browser or deployment-provenance test. See [Project Handoff & Operations Log](docs/PROJECT_HANDOFF.md) for limitations and next verification steps.
 - No website code, hosting, DNS, redirect, AdSense, or deployment settings were changed.
+
+## Latest consolidated verification — 29 November 2026
+
+- Fresh 50-page crawl: 50/50 HTTP 200, all indexable and in sitemap; no missing titles or image alt text. Crawl cap left 77 discovered URLs unchecked.
+- Source checks: 75 sitemap URLs, HTTPS infojano.com host, correct root CNAME, robots sitemap reference and AdSense seller record. Live delivery of the text files still needs independent HTTP verification.
+- Search Console: 10 old-host canonical conflicts persist; homepage/contact/privacy and selected core tools are indexed, while About is unknown and Image Compressor/Resizer are crawled but not indexed.
+- Homepage live fetch now matches the paused-AI source notice. Cloudflare /tools.html and www redirect headers, AdSense account/CMP status and Lighthouse scores remain unverified.
+- No website or infrastructure settings were changed. See Project Handoff (docs/PROJECT_HANDOFF.md) and AdSense readiness audit (docs/ADSENSE_APPROVAL_READINESS_AUDIT_2026-11-29.md) for details.
