@@ -209,3 +209,21 @@
 2. PR #401-এর সব ১৩টি HTML ফাইলের browser/HTML structural QA সম্পন্ন করা; বিশেষ করে homepage guide nesting, QR choice section structure, Unit Converter related-tools boundary।
 3. PR #402-এর duplicate PR হিসেবে পরবর্তী পদক্ষেপ মালিকের অনুমোদনের অপেক্ষায়।
 4. QA শেষে টুল পেজের বাকি checklist ধরে content audit ও original practical guides-এ অগ্রসর হওয়া।
+
+
+## 11. অতিরিক্ত static structure check ও চূড়ান্ত markup সংশোধন — 2026-11-29
+
+Section 10-এর প্রথম সংশোধনের পর targeted structural check-এ আরও দুটি boundary issue ধরা পড়ে; একই অনুমোদিত content-only scope-এ সেগুলোও ঠিক করা হয়েছে:
+- `qr-choice.html`: QR overview section-এর closing tag checklist section-এর আগে যোগ করা হয়েছে।
+  - Commit: `18830968fb4f2144e51cdb375595bf44eb9a7bc0`
+- `unit-converter.html`: malformed empty `<section aria-labelledby="related-tools-title"</section>` line সরানো হয়েছে; সঠিক related-tools section অক্ষত।
+  - Commit: `dc38d8dc2e4c69938ccb173828313d59d2be7b3b`
+
+### Static structure QA
+- PR #401-এর ১২টি HTML ফাইলে comment/script/style content বাদ দিয়ে `section`, `article`, `main`, `div` structural tag pairing পরীক্ষা করা হয়েছে।
+- ১২/১২ ফাইলে এই নির্বাচিত tag-গুলোর nesting mismatch বা unclosed tag পাওয়া যায়নি।
+- এটি targeted structural check; পূর্ণ HTML5 conformance validator বা প্রতিটি পেজের interactive browser regression-এর বিকল্প নয়।
+- Savings worked example-এর arithmetic পুনরায় যাচাই: ফল ₹22,926.53 (প্রায়), উদাহরণে বর্ণিত assumptions অনুযায়ী।
+- PR #401-এর latest source commit `dc38d8dc2e4c69938ccb173828313d59d2be7b3b`; Open PR, not merged; ১৩ files, 386 additions, 5 deletions; mergeable=true (শেষ যাচাইয়ে)।
+- এই source commit-এর workflows: APK Build `46288216858` in_progress; Social QR Browser Tests `46288216866` in_progress; Global footer QA `46288216891` success। Final result নতুন করে যাচাই করতে হবে।
+- Handoff update commit এই source commit-এর পরে হতে পারে; source files অপরিবর্তিত থাকলে উপরোক্ত source-level checks একই থাকবে।
