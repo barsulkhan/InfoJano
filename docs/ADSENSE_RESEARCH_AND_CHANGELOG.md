@@ -189,3 +189,12 @@ Added disclosure that AI Assistant is paused; described that the previous implem
 - Search spam policies: https://developers.google.com/search/docs/essentials/spam-policies
 - Control the content shared on Search: https://developers.google.com/search/docs/crawling-indexing/control-what-you-share
 - Sitemaps overview: https://developers.google.com/search/docs/crawling-indexing/sitemaps/overview
+
+### Documentation update — 29 Nov 2026
+
+- Created this research/change log and added a link in `README.md`.
+- Appended the policy-led workflow, current PR status and test limitations to `docs/PROJECT_HANDOFF.md`.
+- Rechecked branch comparison: branch is 45 commits ahead of `main`, 0 behind; changed-file comparison includes the new research log and README/handoff updates.
+- Checked pull request review threads and submitted reviews: none were returned.
+- Checked GitHub Actions workflow runs for the latest documentation commit: none were returned. No CI/browser test evidence is available from that check.
+- PR #391 remains open and unmerged. GitHub previously reported `mergeable: false`; do not force merge. The connector did not expose a conflict explanation in the checks performed here.
