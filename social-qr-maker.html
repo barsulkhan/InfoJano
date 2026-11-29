@@ -304,7 +304,6 @@ main.wrap>.ij-social-workspace>.card{
 <p>Scan the downloaded code from another device, verify the destination and test it at the smallest size you plan to print. Leave a clear margin around the code and use strong contrast. If a profile URL changes later, test the printed code again; a static QR code does not automatically update its embedded destination.</p>
 </section>
 </main>
-<script</main>
 <script>(function(){const s=document.getElementById('social-platform');document.querySelectorAll('[data-pick]').forEach(b=>b.addEventListener('click',()=>{s.value=b.dataset.pick;s.dispatchEvent(new Event('change'));document.querySelectorAll('[data-pick]').forEach(x=>{const active=x===b;x.classList.toggle('active',active);x.setAttribute('aria-pressed',String(active));});}));s.addEventListener('change',()=>document.querySelectorAll('[data-pick]').forEach(b=>{const active=b.dataset.pick===s.value;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));}));})();</script><script>
 async function makeQR(){
 const value=document.getElementById('content').value.trim(),box=document.getElementById('qr'),button=document.getElementById('generate-button');
