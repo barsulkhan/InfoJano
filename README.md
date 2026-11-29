@@ -35,3 +35,7 @@ Spaceship is confirmed as the current registrar/domain account provider from the
 ## Change-control rule
 
 Do not modify website code, assets, configuration, protected workflows, DNS, nameservers, redirects, SSL, or deployment without the owner's explicit, specific approval. Documentation updates are permitted when explicitly requested. Record every completed task, the problem and fix, verification evidence, unresolved questions, and next steps in [docs/PROJECT_HANDOFF.md](docs/PROJECT_HANDOFF.md).
+
+
+- **[404 / SEO Audit Log](InfoJano_404_Problems_and_Fixes_2026-11-28.md)** — detailed historical Search Console findings, crawler results, PRs, and remaining SEO issues.
+- **[AdSense Low Value Content Audit](docs/ADSENSE_LOW_VALUE_CONTENT_AUDIT_2026-11-29.md)** — read-only source review, thin/templated content clusters, privacy-disclosure gap, and proposed remediation order.
