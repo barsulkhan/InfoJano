@@ -91,8 +91,13 @@ main .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;m
 <h3>How many QR codes can I create at once?</h3><p>This version supports up to 50 values per batch to keep the page responsive on mobile devices.</p>
 <p><a href="qr-maker.html">Open the standard QR Code Generator</a> · <a href="index.html">InfoJano Home</a></p>
 </section>
-<section class="ij-search-phrases" aria-label="Related search phrases"><h2>More ways to search for this tool</h2><p>bulk QR code generator · multiple QR codes at once · batch QR maker · CSV to QR · many links to QR · bulk QR download ZIP · product QR labels · ek saath bahut saare QR banaye · list se QR code banaye · multiple QR maker.</p></section>
-<section class="ij-search-phrases" aria-label="Related searches"><h2>What people search for</h2><p>Generate multiple QR codes from a list of supported values in one batch. Search phrases: bulk QR code generator, multiple QR codes generator, batch QR maker, mass QR creation, bulk QR from CSV, QR codes from Excel or CSV, multiple links to QR, batch QR download, bulk QR PNG, product QR labels, many QR codes at once, ek saath bahut QR code banaye, list se QR code banaye, multiple QR generator online, create QR codes in bulk, bulk URL QR.</p></section>
+<section class="ij-search-phrases" aria-labelledby="bulk-qr-guidance-title">
+<h2 id="bulk-qr-guidance-title">Prepare a reliable batch of QR codes</h2>
+<p>Put one value on each line when entering a list manually. For a CSV file, use a clear first-column heading such as <code>value</code>, <code>url</code>, <code>link</code>, <code>text</code> or <code>data</code>; the importer checks these headings and otherwise reads the first column. Keep each entry on a separate row and remove blank rows before generating.</p>
+<p>Review the source list before creating a large batch. Check URLs for typing errors, remove duplicates if you do not need repeated codes, and make sure each destination is intended for public sharing. A generated QR image does not validate the destination or guarantee that a link will remain available.</p>
+<p>Open a sample from the generated set and scan it with a phone before printing or distributing the batch. For labels, keep each QR code paired with the correct product or record, preserve a clear margin around the code, and test the final printed size and contrast.</p>
+</section>
+
 </main>
 <script src="/InfoJano/qr-code-generator.min.js"></script>
 <script src="/InfoJano/jspdf.umd.min.js"></script>
