@@ -249,3 +249,12 @@
 
 
 - Deployment queue recheck: Pages run for commit `6e801e43ca782bd8f136513788b23dec6ac1540e` completed as **cancelled**; subsequent documentation runs for `e9c4fcdd4b8f4e78a589633618f92f98566986a3` (pending) and `083121c763d4f41dcc71c94e8362f30aedea92e9` (queued) were not successful/complete at the latest check. Several adjacent runs were cancelled. Production must remain marked unverified until the newest Pages run succeeds and the live site is re-fetched. See research log for run links.
+
+
+## 29 November 2026 — AdSense approval readiness audit
+
+- Read the new report `docs/ADSENSE_APPROVAL_READINESS_AUDIT_2026-11-29.md` before further AdSense work.
+- Important: live homepage extraction still exposed an active-looking AI prompt/model UI, while current GitHub `main/index.html` contains the paused-AI notice. Treat production parity as unverified until the latest Pages deployment succeeds and the live page is re-fetched. Do not assume the old form sends prompts.
+- Keep the main calculator/tool pages accessible. The existing 33 near-duplicate satellite pages remain reversible noindex pages; do not delete them or disable core tools for page-count reduction.
+- Next: verify latest Pages deployment; inspect the owner's AdSense Sites/Policy Center and ads.txt authorization; inspect Privacy & messaging CMP settings and test consent/revocation for relevant regions; then perform page-by-page functional and unique-help-content QA.
+- No source, SEO, sitemap, DNS, redirect, hosting, or AdSense account changes in this audit. Hero Banner, Header, and Navigation untouched. No browser/CMP/account/deployment verification claimed.
