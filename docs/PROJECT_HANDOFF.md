@@ -354,3 +354,35 @@ Recheck the AdSense audit's previously noted live/source mismatch without changi
 5. Clarify the user's reference to “audio” with the exact URL/page/file or screenshot if it means something other than old-host URLs appearing in Google.
 6. Continue adding a dated evidence/results/next-actions entry to this handoff after each completed investigation or work batch.
 
+
+
+## 9. Fresh follow-up — 30 November 2026
+
+### SEO metadata review (read-only baseline; proposed change in Draft PR #405)
+- Rechecked `percentage-pt-br.html`, `discount-pt-br.html`, and `image-resizer.html` on `main`.
+- `percentage-pt-br.html` remains intentionally `noindex,follow`; this directive was preserved. Its search description was generic/repetitive relative to the page's actual percentage, increase and reduction guidance.
+- `discount-pt-br.html` already had a concise main description, but its Open Graph and Twitter descriptions were longer and repetitive. Draft PR #405 aligns those social descriptions with the page's actual discount/economy/final-price purpose.
+- `image-resizer.html` title/description were already concise and feature-accurate (exact pixels, presets, DPI and local processing); no change proposed.
+- PR #405 is Draft/Open and unmerged. It changes only the two Portuguese calculator HTML files. No runtime test or deployment was performed.
+
+### Search Console opportunity check (30 Nov; connected property `sc-domain:infojano.com`)
+- Window: 30 Oct–27 Nov 2026 (Pacific Time, per Search Console).
+- `percentage-pt-br.html`: 2,076 impressions, 0 clicks, average position 9.32.
+- `discount-pt-br.html`: 1,720 impressions, 1 click, CTR 0.058%, average position 8.35.
+- Other pages with at least 20 impressions and average position 4–20 included `repeated-percentage-change-calculator.html` (40 impressions, position 13.95), `percentage-increase-calculator.html` (35, position 16.37), `number-to-words-uppercase.html` (34, position 8.0), and `bengali-number-to-words.html` (23, position 14.83). These are candidates for query-level inspection, not automatic edit instructions.
+- Opportunity join returned zero GA4 organic landing-page rows; scoring is unavailable. Do not treat these results as a complete business-value ranking.
+
+### Latest crawl issue check
+- Audit `d75d0eb8-bc75-41d8-a9fe-3b5a5d2638a1` completed 29 Nov: 50 pages crawled; 76 discovered URLs not crawled due to page limit.
+- Only reported issues: crawl-page-limit warning and the intentional `noindex,follow` on `percentage-pt-br.html`. The noindex is not a defect under the documented 33-page satellite policy.
+
+### Remaining priorities (inspection/approval required)
+1. Verify live homepage deployment matches the paused-AI state in `main/index.html`; the 29 Nov readiness audit recorded a live/source mismatch. No deployment settings changed in this session.
+2. Verify Cloudflare `/tools.html` 301 response headers, www/apex HTTPS behavior and unrelated nonexistent-path 404 behavior; screenshots alone do not prove headers.
+3. Reinspect the 10 Google-selected legacy GitHub Pages canonicals; current canonical tags alone have not resolved the host consolidation signal. Old-host redirect behavior remains unverified.
+4. Inspect AdSense account review/Policy Center, ads.txt recognition and Privacy & Messaging CMP status; no account-side evidence is available from repository source.
+5. Prioritize privacy disclosure review for the paused AI assistant before any reactivation; verify the Worker/provider data flow before describing retention or processing details.
+6. Continue a page-specific functional/content review of PDF-to-JPG, text-counter, currency converter, and thin/templated satellite groups. Do not bulk-edit or remove pages without exact approval.
+7. Test PDF-to-JPG with known-good, malformed and password-protected fixtures on Android and desktop before considering Draft PR #351/#352.
+
+No website code, design, navigation, DNS, redirect, AdSense, deployment, or hosting setting was changed during this follow-up.
