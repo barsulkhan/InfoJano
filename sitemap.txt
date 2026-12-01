@@ -16,6 +16,9 @@ https://infojano.com/document-studio.html
 https://infojano.com/loan-eligibility.html
 https://infojano.com/loan-interest.html
 https://infojano.com/number-to-words.html
+https://infojano.com/number-to-words-indian.html
+https://infojano.com/bengali-number-to-words.html
+https://infojano.com/hindi-number-to-words.html
 https://infojano.com/password-generator.html
 https://infojano.com/percentage.html
 https://infojano.com/qr-choice.html
