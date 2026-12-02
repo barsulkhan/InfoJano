@@ -1050,11 +1050,11 @@ case"percentOfPercent":answer=a*b/100;summary=fmt(a)+"% of "+fmt(b)+"% = "+fmt(a
 case"repeated":if(c<=0)return showPercentError("Enter periods (at least 1).");answer=a*Math.pow(1+b/100,c);summary="Value after "+c+" periods = "+fmt(answer);formula=a+" × (1 + "+b+"/100)^"+c;break;
 case"multi":if(cv==="")return showPercentError("Enter the second percentage change.");answer=a*(1+b/100)*(1+c/100);summary="Final value after both changes = "+fmt(answer);formula=a+" × (1 + "+b+"/100) × (1 + "+c+"/100)";break;
 }}
-lastPercentageResult=summary;document.getElementById("result").textContent=summary;document.getElementById("formulaSteps").innerHTML="<strong>Formula & steps</strong><br>"+formula+"<br><strong>Answer:</strong> "+summary;const v=document.getElementById("percentageVisual");v.hidden=visual===null;if(visual!==null){document.getElementById("percentageBar").style.width=visual+"%";document.getElementById("percentageVisualLabel").textContent="Visual scale: "+fmt(visual)+"%";}savePercentageHistory(summary);}
+lastPercentageResult=summary;if(window.ijTrackToolEvent)window.ijTrackToolEvent('tool_calculate','percentage_calculator');document.getElementById("result").textContent=summary;document.getElementById("formulaSteps").innerHTML="<strong>Formula & steps</strong><br>"+formula+"<br><strong>Answer:</strong> "+summary;const v=document.getElementById("percentageVisual");v.hidden=visual===null;if(visual!==null){document.getElementById("percentageBar").style.width=visual+"%";document.getElementById("percentageVisualLabel").textContent="Visual scale: "+fmt(visual)+"%";}savePercentageHistory(summary);}
 function showPercentError(t){document.getElementById("result").textContent=t;document.getElementById("formulaSteps").textContent="";document.getElementById("percentageVisual").hidden=true;}
 function setQuickPercent(v){document.getElementById("percent").value=v;if(document.getElementById("liveCalc").checked)calculate();}
 function resetPercentage(){["percent","number","extraNumber"].forEach(id=>document.getElementById(id).value="");document.getElementById("result").textContent="";document.getElementById("formulaSteps").textContent="";document.getElementById("percentageVisual").hidden=true;lastPercentageResult="";}
-function copyPercentageResult(){if(lastPercentageResult)navigator.clipboard?.writeText(lastPercentageResult).then(()=>alert("Result copied")).catch(()=>alert("Copy is unavailable in this browser."));}
+function copyPercentageResult(){if(lastPercentageResult)navigator.clipboard?.writeText(lastPercentageResult).then(()=>{if(window.ijTrackToolEvent)window.ijTrackToolEvent('tool_copy','percentage_calculator');alert("Result copied")}).catch(()=>alert("Copy is unavailable in this browser."));}
 function sharePercentageResult(){if(!lastPercentageResult)return;if(navigator.share)navigator.share({title:"InfoJano Percentage Calculator",text:lastPercentageResult}).catch(()=>{});else copyPercentageResult();}
 function savePercentageHistory(t){let h=[];try{h=JSON.parse(localStorage.getItem("ijPercentageHistory")||"[]")}catch(e){}h.unshift(t);h=h.slice(0,8);try{localStorage.setItem("ijPercentageHistory",JSON.stringify(h))}catch(e){}renderPercentageHistory(h);}
 function renderPercentageHistory(h){document.getElementById("percentageHistory").innerHTML=h.length?h.map(x=>"<li>"+String(x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))+"</li>").join(""):"<li>No saved calculations yet.</li>";}
@@ -1240,5 +1240,6 @@ function choosePercentageFeature(event,mode){
  return false;
 }
 </script>
+<script src="./ij-analytics-events.js"></script>
 </body>
 </html>
