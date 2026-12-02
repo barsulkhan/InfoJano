@@ -234,7 +234,7 @@ $('chartTotal').textContent=fmt(total);$('principalLegend').textContent=fmt(P);$
 const pp=total?P/total*100:100,ip=total?interest/total*100:0;$('donut').style.setProperty('--principal',pp+'%');$('principalPercent').textContent=pp.toFixed(1)+'%';$('interestPercent').textContent=ip.toFixed(1)+'%';
 $('scheduleBody').innerHTML=rows.slice(0,5).map(x=>'<tr><td>'+x.month+'</td><td>'+fmt(x.emi)+'</td><td>'+fmt(x.principal)+'</td><td>'+fmt(x.interest)+'</td><td>'+fmt(x.balance)+'</td></tr>').join('');
 $('fullScheduleBtn').textContent='View Full Repayment Schedule ('+n+' Months)　›';
-$('totalValue').title=feeOn?'Includes '+fmt(fee)+' processing fee':'Principal plus total interest';
+$('totalValue').title=feeOn?'Includes '+fmt(fee)+' processing fee':'Principal plus total interest';if(window.ijTrackToolEvent)window.ijTrackToolEvent('tool_calculate','emi_calculator');
 }
 function scheduleAll(){if(!current)calc();if(!current)return;const rows=current.rows;$('scheduleBody').innerHTML=rows.map(x=>'<tr><td>'+x.month+'</td><td>'+fmt(x.emi)+'</td><td>'+fmt(x.principal)+'</td><td>'+fmt(x.interest)+'</td><td>'+fmt(x.balance)+'</td></tr>').join('');$('fullScheduleBtn').textContent='Showing all '+rows.length+' monthly instalments';}
 function altLoan(P,rate,n,method){const r=rate/1200,flat=method==='flat'?P*r*n:0,emi=method==='flat'?(P+flat)/n:(r===0?P/n:P*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1));let b=P,interest=0;for(let m=1;m<=n;m++){const it=method==='flat'?flat/n:b*r,pr=method==='flat'?P/n:Math.min(b,Math.max(0,emi-it));b=Math.max(0,b-pr);interest+=it}return{emi,interest,total:emi*n}}
@@ -251,7 +251,7 @@ $('tenure').addEventListener('input',()=>{syncTenure();calc()});$('tenureUnit').
 ['amount','rate','feePercent'].forEach(id=>$(id).addEventListener('input',calc));$('interestMethod').addEventListener('change',calc);$('rateMode').addEventListener('change',calc);$('includeFee').addEventListener('change',()=>{$('feeFields').classList.toggle('visible',$('includeFee').checked);calc()});
 $('showSchedule').addEventListener('change',()=>{$('scheduleBody').parentElement.parentElement.style.display=$('showSchedule').checked?'block':'none';$('fullScheduleBtn').style.display=$('showSchedule').checked?'block':'none'});
 $('fullScheduleBtn').addEventListener('click',scheduleAll);
-$('copyBtn').addEventListener('click',async()=>{const t=summary();if(!t)return;try{await navigator.clipboard.writeText(t);$('copyBtn').textContent='✓ Copied';setTimeout(()=>$('copyBtn').textContent='▣ Copy',1500)}catch(e){window.prompt('Copy your EMI summary',t)}});
+$('copyBtn').addEventListener('click',async()=>{const t=summary();if(!t)return;try{await navigator.clipboard.writeText(t);if(window.ijTrackToolEvent)window.ijTrackToolEvent('tool_copy','emi_calculator');$('copyBtn').textContent='✓ Copied';setTimeout(()=>$('copyBtn').textContent='▣ Copy',1500)}catch(e){window.prompt('Copy your EMI summary',t)}});
 $('shareBtn').addEventListener('click',async()=>{const t=summary();if(!t)return;if(navigator.share){try{await navigator.share({title:'EMI Calculator – InfoJano',text:t})}catch(e){}}else{try{await navigator.clipboard.writeText(t);$('shareBtn').textContent='✓ Copied';setTimeout(()=>$('shareBtn').textContent='↗ Share',1500)}catch(e){window.prompt('Copy your EMI summary',t)}}});
 $('pdfBtn').addEventListener('click',()=>{if(!current)calc();if(current){scheduleAll();window.print()}});
 $('feeFields').classList.remove('visible');syncTenure();calc();setupPlanner();
@@ -260,4 +260,5 @@ $('feeFields').classList.remove('visible');syncTenure();calc();setupPlanner();
 <script>(function(){const loader=document.getElementById('ijPageLoader');if(!loader)return;function hide(){setTimeout(()=>loader.classList.add('ij-loaded'),350)}if(document.readyState==='complete')hide();else{window.addEventListener('load',hide,{once:true});setTimeout(hide,5000)}})();</script>
 <script src="./download-progress.js" defer></script><script src="./site-header.js" defer></script>
 <script src="./install.js" defer></script>
+<script src="./ij-analytics-events.js"></script>
 </body></html>
