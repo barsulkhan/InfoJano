@@ -101,3 +101,28 @@ test('removes the selected photo and disables exports when the sheet is empty', 
   await expect(page.locator('.pps-photo-item')).toHaveCount(0);
   await expect(page.locator('#exportJpgBtn')).toBeDisabled();
 });
+
+test('exports a physically sized PDF document', async ({ page }) => {
+  await addPhoto(page);
+  await expect(page.locator('#exportPdfBtn')).toBeEnabled();
+  const downloadPromise = page.waitForEvent('download');
+  await page.locator('#exportPdfBtn').click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe('infojano-photo-print.pdf');
+  const stream = await download.createReadStream();
+  const chunks = [];
+  for await (const chunk of stream) chunks.push(chunk);
+  const pdf = Buffer.concat(chunks);
+  expect(pdf.subarray(0, 5).toString('ascii')).toBe('%PDF-');
+  expect(pdf.length).toBeGreaterThan(500);
+});
+
+test('blocks exports when requested copies overflow the sheet', async ({ page }) => {
+  await addPhoto(page);
+  await page.locator('#copies').fill('200');
+  await page.locator('#copies').dispatchEvent('input');
+  await expect(page.locator('#sheetSummary')).toContainText('do not fit');
+  await expect(page.locator('#exportJpgBtn')).toBeDisabled();
+  await expect(page.locator('#exportPdfBtn')).toBeDisabled();
+  await expect(page.locator('#printBtn')).toBeDisabled();
+});
