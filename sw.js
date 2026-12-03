@@ -1,5 +1,5 @@
 /* InfoJano offline support: cache visited pages and provide a safer offline fallback. */
-const CACHE_NAME = "infojano-v334";
+const CACHE_NAME = "infojano-v335";
 const ROOT = new URL("./", self.location).pathname;
 const HOME = ROOT;
 const ASSET_PATHS = [
@@ -165,6 +165,10 @@ const ASSET_PATHS = [
   "/tip-calculator.html",
   "/unit-converter.html",
   "/id-card-print-studio.html",
+  "/photo-print-studio.html",
+  "/photo-print-studio.css",
+  "/photo-print-studio.js",
+  "/app-icons/photo-print-studio.svg",
   "/id-card-guides.css",
   "/digital-ration-card-print.html",
   "/voter-id-card-print.html",
