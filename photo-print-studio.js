@@ -76,8 +76,8 @@ function drawSheet(){
  $("canvasEmpty").hidden=true;
  const items=layoutItems();items.forEach(it=>{if(!it.overflow)drawPhoto(canvas,it.p,it.x,it.y,it.w,it.h);});
  const overflow=items.filter(i=>i.overflow).length;
- $("sheetSummary").textContent=items.length-overflow+" / "+items.length+" copies placed"+(overflow?" · "+overflow+" do not fit":"");
- $("exportJpgBtn").disabled=$("exportPdfBtn").disabled=$("printBtn").disabled=false;
+ $("sheetSummary").textContent=items.length-overflow+" / "+items.length+" copies placed"+(overflow?" · "+overflow+" do not fit — reduce copies or change paper":"");
+ $("exportJpgBtn").disabled=$("exportPdfBtn").disabled=$("printBtn").disabled=overflow>0;
 }
 function renderAll(){updateCount();renderList();syncEditor();setPage();}
 function removePhoto(id){const p=state.photos.find(x=>x.id===id);if(p)URL.revokeObjectURL(p.url);state.photos=state.photos.filter(x=>x.id!==id);if(state.selectedId===id)state.selectedId=state.photos[0]?.id??null;renderAll();}
