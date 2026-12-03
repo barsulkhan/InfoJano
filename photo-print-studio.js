@@ -42,6 +42,7 @@ function paper(){
 }
 function setPage(){state.page=paper();const ratio=state.page.w/state.page.h;const base=900;canvas.width=ratio>=1?base:Math.round(base*ratio);canvas.height=ratio>=1?Math.round(base/ratio):base;drawSheet();}
 function autoPlace(){
+ state.photos.forEach(p=>{p.manual=null;});
  const margin=safeNum($("margin").value,0,20,4),gap=safeNum($("gap").value,0,15,2),page=state.page;
  let cursorX=margin,cursorY=margin,rowH=0;
  state.photos.forEach(p=>{const d=dimensions(p);let w=d.w,h=d.h;if(w>page.w-2*margin||h>page.h-2*margin){p.x=null;p.y=null;return;}if(cursorX+w>page.w-margin){cursorX=margin;cursorY+=rowH+gap;rowH=0;}if(cursorY+h>page.h-margin){p.x=null;p.y=null;return;}p.x=cursorX;p.y=cursorY;cursorX+=w+gap;rowH=Math.max(rowH,h);});
@@ -61,7 +62,12 @@ function drawPhoto(target,p,x,y,w,h,dpiScale){
 function layoutItems(){
  const items=[];state.photos.forEach(p=>{const d=dimensions(p);for(let i=0;i<p.copies;i++)items.push({p,w:d.w,h:d.h,index:i});});
  const margin=safeNum($("margin").value,0,20,4),gap=safeNum($("gap").value,0,15,2);let x=margin,y=margin,rowH=0;
- items.forEach(item=>{if(x+item.w>state.page.w-margin){x=margin;y+=rowH+gap;rowH=0;}if(y+item.h>state.page.h-margin){item.overflow=true;return;}item.x=x;item.y=y;x+=item.w+gap;rowH=Math.max(rowH,item.h);});
+ items.forEach(item=>{
+  if(item.index===0&&item.p.manual){item.x=item.p.manual.x;item.y=item.p.manual.y;return;}
+  if(x+item.w>state.page.w-margin){x=margin;y+=rowH+gap;rowH=0;}
+  if(y+item.h>state.page.h-margin){item.overflow=true;return;}
+  item.x=x;item.y=y;x+=item.w+gap;rowH=Math.max(rowH,item.h);
+ });
  return items;
 }
 function drawSheet(){
