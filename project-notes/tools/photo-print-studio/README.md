@@ -33,7 +33,7 @@ Overall status: In progress — local-first MVP source created; functional/brows
 - 2026-12-03 — Ahrefs keyword request returned insufficient plan; volume/KD/CPC/traffic potential left N/A.
 
 ## QA and release checklist
-- [ ] Source/syntax checks: pending — runtime unavailable in this session
+- [x] Source/syntax checks: JavaScript parse PASS; HTML/JS ID reference check PASS; sitemap/service-worker/homepage card parity PASS
 - [ ] Functional tests:
 - [ ] Mobile browser QA:
 - [ ] Desktop browser QA:
@@ -50,7 +50,7 @@ Overall status: In progress — local-first MVP source created; functional/brows
 - Inspected: Supplied video reference; project rules; research and work tracking standards; current main branch at fc69d7348e5735f0f17e18bc31f484f257e31ab7; service worker, sitemap and homepage source.
 - Changed: Research dossier, README tracker and QA test log created on feat/photo-print-studio. No product code or integration files changed yet.
 - Tests and results: Research review complete; no application tests run because implementation has not started.
-- PR/commit/workflow: Branch created; no commit or PR yet.
+- PR/commit/workflow: Branch created; draft PR #416 opened; no merge or deployment.
 - Issues and resolution: Ahrefs metrics unavailable due plan restriction; recorded N/A. Exact Studiozly site not independently verified; video is used only for visible workflow evidence.
 - Still pending: Implement MVP, test browser and print output; QR backend Phase 2.
 - Next step: Build standalone HTML/CSS/JS MVP and icon, then integrate only service worker, sitemap and one homepage tool-grid card.
@@ -70,3 +70,15 @@ Overall status: In progress — local-first MVP source created; functional/brows
 - Still pending: Runtime test on Chrome/Edge, check exact PDF page dimensions and JPEG DPI metadata, test overflow/manual drag, privacy/network inspection, and physical print ruler check.
 - Next step: Create draft PR for review/CI; resolve any findings before requesting merge/deployment approval.
 - Protected areas preserved: ID Card Print Studio and all protected ID document workflows unchanged; homepage hero/header/navigation unchanged; only one new tool card added inside existing tool grid.
+
+
+### 2026-12-03 — Static source checks and draft PR
+- Requested: Continue the approved MVP implementation and prepare it for review.
+- Inspected: Final branch sources for page, JS, service worker, sitemap and homepage card.
+- Changed: No further product code in this check; source-level assertions executed.
+- Tests and results: JavaScript parser check PASS; every JS-referenced HTML ID exists; sitemap URL present; all four app assets in service-worker precache; homepage tool card present; homepage hero section still present. No browser automation, PDF runtime, image processing runtime, network privacy or physical print test was run.
+- PR/commit/workflow: Draft PR #416 — https://github.com/barsulkhan/InfoJano/pull/416. No CI runs were returned for the current head.
+- Issues and resolution: Existing regression workflow does not include this page's paths; no matching browser test was automatically triggered.
+- Still pending: Real Chrome/Edge interaction and visual QA; PDF/JPG inspection; physical print measurement; QR intake phase 2.
+- Next step: Review draft PR and complete browser QA before any merge/deployment request.
+- Protected areas preserved: PR changed only the 11 approved files; no protected Studio workflow or homepage hero/header/navigation change.
