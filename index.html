@@ -1658,6 +1658,31 @@ main.wrap{padding:0 14px 28px!important}
 @media(max-width:700px){.ij-featured-heading{align-items:flex-start!important;margin-left:4px!important;margin-right:4px!important}.ij-featured-grid{grid-template-columns:minmax(0,1fr)!important}#home .popular-tools-heading{margin-left:4px!important;margin-right:4px!important;padding-left:4px!important;padding-right:4px!important}}
 </style>
 
+
+<style id="infojano-guide-icon-and-notice-fixes">
+/* Use crisp, font-independent labels in guide icon tiles (works on older Windows browsers too). */
+#guides .guide-card{position:relative!important;display:block!important;min-width:0!important;overflow:hidden!important;box-sizing:border-box!important;padding:16px 16px 16px 62px!important}
+#guides .guide-card:before{position:absolute!important;left:14px!important;top:16px!important;right:auto!important;bottom:auto!important;display:grid!important;place-items:center!important;width:38px!important;height:38px!important;min-height:0!important;flex:none!important;margin:0!important;border-radius:11px!important;box-sizing:border-box!important;font-family:Arial,Helvetica,sans-serif!important;font-size:11px!important;font-weight:800!important;letter-spacing:-.25px!important;line-height:1!important;white-space:nowrap!important}
+#guides .guide-card:nth-child(1):before{content:"AGE"!important;color:#be185d!important;background:#ffe8f2!important}
+#guides .guide-card:nth-child(2):before{content:"EMI"!important;color:#6d45e8!important;background:#efe9ff!important}
+#guides .guide-card:nth-child(3):before{content:"BMI"!important;color:#0e7490!important;background:#e0f7fc!important}
+#guides .guide-card:nth-child(4):before{content:"%"!important;color:#15803d!important;background:#e8f9ed!important;font-size:22px!important}
+#guides .guide-card:nth-child(5):before{content:"OFF"!important;color:#b45309!important;background:#fff3e5!important}
+#guides .guide-card:nth-child(6):before{content:"QR"!important;color:#1764df!important;background:#eaf2ff!important}
+#guides .guide-card:nth-child(7):before{content:"UNIT"!important;color:#7136df!important;background:#f1eaff!important;font-size:10px!important}
+#guides .guide-card:nth-child(8):before{content:"SIZE"!important;color:#0f766e!important;background:#e5faf6!important;font-size:10px!important}
+#guides .guide-card:nth-child(9):before{content:"PDF"!important;color:#c2410c!important;background:#fff0e8!important}
+#guides .guide-card:nth-child(10):before{content:"SAFE"!important;color:#2563eb!important;background:#eaf2ff!important;font-size:10px!important}
+#guides .guide-card h3,#guides .guide-card>p,#guides .guide-card details{position:relative!important;display:block!important;min-width:0!important;max-width:100%!important;margin-left:0!important;margin-right:0!important;overflow-wrap:anywhere!important}
+#guides .guide-card h3{line-height:1.4!important}
+#guides .guide-card>p{line-height:1.5!important;white-space:normal!important}
+#guides .guide-card details{margin-top:10px!important}
+#toolGrid .tool[data-name^="celebration countdown"] .celebration-countdown-icon{display:grid!important;place-items:center!important}
+#toolGrid .tool[data-name^="celebration countdown"] .celebration-countdown-icon svg{display:block!important;width:48px!important;height:48px!important;max-width:100%!important}
+#toolGrid .tool[data-name^="celebration countdown"] .celebration-countdown-icon{color:#6d45e8!important;background:#f0eaff!important;border-radius:14px!important}
+.ai-service-notice{display:none!important}
+</style>
+
 </head>
 <body>
 <header class="header"><div class="top ij-site-nav">
@@ -1700,7 +1725,7 @@ main.wrap{padding:0 14px 28px!important}
 </section>
 <div class="section-title popular-tools-heading"><h2><span class="section-mark mark-tools" aria-hidden="true">T</span> Browse all tools</h2><span id="toolCount" class="tool-count-badge">26 tools</span></div>
   <div id="toolGrid" class="grid">
-    <div class="card tool" data-name="celebration countdown event birthday wedding holiday subscriber goal tracker effects photos videos share link" onclick="window.location.href='countdown-studio.html'"><div class="icon" aria-hidden="true">🎉</div><h3>Celebration Countdown</h3><p>Count down to special moments and subscriber goals.</p></div>
+    <div class="card tool" data-name="celebration countdown event birthday wedding holiday subscriber goal tracker effects photos videos share link" onclick="window.location.href='countdown-studio.html'"><div class="icon celebration-countdown-icon" aria-hidden="true"><svg viewBox="0 0 48 48" role="img" focusable="false"><circle cx="24" cy="26" r="15" fill="none" stroke="currentColor" stroke-width="3.2"/><path d="M24 17v9l6 4M18 5h12M24 5v5M12 12l-3-3M36 12l3-3" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 23l-3-2m35 2 3-2M11 36l-3 3m29-3 3 3" stroke="#f59e0b" stroke-width="2.8" stroke-linecap="round"/></svg></div><h3>Celebration Countdown</h3><p>Count down to special moments and subscriber goals.</p></div>
     <div class="card tool" data-name="image compressor compress image photo reduce file size jpg png webp" onclick="window.location.href='image-compressor.html'"><div class="icon"><img src="app-icons/image-compressor.svg" alt="" aria-hidden="true" loading="eager" decoding="async"></div><h3>Image Compressor</h3><p>Compress photos and reduce image file size.</p></div>
     <div class="card tool" data-name="image resizer resize photo picture pixels dimensions" onclick="window.location.href='image-resizer.html'"><div class="icon"><img src="app-icons/image-resizer.svg" alt="" aria-hidden="true" loading="eager" decoding="async"></div><h3>Image Resizer</h3><p>Resize images to exact pixels and dimensions.</p></div>
     <div class="card tool" data-name="document studio word to pdf text to pdf document to image jpg png microsoft word editor" onclick="window.location.href='document-studio.html'"><div class="icon"><img src="app-icons/document-studio.svg" alt="" aria-hidden="true" loading="eager" decoding="async"></div><h3>Document to PDF &amp; Image</h3><p>Write, format and export documents as PDF, JPG or PNG.</p></div>
