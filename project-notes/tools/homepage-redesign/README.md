@@ -28,7 +28,7 @@ Overall status: In progress — experimental implementation committed to a separ
 - [x] [CARD-003] Preserve current homepage functionality and content — all 26 existing popular-tool cards, IDs/anchors, tool search/filter hooks, tool panel, guides, About section, SEO tool links, paused-AI notice and footer script retained in the source.
 ### In progress
 - [x] [CARD-004] Run static source assertions and review branch comparison — 26 tool cards retained; required anchors present; duplicate ID check clear; compare against main shows only index.html and three tracking documents changed.
-- [ ] [CARD-005] GitHub Actions check — no workflow runs were returned for the PR head commit; no CI or deployment preview is confirmed. Full HTML/CSS validation and browser QA remain pending.
+- [ ] [CARD-005] GitHub Actions check — Global footer QA run #561 succeeded (run ID 47057024272; shared footer/privacy entry-point validation passed). Build InfoJano Tool APKs run #1248 (run ID 47057024224) is still in progress; its completion is not yet confirmed. Neither workflow is a rendered homepage preview. Full HTML/CSS validation and browser QA remain pending.
 - [x] [CARD-006] Open draft PR #412 for review — https://github.com/barsulkhan/InfoJano/pull/412. It is open, draft and unmerged; wait for owner review before merge/deploy.
 ### Backlog
 - [ ] [CARD-007] If owner likes the experiment, open/approve merge to main only after final review.
@@ -39,9 +39,9 @@ Overall status: In progress — experimental implementation committed to a separ
 - Requested: Preserve the current homepage first, then apply the new design for evaluation, with a way to return to the original.
 - Inspected: `index.html`, `PROJECT_RULES.md`, `docs/PROJECT_HANDOFF.md`, `docs/APPROVED_SITE_BASELINE.md`, `project-notes/NEW-CHAT-HANDOFF.md`, `project-notes/TOOL-WORK-TRACKING-STANDARD.md`, and `project-notes/TOOL-INDEX.md`.
 - Changed: Only `index.html` on `redesign/infojano-homepage`; added a branch-only CSS layer and featured cards, replaced hero artwork with illustrative previews. Existing tool scripts and page sections were not rewritten.
-- Tests and results: Static checks passed: 26 original popular-tool cards retained; required anchors present; no duplicate IDs; style/script opening and closing tags balanced; experimental CSS braces balanced; featured links resolve to existing image-resizer.html, qr-choice.html and id-card-print-studio.html. No GitHub Actions workflow run was returned for the PR head commit. Full browser interactions, mobile/desktop visual QA and production deployment have not yet been run.
+- Tests and results: Static checks passed: 26 original popular-tool cards retained; required anchors present; no duplicate IDs; style/script opening and closing tags balanced; experimental CSS braces balanced; featured links resolve to existing image-resizer.html, qr-choice.html and id-card-print-studio.html. Global footer QA run #561 passed; APK build run #1248 was in progress at the last check. These checks do not establish browser visual QA or deployment. Full browser interactions, mobile/desktop visual QA and production deployment have not yet been run.
 - Implementation commit: `15d8fe4e11d2312f0b266ed775877bf38f9e139c`; tracking commits follow on the same branch. Draft PR #412: https://github.com/barsulkhan/InfoJano/pull/412.
-- Still pending: rendered preview/browser QA, full automated checks and owner decision. No GitHub Actions workflow run is currently associated with the PR head commit.
+- Still pending: rendered preview/browser QA, completion of APK build run #1248, and owner decision. Global footer QA run #561 passed.
 - Next step: Provide the PR review link; obtain a rendered preview/browser QA path if available. Wait for owner feedback; no merge or production deployment.
 - Protected areas preserved: all non-homepage tool pages and their logic, ID Card Print Studio internals, shared header/footer scripts, DNS/hosting/deployment settings, and `main`.
 
