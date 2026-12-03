@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-03
 Tool page: https://infojano.com/photo-print-studio.html (planned)
-Overall status: In progress — local-first MVP source created; functional/browser QA pending
+Overall status: Enhancement in review — custom-size entry and manual on-device background eraser added; browser QA pending
 
 ## User-approved scope and constraints
 - User said “Kaj suru koro” after the exact proposed scope was listed; treated as approval for those paths only.
@@ -29,6 +29,8 @@ Overall status: In progress — local-first MVP source created; functional/brows
 - None currently. Quantitative SEO metrics are unavailable due to Ahrefs plan restriction; not a coding blocker.
 
 ## Bugs and follow-ups
+- 2026-12-04 — Custom photo width/height inputs called the editor sync routine on every keystroke, resetting the field before multi-digit values such as 29 × 36 mm could be entered. Changed to update the model without re-rendering the focused inputs; added a live dimension readout and 1–500 mm range with 0.1 mm steps.
+- 2026-12-04 — Added a manual on-device background eraser with adjustable brush, restore brush and reset. Erased areas remain transparent in the composition and appear white on the print sheet. This is not AI one-click subject segmentation.
 - 2026-12-03 — Exact Studiozly public URL/domain not independently confirmed from supplied video; treat visible video as the workflow reference only.
 - 2026-12-03 — Ahrefs keyword request returned insufficient plan; volume/KD/CPC/traffic potential left N/A.
 
@@ -91,3 +93,12 @@ Overall status: In progress — local-first MVP source created; functional/brows
 - Tool APK build run 47176184532: icon/manifest/APK-matrix validation PASS; APK packaging was still in progress at last check.
 - Browser interaction/visual QA, PDF runtime inspection, network privacy inspection and physical printer test remain pending. This environment cannot run the page in a local browser because repository download/network access is blocked; no browser test is claimed.
 - Merge/deploy remains unauthorized and was not performed.
+
+
+### 2026-12-04 — Custom size input and background eraser enhancement
+- Requested: Allow 29 × 36 mm custom photo size entry and provide a background removal tool.
+- Inspected: Main-branch Photo Print Studio HTML/JS/CSS and existing Playwright workflow.
+- Changed: Custom width/height inputs no longer re-render the editor on every keystroke; inputs accept 1–500 mm with decimal steps and show a live size readout. Added a manual browser-local erase/restore brush with reset; the mask is applied to preview, JPEG, PDF and print output. Updated service worker cache to v336.
+- Tests: Added Playwright cases for 29 × 36 mm entry and background eraser controls. CI run pending. Real printer output not tested.
+- Limitation: Background removal is manual brush-based, not automatic AI subject segmentation. Customer photos remain in the browser; no image upload service is used.
+- Branch: `fix/photo-print-studio-custom-size-background-eraser`. No merge or deployment performed.
