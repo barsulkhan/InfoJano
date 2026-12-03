@@ -110,4 +110,4 @@ Last updated: 2026-11-15
 - Commit: `15d8fe4e11d2312f0b266ed775877bf38f9e139c` — homepage visual layer and featured cards added while retaining all 26 existing tool cards and existing search/navigation hooks.
 - Static source assertions: 26 tool cards retained; required anchors present; no duplicate IDs detected. Browser QA, full automated tests and deployment preview are pending.
 - Tracker: `project-notes/tools/homepage-redesign/README.md`.
-- Next: diff review, source/CI checks, visual preview; do not merge or deploy until owner approves.
+- Next: diff review, source/CI checks, visual preview; draft PR #412 open and unmerged; do not merge or deploy until owner approves.
