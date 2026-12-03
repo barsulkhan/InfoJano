@@ -128,3 +128,10 @@ Last updated: 2026-11-15
 ### 2026-12-03 — Photo Print Studio source checks and draft PR
 - JavaScript syntax parser, HTML/JS ID references, sitemap and service-worker asset parity, and homepage tool-card assertions passed.
 - Draft PR #416 opened; no matching browser CI run returned for the current head. Browser/physical printer QA remains pending; not merged or deployed.
+
+
+### 2026-12-04 — CI follow-up
+- Fixed shared header/footer loader omission identified by PR CI.
+- Global footer QA passes on latest head (run 47176184370).
+- Tool APK workflow icon/manifest/APK matrix validation passed; APK packaging still running at last status.
+- Real browser, print-output and physical-device QA remain pending; PR remains draft and unmerged.
