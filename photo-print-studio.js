@@ -122,9 +122,22 @@ $("newJobBtn").addEventListener("click",()=>{$("jobName").value="";$("jobName").
 $("clearAllBtn").addEventListener("click",()=>{if(state.photos.length&&confirm("Remove all photos from this session?"))clearAll();});
 $("removePhotoBtn").addEventListener("click",()=>{const p=selected();if(p)removePhoto(p.id);});
 $("photoSize").addEventListener("change",e=>changeSelected(p=>{p.size=e.target.value;$("customPhotoFields").hidden=p.size!=="custom";autoPlace();}));
-function applyCustomDimensions(){const p=selected();if(!p)return;const w=$("photoWidth").value,h=$("photoHeight").value;if(w!==""&&Number.isFinite(Number(w)))p.customW=safeNum(w,1,500,p.customW);if(h!==""&&Number.isFinite(Number(h)))p.customH=safeNum(h,1,500,p.customH);$("customSizeReadout").textContent=p.customW+" × "+p.customH+" mm";drawSheet();renderList();}
-["photoWidth","photoHeight"].forEach(id=>$(id).addEventListener("input",applyCustomDimensions));
-["photoWidth","photoHeight"].forEach(id=>$(id).addEventListener("change",()=>{const p=selected();if(!p)return;$(id).value=p[id==="photoWidth"?"customW":"customH"];autoPlace();}));
+function applyCustomDimension(id,commit=false){
+ const p=selected();if(!p)return;
+ const field=$(id),raw=field.value.trim().replace(",",".");
+ if(raw===""||raw==="."||!/^\d+(\.\d*)?$/.test(raw))return;
+ const value=Number(raw);if(!Number.isFinite(value))return;
+ p[id==="photoWidth"?"customW":"customH"]=Math.min(500,Math.max(1,value));
+ $("customSizeReadout").textContent=p.customW+" × "+p.customH+" mm";
+ drawSheet();
+ if(commit){field.value=String(p[id==="photoWidth"?"customW":"customH"]);autoPlace();}
+}
+["photoWidth","photoHeight"].forEach(id=>{
+ $(id).addEventListener("input",()=>applyCustomDimension(id,false));
+ $(id).addEventListener("keyup",()=>applyCustomDimension(id,false));
+ $(id).addEventListener("change",()=>applyCustomDimension(id,true));
+ $(id).addEventListener("blur",()=>applyCustomDimension(id,true));
+});
 $("backgroundToggleBtn").addEventListener("click",()=>{const panel=$("backgroundEditor"),open=panel.hidden;panel.hidden=!open;$("backgroundToggleBtn").setAttribute("aria-expanded",String(open));if(open)drawBackgroundEditor();});
 $("brushSize").addEventListener("input",e=>$("brushValue").textContent=e.target.value+" px");
 let maskDrawing=false,restoreMask=false;
