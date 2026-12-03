@@ -398,4 +398,5 @@ No website code, design, navigation, DNS, redirect, AdSense, deployment, or host
 - Source assertions: 26 cards preserved, required existing anchors found, no duplicate IDs. Full HTML/CSS validation, functional browser QA, mobile/desktop visual QA and deployment preview are not yet verified.
 - `main` was not edited; no merge or production deployment was performed. If rejected, continue using `main`; no rollback of main is needed. Backup branch remains available.
 - Detailed tracker: `project-notes/tools/homepage-redesign/README.md`.
-- Next: inspect branch diff and run available checks; provide an actual preview if supported; obtain owner's explicit approval before any merge/deployment.
+- Draft PR #412 is open and unmerged: https://github.com/barsulkhan/InfoJano/pull/412. Branch comparison confirms 4 commits ahead of main and only `index.html` plus three tracking documents changed; `backup/original-homepage` and `main` compare identical. No GitHub Actions workflow run was returned for the PR head commit. No browser QA or production preview is confirmed.
+- Next: provide the PR review link, find a safe rendered preview/browser QA path, and obtain owner's explicit approval before any merge/deployment.
