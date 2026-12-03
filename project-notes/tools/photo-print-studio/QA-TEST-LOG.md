@@ -1,7 +1,7 @@
 # Photo Print Studio — QA Test Log
 
 Last updated: 2026-12-03
-Status: Planned — no implementation tests run yet
+Status: Planned — source implemented; functional and browser tests not yet run
 
 ## Test strategy
 - Verify photo intake, independent per-photo quantities, crop/rotate, size presets, layout, exact physical page dimensions, export, and memory behavior.
@@ -42,3 +42,10 @@ Status: Planned — no implementation tests run yet
 - Tests run: none.
 - Result: QA cases defined; all tests remain Not run.
 - Next: execute PP-001 through PP-018 after implementation; PP-011 requires a real printer.
+
+
+### 2026-12-03 — Source implementation review
+- Implemented local browser image loading, per-photo copy counts and photo-size settings, sheet sizing, layout preview, crop/zoom/rotation/brightness/contrast, manual drag positioning, cut guides, JPG/PDF export and browser print dialog.
+- Added an export guard: if any requested copies do not fit, export/print actions remain disabled and the summary explains the overflow.
+- Added 300 DPI JFIF density values to exported JPEG; PDF page dimensions are set in millimetres.
+- Source inspection only. Automated syntax, functional, browser, privacy/network and physical printer tests remain NOT RUN.
