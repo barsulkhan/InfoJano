@@ -133,6 +133,7 @@ function applyCustomDimension(id,commit=false){
  if(commit){field.value=String(p[id==="photoWidth"?"customW":"customH"]);autoPlace();}
 }
 ["photoWidth","photoHeight"].forEach(id=>{
+ $(id).addEventListener("focus",()=>$(id).select());
  $(id).addEventListener("input",()=>applyCustomDimension(id,false));
  $(id).addEventListener("keyup",()=>applyCustomDimension(id,false));
  $(id).addEventListener("change",()=>applyCustomDimension(id,true));
