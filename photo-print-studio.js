@@ -33,7 +33,7 @@ function renderList(){
 function selectPhoto(id){state.selectedId=id;syncEditor();renderList();drawSheet();}
 function syncEditor(){
  const p=selected();$("photoEditor").hidden=!p;$("noSelection").hidden=!!p;if(!p)return;
- $("selectedPreview").src=p.url;$("photoSize").value=p.size;$("customPhotoFields").hidden=p.size!=="custom";$("photoWidth").value=p.customW;$("photoHeight").value=p.customH;$("copies").value=p.copies;$("zoom").value=p.zoom;$("zoomValue").textContent=p.zoom.toFixed(1)+"×";$("brightness").value=p.brightness;$("brightnessValue").textContent=p.brightness+"%";$("contrast").value=p.contrast;$("contrastValue").textContent=p.contrast+"%";
+ $("selectedPreview").src=p.url;$("jobName").value=p.job;$("photoSize").value=p.size;$("customPhotoFields").hidden=p.size!=="custom";$("photoWidth").value=p.customW;$("photoHeight").value=p.customH;$("copies").value=p.copies;$("zoom").value=p.zoom;$("zoomValue").textContent=p.zoom.toFixed(1)+"×";$("brightness").value=p.brightness;$("brightnessValue").textContent=p.brightness+"%";$("contrast").value=p.contrast;$("contrastValue").textContent=p.contrast+"%";
 }
 function paper(){
  const key=$("paperSize").value;let d=key==="custom"?{w:safeNum($("paperWidth").value,30,500,102),h:safeNum($("paperHeight").value,30,500,152)}:{...presets[key]};
@@ -63,7 +63,7 @@ function layoutItems(){
  const items=[];state.photos.forEach(p=>{const d=dimensions(p);for(let i=0;i<p.copies;i++)items.push({p,w:d.w,h:d.h,index:i});});
  const margin=safeNum($("margin").value,0,20,4),gap=safeNum($("gap").value,0,15,2);let x=margin,y=margin,rowH=0;
  items.forEach(item=>{
-  if(item.index===0&&item.p.manual){item.x=item.p.manual.x;item.y=item.p.manual.y;return;}
+  if(item.index===0&&item.p.manual){item.x=item.p.manual.x;item.y=item.p.manual.y;x=item.x+item.w+gap;y=item.y;rowH=Math.max(rowH,item.h);return;}
   if(x+item.w>state.page.w-margin){x=margin;y+=rowH+gap;rowH=0;}
   if(y+item.h>state.page.h-margin){item.overflow=true;return;}
   item.x=x;item.y=y;x+=item.w+gap;rowH=Math.max(rowH,item.h);
