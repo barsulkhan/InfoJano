@@ -18,8 +18,7 @@
     if (!allowedEvents[eventName] || !allowedTools[toolName]) return;
     if (typeof window.gtag !== 'function') return;
     window.gtag('event', eventName, {
-      tool_name: toolName,
-      transport_type: 'beacon'
+      tool_name: toolName
     });
   };
 })();
