@@ -1623,6 +1623,41 @@ main.wrap{padding:0 14px 28px!important}
 @media(max-width:700px){#home .ij-tool-ticker{margin:18px -14px 0!important}#home .hero-benefits{grid-template-columns:repeat(2,minmax(0,1fr))!important}#about .about-cta{margin-top:14px!important}}
 @media(prefers-reduced-motion:reduce){#home .ij-tool-ticker-track{animation:none!important}}
 </style>
+
+<style id="infojano-homepage-overflow-fixes">
+#guides .guide-card{position:relative!important;display:flex!important;flex-direction:column!important;min-width:0!important;overflow:hidden!important;box-sizing:border-box!important;padding:0 0 20px!important}
+#guides .guide-card:before{position:relative!important;inset:auto!important;display:grid!important;place-items:center!important;flex:0 0 82px!important;width:100%!important;height:82px!important;min-height:82px!important;margin:0 0 17px!important;box-sizing:border-box!important;border-radius:0!important}
+#guides .guide-card h3,#guides .guide-card>p,#guides .guide-card details{display:block!important;position:relative!important;min-width:0!important;width:auto!important;max-width:100%!important;margin-left:20px!important;margin-right:20px!important;box-sizing:border-box!important;overflow-wrap:anywhere!important}
+#guides .guide-card h3{line-height:1.35!important}
+#guides .guide-card>p{line-height:1.55!important;white-space:normal!important}
+#guides .guide-card details{margin-top:12px!important}
+@media(max-width:700px){#guides .guide-card:before{flex-basis:72px!important;height:72px!important;min-height:72px!important}#guides .guide-card h3,#guides .guide-card>p,#guides .guide-card details{margin-left:16px!important;margin-right:16px!important}}
+#home .ij-how-panel{width:calc(100% - 36px)!important;max-width:100%!important;margin:42px 18px 30px!important;padding:clamp(22px,3vw,38px)!important;box-sizing:border-box!important;overflow:hidden!important}
+#home .ij-how-heading{min-width:0!important;max-width:100%!important}
+#home .ij-how-grid{width:100%!important;max-width:100%!important;min-width:0!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px!important;box-sizing:border-box!important}
+#home .ij-how-step{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;min-width:0!important;width:100%!important;min-height:205px!important;padding:24px 18px!important;border:1px solid #e3e9f7!important;border-top:2px solid #8298ff!important;border-radius:18px!important;box-sizing:border-box!important;text-align:center!important;overflow-wrap:anywhere!important}
+#home .ij-how-step>span,#home .ij-how-step h3,#home .ij-how-step p{width:100%!important;max-width:100%!important;min-width:0!important;text-align:center!important;overflow-wrap:anywhere!important}
+#home .ij-how-step h3{margin:10px 0 7px!important}
+#home .ij-how-step p{line-height:1.55!important}
+@media(max-width:900px){#home .ij-how-grid{grid-template-columns:1fr!important;gap:12px!important}#home .ij-how-step{min-height:0!important;padding:22px 18px!important}}
+@media(max-width:700px){#home .ij-how-panel{width:calc(100% - 24px)!important;margin:28px 12px 24px!important;padding:20px 14px!important}#home .ij-how-heading h2{font-size:clamp(27px,7vw,34px)!important;line-height:1.15!important;white-space:normal!important}#home .ij-how-grid{margin-top:20px!important}}
+#home .why-grid{padding:0 16px 24px!important;gap:16px!important;box-sizing:border-box!important}
+#home .why-grid>.why-card{min-width:0!important;box-sizing:border-box!important;overflow-wrap:anywhere!important}
+@media(max-width:700px){#home .why-grid{padding:0 10px 18px!important;gap:12px!important}}
+.ij-featured-tools{min-width:0!important;width:100%!important;box-sizing:border-box!important;overflow:hidden!important}
+.ij-featured-heading{display:flex!important;align-items:flex-end!important;justify-content:space-between!important;gap:12px!important;min-width:0!important;max-width:100%!important;margin-left:12px!important;margin-right:12px!important;box-sizing:border-box!important}
+.ij-featured-heading>div{flex:1 1 auto!important;min-width:0!important;max-width:100%!important}
+.ij-featured-heading h2{max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.12!important}
+.ij-featured-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;min-width:0!important;width:100%!important;box-sizing:border-box!important}
+.ij-feature-card{min-width:0!important;max-width:100%!important;overflow:hidden!important;box-sizing:border-box!important}
+.ij-feature-card strong,.ij-feature-card p,.ij-feature-link{min-width:0!important;max-width:100%!important;overflow-wrap:anywhere!important;white-space:normal!important}
+#home .popular-tools-heading{width:auto!important;max-width:100%!important;margin-left:18px!important;margin-right:18px!important;padding-left:10px!important;padding-right:10px!important;box-sizing:border-box!important;gap:12px!important}
+#home .popular-tools-heading h2{min-width:0!important;white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.15!important}
+#home #toolGrid>.tool{min-width:0!important;max-width:100%!important;box-sizing:border-box!important;overflow:hidden!important}
+#home #toolGrid>.tool h3,#home #toolGrid>.tool p{min-width:0!important;max-width:100%!important;overflow-wrap:anywhere!important;white-space:normal!important}
+@media(max-width:700px){.ij-featured-heading{align-items:flex-start!important;margin-left:4px!important;margin-right:4px!important}.ij-featured-grid{grid-template-columns:minmax(0,1fr)!important}#home .popular-tools-heading{margin-left:4px!important;margin-right:4px!important;padding-left:4px!important;padding-right:4px!important}}
+</style>
+
 </head>
 <body>
 <header class="header"><div class="top ij-site-nav">
@@ -1656,13 +1691,14 @@ main.wrap{padding:0 14px 28px!important}
   </div></div>
 
   <section class="ij-featured-tools" aria-labelledby="ij-featured-title">
-  <div class="ij-featured-heading"><div><span class="ij-eyebrow">POPULAR TOOLS</span><h2 id="ij-featured-title">Everything you reach for, <em>in one place</em></h2></div><span class="ij-featured-count">26 tools</span></div>
+  <div class="ij-featured-heading"><div><span class="ij-eyebrow">POPULAR TOOLS</span><h2 id="ij-featured-title">Everything you reach for, <em>in one place</em></h2></div></div>
   <div class="ij-featured-grid">
     <a class="ij-feature-card" href="image-resizer.html"><span class="ij-feature-art ij-art-image"><img src="app-icons/image-resizer.svg" alt="" aria-hidden="true" loading="lazy"></span><strong>Image Resizer</strong><p>Resize photos to exact pixels or percentages for websites, forms and social posts.</p><span class="ij-feature-link">Open tool →</span></a>
     <a class="ij-feature-card" href="qr-choice.html"><span class="ij-feature-art ij-art-qr"><img src="app-icons/qr-maker.svg" alt="" aria-hidden="true" loading="lazy"></span><strong>QR Code Generator</strong><p>Create QR codes for links and text, then check them before sharing.</p><span class="ij-feature-link">Open tool →</span></a>
     <a class="ij-feature-card" href="id-card-print-studio.html"><span class="ij-feature-art ij-art-id"><img src="app-icons/id-card-print-studio.svg" alt="" aria-hidden="true" loading="lazy"></span><strong>ID Card Print Studio</strong><p>Prepare supported ID cards for clean, print-ready output.</p><span class="ij-feature-link">Open tool →</span></a>
   </div>
-</section>\n<div class="section-title popular-tools-heading"><h2><span class="section-mark mark-tools" aria-hidden="true">T</span> Browse all tools</h2><span id="toolCount" class="tool-count-badge">26 tools</span></div>
+</section>
+<div class="section-title popular-tools-heading"><h2><span class="section-mark mark-tools" aria-hidden="true">T</span> Browse all tools</h2><span id="toolCount" class="tool-count-badge">26 tools</span></div>
   <div id="toolGrid" class="grid">
     <div class="card tool" data-name="celebration countdown event birthday wedding holiday subscriber goal tracker effects photos videos share link" onclick="window.location.href='countdown-studio.html'"><div class="icon" aria-hidden="true">🎉</div><h3>Celebration Countdown</h3><p>Count down to special moments and subscriber goals.</p></div>
     <div class="card tool" data-name="image compressor compress image photo reduce file size jpg png webp" onclick="window.location.href='image-compressor.html'"><div class="icon"><img src="app-icons/image-compressor.svg" alt="" aria-hidden="true" loading="eager" decoding="async"></div><h3>Image Compressor</h3><p>Compress photos and reduce image file size.</p></div>
