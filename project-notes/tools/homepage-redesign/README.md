@@ -39,9 +39,9 @@ Overall status: In progress — experimental implementation committed to a separ
 - Requested: Preserve the current homepage first, then apply the new design for evaluation, with a way to return to the original.
 - Inspected: `index.html`, `PROJECT_RULES.md`, `docs/PROJECT_HANDOFF.md`, `docs/APPROVED_SITE_BASELINE.md`, `project-notes/NEW-CHAT-HANDOFF.md`, `project-notes/TOOL-WORK-TRACKING-STANDARD.md`, and `project-notes/TOOL-INDEX.md`.
 - Changed: Only `index.html` on `redesign/infojano-homepage`; added a branch-only CSS layer and featured cards, replaced hero artwork with illustrative previews. Existing tool scripts and page sections were not rewritten.
-- Tests and results: Static source assertions passed for 26 original tool cards and required existing anchors; duplicate HTML IDs check returned none. Full HTML/CSS validation, browser interactions, mobile/desktop visual QA and production deployment have not yet been run.
+- Tests and results: Static checks passed: 26 original popular-tool cards retained; required anchors present; no duplicate IDs; style/script opening and closing tags balanced; experimental CSS braces balanced; featured links resolve to existing image-resizer.html, qr-choice.html and id-card-print-studio.html. No GitHub Actions workflow run was returned for the PR head commit. Full browser interactions, mobile/desktop visual QA and production deployment have not yet been run.
 - Implementation commit: `15d8fe4e11d2312f0b266ed775877bf38f9e139c`; tracking commits follow on the same branch. Draft PR #412: https://github.com/barsulkhan/InfoJano/pull/412.
-- Still pending: rendered preview/browser QA, full automated checks and owner decision.
+- Still pending: rendered preview/browser QA, full automated checks and owner decision. No GitHub Actions workflow run is currently associated with the PR head commit.
 - Next step: Provide the PR review link; obtain a rendered preview/browser QA path if available. Wait for owner feedback; no merge or production deployment.
 - Protected areas preserved: all non-homepage tool pages and their logic, ID Card Print Studio internals, shared header/footer scripts, DNS/hosting/deployment settings, and `main`.
 
