@@ -27,22 +27,22 @@ Overall status: In progress — experimental implementation committed to a separ
 - [x] [CARD-002] Add experimental homepage visual layer — updated hero composition, decorative tool preview cards, three featured links, pastel blue/lavender styling and responsive layouts.
 - [x] [CARD-003] Preserve current homepage functionality and content — all 26 existing popular-tool cards, IDs/anchors, tool search/filter hooks, tool panel, guides, About section, SEO tool links, paused-AI notice and footer script retained in the source.
 ### In progress
-- [ ] [CARD-004] Run repository source checks and review the branch diff.
-- [ ] [CARD-005] Run GitHub Actions / deployment-preview checks if available; distinguish CI from real browser QA.
-- [ ] [CARD-006] Provide a preview/review path to the owner; wait for approval before merge/deploy.
+- [x] [CARD-004] Run static source assertions and review branch comparison — 26 tool cards retained; required anchors present; duplicate ID check clear; compare against main shows only index.html and three tracking documents changed.
+- [ ] [CARD-005] GitHub Actions check — no workflow runs were returned for the PR head commit; no CI or deployment preview is confirmed. Full HTML/CSS validation and browser QA remain pending.
+- [x] [CARD-006] Open draft PR #412 for review — https://github.com/barsulkhan/InfoJano/pull/412. It is open, draft and unmerged; wait for owner review before merge/deploy.
 ### Backlog
 - [ ] [CARD-007] If owner likes the experiment, open/approve merge to main only after final review.
 - [ ] [CARD-008] If owner dislikes it, close the PR and leave main unchanged; the backup branch remains available.
 
 ## Detailed work log
-### 2026-12-03 — Experimental homepage redesign started
+### 2026-12-03 — Experimental homepage redesign started and draft PR opened
 - Requested: Preserve the current homepage first, then apply the new design for evaluation, with a way to return to the original.
 - Inspected: `index.html`, `PROJECT_RULES.md`, `docs/PROJECT_HANDOFF.md`, `docs/APPROVED_SITE_BASELINE.md`, `project-notes/NEW-CHAT-HANDOFF.md`, `project-notes/TOOL-WORK-TRACKING-STANDARD.md`, and `project-notes/TOOL-INDEX.md`.
 - Changed: Only `index.html` on `redesign/infojano-homepage`; added a branch-only CSS layer and featured cards, replaced hero artwork with illustrative previews. Existing tool scripts and page sections were not rewritten.
 - Tests and results: Static source assertions passed for 26 original tool cards and required existing anchors; duplicate HTML IDs check returned none. Full HTML/CSS validation, browser interactions, mobile/desktop visual QA and production deployment have not yet been run.
-- Commit: `15d8fe4e11d2312f0b266ed775877bf38f9e139c`.
-- Still pending: Review full diff, run repository checks and obtain visual preview/browser QA.
-- Next step: Compare the branch with main, verify backup and branch refs, run appropriate CI checks, then share a preview/review link.
+- Implementation commit: `15d8fe4e11d2312f0b266ed775877bf38f9e139c`; tracking commits follow on the same branch. Draft PR #412: https://github.com/barsulkhan/InfoJano/pull/412.
+- Still pending: rendered preview/browser QA, full automated checks and owner decision.
+- Next step: Provide the PR review link; obtain a rendered preview/browser QA path if available. Wait for owner feedback; no merge or production deployment.
 - Protected areas preserved: all non-homepage tool pages and their logic, ID Card Print Studio internals, shared header/footer scripts, DNS/hosting/deployment settings, and `main`.
 
 ## Rollback / reject procedure
