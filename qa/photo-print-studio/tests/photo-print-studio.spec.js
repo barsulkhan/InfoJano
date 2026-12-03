@@ -20,7 +20,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('loads the studio workspace and starts with exports disabled', async ({ page }) => {
-  await expect(page.getByRole('heading', { name: 'Photo Print Studio' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Photo Print Studio', exact: true })).toBeVisible();
   await expect(page.locator('#photoCount')).toHaveText('0 photos');
   await expect(page.locator('#exportJpgBtn')).toBeDisabled();
   await expect(page.locator('#exportPdfBtn')).toBeDisabled();
