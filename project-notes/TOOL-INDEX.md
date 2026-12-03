@@ -102,3 +102,12 @@ Last updated: 2026-11-15
 - Covers India UPI QR, Normal QR vs Social QR boundaries, India image-resizer/exam-photo competitors, USA percentage/discount calculators, current InfoJano source promises, proposed metadata, action priorities and measurement plan.
 - GSC request for last_28d returned only Nov 13–15, 2026 rows (184 query/page/country/device records); clearly treated as a limited sample, not a full 28-day report. Ahrefs volume/KD metrics and individual URL Inspection status are not claimed.
 - Competitor pages were reviewed as public claims/content; no full controlled hands-on testing of every competitor. No code, metadata, sitemap, homepage, shared files or deployment changed.
+
+
+### 2026-12-03 — InfoJano Homepage Redesign
+- Experimental redesign implemented only on `redesign/infojano-homepage`; original `main` remains unchanged.
+- Safety branches: `backup/original-homepage` and `redesign/infojano-homepage`, both created from `9b754f590cbad29030ecf9f952e63a11a167981a`.
+- Commit: `15d8fe4e11d2312f0b266ed775877bf38f9e139c` — homepage visual layer and featured cards added while retaining all 26 existing tool cards and existing search/navigation hooks.
+- Static source assertions: 26 tool cards retained; required anchors present; no duplicate IDs detected. Browser QA, full automated tests and deployment preview are pending.
+- Tracker: `project-notes/tools/homepage-redesign/README.md`.
+- Next: diff review, source/CI checks, visual preview; do not merge or deploy until owner approves.
