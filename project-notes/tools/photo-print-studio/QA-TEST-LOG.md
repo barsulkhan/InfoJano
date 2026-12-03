@@ -49,3 +49,13 @@ Status: Planned — source implemented; functional and browser tests not yet run
 - Added an export guard: if any requested copies do not fit, export/print actions remain disabled and the summary explains the overflow.
 - Added 300 DPI JFIF density values to exported JPEG; PDF page dimensions are set in millimetres.
 - Source inspection only. Automated syntax, functional, browser, privacy/network and physical printer tests remain NOT RUN.
+
+
+### 2026-12-03 — Static source checks
+- JavaScript parse using V8 Function parser: PASS.
+- JavaScript DOM ID references compared with page HTML IDs: PASS (no missing IDs).
+- Sitemap entry: PASS.
+- Service-worker precache entries for page/CSS/JS/icon: PASS.
+- Homepage tool-grid card presence: PASS.
+- No browser, PDF generation, physical printer, or network privacy test run. These remain pending.
+- Draft PR #416 opened for review; no merge/deployment.
