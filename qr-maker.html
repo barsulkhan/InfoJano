@@ -1491,6 +1491,8 @@ download.href=dataUrl;
 download.download='InfoJano-QR-'+new Date().toISOString().replace(/[-:]/g,'').replace(/\\.\\d{3}Z$/,'Z')+'.png';
 download.textContent='Download QR Code (PNG)';
 box.appendChild(download);
+download.addEventListener('click',function(){if(window.ijTrackToolEvent)window.ijTrackToolEvent('tool_download','qr_maker')});
+if(window.ijTrackToolEvent)window.ijTrackToolEvent('qr_generate','qr_maker');
 const status=document.createElement('p');
 status.className='qr-status';
 status.textContent='QR code created locally with a clear white border for easier scanning.';
@@ -1637,5 +1639,6 @@ window.makeQR=async function(){
 })();
 </script>
 <script src="./install.js"></script>
+<script src="./ij-analytics-events.js"></script>
 </body>
 </html>
