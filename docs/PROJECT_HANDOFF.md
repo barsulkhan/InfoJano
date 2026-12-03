@@ -386,3 +386,17 @@ Recheck the AdSense audit's previously noted live/source mismatch without changi
 7. Test PDF-to-JPG with known-good, malformed and password-protected fixtures on Android and desktop before considering Draft PR #351/#352.
 
 No website code, design, navigation, DNS, redirect, AdSense, deployment, or hosting setting was changed during this follow-up.
+
+
+## 9. 3 December 2026 — Experimental homepage redesign
+
+- Owner explicitly requested preserving the current homepage before trying a new visual design based on the supplied `InfoJano Homepage Design.pdf` and the generated concept.
+- Current source commit used: `9b754f590cbad29030ecf9f952e63a11a167981a`.
+- Created safety branch `backup/original-homepage` and experiment branch `redesign/infojano-homepage` from that same source commit.
+- Experimental homepage commit: `15d8fe4e11d2312f0b266ed775877bf38f9e139c`. Only `index.html` was changed in the implementation commit; tracker documentation was then added on the experiment branch.
+- The experiment keeps all 26 existing popular-tool cards, their current destinations, search/filter hooks, guides, About section, SEO tool links, paused-AI notice and footer script. It adds a pastel blue/lavender visual layer, hero preview illustrations and featured links to existing tools.
+- Source assertions: 26 cards preserved, required existing anchors found, no duplicate IDs. Full HTML/CSS validation, functional browser QA, mobile/desktop visual QA and deployment preview are not yet verified.
+- `main` was not edited; no merge or production deployment was performed. If rejected, continue using `main`; no rollback of main is needed. Backup branch remains available.
+- Detailed tracker: `project-notes/tools/homepage-redesign/README.md`.
+- Draft PR #412 is open and unmerged: https://github.com/barsulkhan/InfoJano/pull/412. Branch comparison confirms 6 commits ahead of main and only `index.html` plus three tracking documents changed; `backup/original-homepage` and `main` compare identical. Global footer QA run #561 (ID 47057024272) completed successfully; Build InfoJano Tool APKs run #1248 (ID 47057024224) was still in progress at the last check. These workflows do not provide a rendered homepage preview. Static checks also confirmed balanced style/script tags and CSS braces, no duplicate IDs, and valid featured-tool page destinations. No browser QA or production preview is confirmed.
+- Next: provide the PR review link, find a safe rendered preview/browser QA path, and obtain owner's explicit approval before any merge/deployment.
