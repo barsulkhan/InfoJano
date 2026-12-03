@@ -1,0 +1,51 @@
+name: Photo Print Studio Browser Tests
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'photo-print-studio.html'
+      - 'photo-print-studio.js'
+      - 'photo-print-studio.css'
+      - 'qa/photo-print-studio/**'
+      - '.github/workflows/photo-print-studio-browser-tests.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  photo-print-studio-browser:
+    name: Photo Print Studio — Chromium desktop and mobile
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: qa/photo-print-studio
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Set up Python static server
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run Photo Print Studio browser tests
+        run: npm test
+      - name: Upload Playwright report and traces
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: photo-print-studio-playwright-report
+          path: |
+            qa/photo-print-studio/playwright-report/
+            qa/photo-print-studio/test-results/
+          if-no-files-found: ignore
+          retention-days: 14

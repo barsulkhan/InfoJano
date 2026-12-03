@@ -1,0 +1,8 @@
+{
+  "name": "infojano-photo-print-studio-browser-tests",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Isolated Playwright browser tests for Photo Print Studio",
+  "scripts": { "test": "playwright test" },
+  "devDependencies": { "@playwright/test": "^1.56.0" }
+}

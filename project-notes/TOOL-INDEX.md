@@ -1,4 +1,4 @@
-| InfoJano Homepage — Claude Artifact reference | tools/homepage-redesign/ | In progress — rebuilt on `redesign/claude-artifact-homepage` from supplied Claude Artifact; 26 tool cards/search/SEO links preserved; static ID/anchor checks pass; browser QA and deployment pending | 2026-12-03 | Review PR and complete real-browser desktop/mobile QA before merge/deployment |
+| InfoJano Homepage — Claude Artifact reference | tools/homepage-redesign/ | In progress — rebuilt on `redesign/claude-artifact-homepage` from supplied Claude Artifact; 26 tool cards/search/SEO links preserved; static ID/anchor checks pass; browser QA and deployment pending | 2026-12-03 | Review PR and complete real-browser desktop/mobile QA before merge/deployment |\n| Photo Print Studio | tools/photo-print-studio/ | In progress — research GO; local-first MVP source + homepage tool-grid card, sitemap and service-worker integration added; functional/browser/physical print QA pending | 2026-12-03 | Run source/runtime and browser QA; verify exact 300 DPI exports and physical print scale; QR intake deferred to Phase 2 |
 
 | USA + India SEO Competitor Research | SEO opportunity dossier | Research saved — limited GSC sample (Nov 13–15 only), source audit and public competitor-page review; recommendations only; no implementation/deployment | 2026-11-17 | Obtain full date-scoped GSC export + URL Inspection; approve page-specific copy/product changes before PR |
 | Social Media QR Maker | tools/social-qr-maker/ | Automated browser QA + QR PNG decoding PASS — GitHub Actions #44133825130: 15 passed, 1 expected skip, 0 failed; 12 platforms + Bundle + Link-in-Bio payloads decoded on desktop/mobile Chromium; physical scan/manual screen-reader/deployment checks pending | 2026-11-17 | Optional physical-device QR scan and manual screen-reader review; production deployment requires separate release verification |
@@ -113,3 +113,25 @@ Last updated: 2026-11-15
 - Static source assertions: 26 tool cards retained; required anchors present; no duplicate IDs detected. Browser QA, full automated tests and deployment preview are pending.
 - Tracker: `project-notes/tools/homepage-redesign/README.md`.
 - Next: diff review, source/CI checks, visual preview; draft PR #412 open and unmerged; do not merge or deploy until owner approves.
+
+
+### 2026-12-03 — Photo Print Studio research and setup
+- User approved starting the Photo Print Studio scope after the exact new/integration paths were listed.
+- Created branch `feat/photo-print-studio` from `fc69d7348e5735f0f17e18bc31f484f257e31ab7`.
+- Research dossier: `tools/photo-print-studio/RESEARCH.md`; work tracker: `tools/photo-print-studio/README.md`; QA plan: `tools/photo-print-studio/QA-TEST-LOG.md`.
+- Research decision: GO for a local-first photo editor/layout/export MVP; QR upload is Phase 2 pending secure backend/retention design.
+- Ahrefs keyword metrics unavailable due plan restriction; volume/KD/CPC/traffic potential recorded N/A. Exact Studiozly domain not independently confirmed; supplied video used as visible workflow evidence.
+- No application code, homepage, service worker or sitemap changes made in this session yet. Protected Studio workflows remain untouched.
+- Next: implement approved standalone MVP files, then make the narrowly scoped homepage tool-grid, service-worker and sitemap additions; test before PR. Merge/deploy require separate approval.
+
+
+### 2026-12-03 — Photo Print Studio source checks and draft PR
+- JavaScript syntax parser, HTML/JS ID references, sitemap and service-worker asset parity, and homepage tool-card assertions passed.
+- Draft PR #416 opened; no matching browser CI run returned for the current head. Browser/physical printer QA remains pending; not merged or deployed.
+
+
+### 2026-12-04 — CI follow-up
+- Fixed shared header/footer loader omission identified by PR CI.
+- Global footer QA passes on latest head (run 47176184370).
+- Tool APK workflow icon/manifest/APK matrix validation passed; APK packaging still running at last status.
+- Real browser, print-output and physical-device QA remain pending; PR remains draft and unmerged.
