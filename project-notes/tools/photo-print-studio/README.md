@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-03
 Tool page: https://infojano.com/photo-print-studio.html (planned)
-Overall status: In progress — research gate passed; implementation not yet started
+Overall status: In progress — local-first MVP source created; functional/browser QA pending
 
 ## User-approved scope and constraints
 - User said “Kaj suru koro” after the exact proposed scope was listed; treated as approval for those paths only.
@@ -18,7 +18,7 @@ Overall status: In progress — research gate passed; implementation not yet sta
 - [x] [CARD-001] Research and competitor analysis — RESEARCH.md; qualitative review and Go decision; quantitative metrics explicitly N/A where unavailable.
 
 ### In progress
-- [ ] [CARD-002] Local-first photo job editor and print layout — multiple photos/jobs, independent copy count, crop/rotate/brightness, 35×45 mm and 2×2 in presets, 4×6/5×7/A4/custom paper, auto-layout/manual placement, cut lines, 300 DPI PDF/JPG. Implementation not started; next create UI and layout engine on approved files only.
+- [x] [CARD-002] Local-first photo job editor and print layout — standalone UI, multi-photo/job labels, per-photo copy counts, 35×45 mm/2×2 in/custom sizes, 4×6/5×7/A4/custom paper, crop/zoom/rotate/brightness/contrast, auto-layout/manual drag, cut guides, 300 DPI JPG metadata and physical-size PDF; source created on approved files. Functional/browser/physical-print QA not yet run.
 
 ### Backlog
 - [ ] [CARD-003] QR phone upload — Phase 2; one-time pairing token, HTTPS, file-size limits, malware-safe file handling, short retention, explicit clear/delete, shop isolation and security review required.
@@ -33,7 +33,7 @@ Overall status: In progress — research gate passed; implementation not yet sta
 - 2026-12-03 — Ahrefs keyword request returned insufficient plan; volume/KD/CPC/traffic potential left N/A.
 
 ## QA and release checklist
-- [ ] Source/syntax checks:
+- [ ] Source/syntax checks: pending — runtime unavailable in this session
 - [ ] Functional tests:
 - [ ] Mobile browser QA:
 - [ ] Desktop browser QA:
@@ -58,3 +58,15 @@ Overall status: In progress — research gate passed; implementation not yet sta
   
 ## Decisions and handoff
 - 2026-12-03 — Research decision GO for local-first MVP. QR upload and cloud job queue deferred until secure backend and retention policy are designed.
+
+
+### 2026-12-03 — MVP source implementation
+- Requested: Build a Studiozly-inspired counter photo-print workflow while keeping the MVP browser-local.
+- Inspected: Existing InfoJano image-to-PDF and ID Card Print Studio conventions, jsPDF availability, homepage tool grid, sitemap and service-worker cache structure.
+- Changed: Created `photo-print-studio.html`, `photo-print-studio.css`, `photo-print-studio.js`, and `app-icons/photo-print-studio.svg`; added one Photo Print Studio card inside the existing homepage tool grid; added page/assets to sitemap and service-worker precache (cache v335).
+- Tests and results: No browser/runtime test executed yet. Manual source review identified and fixed hidden-control CSS, manual placement handling, JPEG 300 DPI JFIF metadata, and export blocking when any copies overflow the sheet. Syntax check and physical printer test remain pending.
+- PR/commit/workflow: Branch `feat/photo-print-studio`; no merge or deployment.
+- Issues and resolution: Browser print is through OS/browser dialog; no silent print claim. QR phone upload remains Phase 2.
+- Still pending: Runtime test on Chrome/Edge, check exact PDF page dimensions and JPEG DPI metadata, test overflow/manual drag, privacy/network inspection, and physical print ruler check.
+- Next step: Create draft PR for review/CI; resolve any findings before requesting merge/deployment approval.
+- Protected areas preserved: ID Card Print Studio and all protected ID document workflows unchanged; homepage hero/header/navigation unchanged; only one new tool card added inside existing tool grid.
