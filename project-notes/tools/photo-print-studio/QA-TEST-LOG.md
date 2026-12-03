@@ -59,3 +59,11 @@ Status: Planned — source implemented; functional and browser tests not yet run
 - Homepage tool-grid card presence: PASS.
 - No browser, PDF generation, physical printer, or network privacy test run. These remain pending.
 - Draft PR #416 opened for review; no merge/deployment.
+
+
+### 2026-12-04 — Shared footer CI fix
+- Initial PR CI failure: Global footer QA reported `photo-print-studio.html: missing shared header/footer loader`.
+- Fix: include `site-header.js` and `ij-analytics-events.js`; use the shared legacy-header class to prevent duplicate page headers.
+- Re-run: Global footer QA PASS — GitHub Actions run 47176184370 on head `0d38717eaa9badc072f38a5945d324a87d252d09`.
+- APK workflow: icon/manifest/APK matrix validation PASS; packaging job in progress at last check (run 47176184532).
+- No real browser interaction, PDF generation, image pixel rendering, print scale, or physical printer QA executed. Do not mark PP-001–PP-018 as passed on this basis.
