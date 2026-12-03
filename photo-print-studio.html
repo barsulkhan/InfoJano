@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1220">
+<title>Photo Print Studio — Passport Photo Sheet Maker | InfoJano</title>
+<meta name="description" content="Prepare multiple customer photos for studio printing. Crop, set copies, arrange on 4×6, 5×7 or A4 sheets, and export print-ready files in your browser.">
+<link rel="canonical" href="https://infojano.com/photo-print-studio.html">
+<meta property="og:title" content="Photo Print Studio | InfoJano">
+<meta property="og:description" content="A browser-based photo counter workspace for multiple customer jobs, print layouts and 300 DPI export.">
+<meta property="og:url" content="https://infojano.com/photo-print-studio.html">
+<meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" href="./infojano-mark.svg">
+<link rel="stylesheet" href="photo-print-studio.css">
+<script src="jspdf.umd.min.js" defer></script>
+<script src="photo-print-studio.js" defer></script>
+</head>
+<body>
+<header class="pps-header">
+  <a class="pps-brand" href="./" aria-label="InfoJano home"><span class="pps-brand-mark">IJ</span><span><strong>InfoJano</strong><small>PHOTO PRINT STUDIO</small></span></a>
+  <div class="pps-header-note">Studio counter workspace <span class="pps-local"><i></i> Photos stay on this device</span></div>
+</header>
+<main class="pps-main">
+  <section class="pps-intro">
+    <div><p class="pps-eyebrow">FOR PHOTO STUDIOS & PRINT COUNTERS</p><h1>Photo Print Studio</h1><p>Prepare customer photos, set individual copies and build a print-ready sheet.</p></div>
+    <div class="pps-intro-actions"><button class="pps-btn pps-btn-light" id="newJobBtn" type="button">＋ New job</button><button class="pps-btn pps-btn-primary" id="addPhotosBtn" type="button">＋ Add photos</button></div>
+  </section>
+  <input id="photoFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
+  <div class="pps-workspace">
+    <aside class="pps-panel pps-jobs">
+      <div class="pps-panel-head"><div><span class="pps-step">01</span><h2>Customer jobs</h2></div><span class="pps-count" id="photoCount">0 photos</span></div>
+      <label class="pps-label" for="jobName">Job / customer label</label>
+      <input id="jobName" class="pps-input" type="text" maxlength="48" placeholder="e.g. Customer 01">
+      <div class="pps-upload" id="dropZone" tabindex="0" role="button" aria-label="Add customer photos">
+        <span class="pps-upload-icon">＋</span><strong>Drop photos here</strong><small>or choose JPG, PNG, WebP</small>
+      </div>
+      <div class="pps-photo-list" id="photoList"><div class="pps-empty">No photos added yet.</div></div>
+      <button class="pps-text-btn pps-danger-text" id="clearAllBtn" type="button">Clear all photos</button>
+    </aside>
+    <section class="pps-panel pps-sheet-panel">
+      <div class="pps-panel-head pps-sheet-head"><div><span class="pps-step">02</span><h2>Print sheet</h2></div><span class="pps-live">LIVE PREVIEW</span></div>
+      <div class="pps-sheet-toolbar">
+        <label class="pps-label" for="paperSize">Paper size</label>
+        <select class="pps-select" id="paperSize"><option value="4x6">4 × 6 in</option><option value="5x7">5 × 7 in</option><option value="a4">A4</option><option value="custom">Custom</option></select>
+        <label class="pps-label" for="orientation">Orientation</label>
+        <select class="pps-select" id="orientation"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select>
+        <div class="pps-custom-size" id="customPaperFields" hidden><label>Width (mm)<input id="paperWidth" type="number" min="30" max="500" value="102"></label><label>Height (mm)<input id="paperHeight" type="number" min="30" max="500" value="152"></label></div>
+      </div>
+      <div class="pps-canvas-wrap" id="canvasWrap"><canvas id="sheetCanvas" width="720" height="1080" aria-label="Print sheet preview"></canvas><div class="pps-canvas-empty" id="canvasEmpty"><span>▧</span><strong>Your print sheet will appear here</strong><small>Add photos to start arranging.</small></div></div>
+      <div class="pps-sheet-footer"><span id="sheetSummary">No photos on sheet</span><span>Drag a photo to reposition it</span></div>
+    </section>
+    <aside class="pps-panel pps-controls">
+      <div class="pps-panel-head"><div><span class="pps-step">03</span><h2>Photo settings</h2></div></div>
+      <div id="noSelection" class="pps-empty pps-selection-empty">Select a photo to edit its print settings.</div>
+      <div id="photoEditor" hidden>
+        <div class="pps-selected-preview"><img id="selectedPreview" alt="Selected customer photo"></div>
+        <div class="pps-field"><label class="pps-label" for="photoSize">Photo size</label><select class="pps-select" id="photoSize"><option value="35x45">35 × 45 mm</option><option value="2x2">2 × 2 in</option><option value="custom">Custom</option></select></div>
+        <div class="pps-custom-size" id="customPhotoFields" hidden><label>Width (mm)<input id="photoWidth" type="number" min="10" max="100" value="35"></label><label>Height (mm)<input id="photoHeight" type="number" min="10" max="100" value="45"></label></div>
+        <div class="pps-field"><label class="pps-label" for="copies">Number of copies</label><div class="pps-number-control"><button id="copiesMinus" type="button" aria-label="Decrease copies">−</button><input id="copies" type="number" min="1" max="200" value="4"><button id="copiesPlus" type="button" aria-label="Increase copies">＋</button></div></div>
+        <div class="pps-field"><label class="pps-label" for="zoom">Zoom / crop <output id="zoomValue">1.0×</output></label><input id="zoom" type="range" min="1" max="3" step=".05" value="1"></div>
+        <div class="pps-field"><label class="pps-label" for="brightness">Brightness <output id="brightnessValue">100%</output></label><input id="brightness" type="range" min="50" max="150" value="100"></div>
+        <div class="pps-field"><label class="pps-label" for="contrast">Contrast <output id="contrastValue">100%</output></label><input id="contrast" type="range" min="50" max="150" value="100"></div>
+        <div class="pps-editor-actions"><button class="pps-btn pps-btn-light" id="rotateBtn" type="button">↻ Rotate</button><button class="pps-btn pps-btn-light" id="resetPhotoBtn" type="button">Reset photo</button></div>
+        <button class="pps-text-btn pps-danger-text" id="removePhotoBtn" type="button">Remove selected photo</button>
+      </div>
+      <hr class="pps-divider">
+      <div class="pps-layout-settings">
+        <h3>Sheet layout</h3>
+        <div class="pps-field"><label class="pps-label" for="margin">Page margin (mm)</label><input class="pps-input" id="margin" type="number" min="0" max="20" value="4"></div>
+        <div class="pps-field"><label class="pps-label" for="gap">Photo gap (mm)</label><input class="pps-input" id="gap" type="number" min="0" max="15" value="2"></div>
+        <label class="pps-check"><input id="cutMarks" type="checkbox" checked> Show cut marks</label>
+        <button class="pps-btn pps-btn-light pps-full" id="autoArrangeBtn" type="button">Auto arrange sheet</button>
+      </div>
+    </aside>
+  </div>
+  <section class="pps-export-bar">
+    <div><strong>Ready to print?</strong><small>Export at 300 DPI. In the print dialog, choose Actual Size / 100% scale.</small></div>
+    <div class="pps-export-actions"><button class="pps-btn pps-btn-light" id="exportJpgBtn" type="button" disabled>Download JPG</button><button class="pps-btn pps-btn-light" id="exportPdfBtn" type="button" disabled>Download PDF</button><button class="pps-btn pps-btn-primary" id="printBtn" type="button" disabled>Print sheet</button></div>
+  </section>
+  <p class="pps-disclaimer">Photo-size presets are starting points only. Requirements vary by authority and application. Always confirm the required dimensions before printing. Browser printing uses your device's print dialog and printer driver.</p>
+  <section class="pps-help"><h2>How to use Photo Print Studio</h2><ol><li>Add one or more customer photos.</li><li>Select a photo to set its size, copies and crop adjustments.</li><li>Choose paper size and arrange the sheet.</li><li>Preview, then export PDF/JPG or open the print dialog.</li></ol></section>
+</main>
+<footer class="pps-footer"><a href="./">InfoJano</a> · Photo Print Studio · Your photos are processed locally in this browser.</footer>
+</body>
+</html>
