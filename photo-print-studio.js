@@ -8,6 +8,9 @@ const mmToPx=(mm,dpi=300)=>Math.round(mm/25.4*dpi);
 const selected=()=>state.photos.find(p=>p.id===state.selectedId)||null;
 const safeNum=(v,min,max,fallback)=>{const n=Number(v);return Number.isFinite(n)?Math.min(max,Math.max(min,n)):fallback;};
 function dimensions(p){return p.size==="2x2"?{w:50.8,h:50.8}:p.size==="custom"?{w:p.customW,h:p.customH}:{w:35,h:45};}
+function makeMask(img){const mask=document.createElement("canvas");mask.width=img.naturalWidth;mask.height=img.naturalHeight;const m=mask.getContext("2d");m.fillStyle="#fff";m.fillRect(0,0,mask.width,mask.height);return mask;}
+function maskedPhoto(p){if(!p.maskCanvas)return p.img;if(!p.maskedCanvas){const out=document.createElement("canvas");out.width=p.img.naturalWidth;out.height=p.img.naturalHeight;const o=out.getContext("2d");o.drawImage(p.img,0,0);o.globalCompositeOperation="destination-in";o.drawImage(p.maskCanvas,0,0);p.maskedCanvas=out;}return p.maskedCanvas;}
+function drawBackgroundEditor(){const p=selected();if(!p||!p.maskCanvas)return;const c=$("backgroundCanvas"),max=640,scale=Math.min(1,max/p.img.naturalWidth,max/p.img.naturalHeight);const nextW=Math.max(1,Math.round(p.img.naturalWidth*scale)),nextH=Math.max(1,Math.round(p.img.naturalHeight*scale));if(c.width!==nextW)c.width=nextW;if(c.height!==nextH)c.height=nextH;const x=c.getContext("2d");x.clearRect(0,0,c.width,c.height);x.drawImage(p.img,0,0,c.width,c.height);x.globalCompositeOperation="destination-in";x.drawImage(p.maskCanvas,0,0,c.width,c.height);x.globalCompositeOperation="source-over";}
 function updateCount(){ $("photoCount").textContent=state.photos.length+" photo"+(state.photos.length===1?"":"s");}
 function loadFiles(files){
  const valid=[...files].filter(f=>/^image\/(jpeg|png|webp)$/.test(f.type));
@@ -15,7 +18,7 @@ function loadFiles(files){
  valid.forEach(file=>{
   if(file.size>25*1024*1024){alert(file.name+" is larger than 25 MB and was skipped.");return;}
   const url=URL.createObjectURL(file),img=new Image();
-  img.onload=()=>{state.photos.push({id:state.nextId++,file,url,img,name:file.name,job:$("jobName").value.trim()||"Customer job",copies:4,size:"35x45",customW:35,customH:45,zoom:1,brightness:100,contrast:100,rotation:0,x:null,y:null});if(!state.selectedId)state.selectedId=state.photos.at(-1).id;renderAll();};
+  img.onload=()=>{state.photos.push({id:state.nextId++,file,url,img,name:file.name,job:$("jobName").value.trim()||"Customer job",copies:4,size:"35x45",customW:35,customH:45,zoom:1,brightness:100,contrast:100,rotation:0,maskCanvas:makeMask(img),maskedCanvas:null,x:null,y:null});if(!state.selectedId)state.selectedId=state.photos.at(-1).id;renderAll();};
   img.onerror=()=>{URL.revokeObjectURL(url);alert("Could not open "+file.name);};img.src=url;
  });
 }
@@ -33,7 +36,7 @@ function renderList(){
 function selectPhoto(id){state.selectedId=id;syncEditor();renderList();drawSheet();}
 function syncEditor(){
  const p=selected();$("photoEditor").hidden=!p;$("noSelection").hidden=!!p;if(!p)return;
- $("selectedPreview").src=p.url;$("jobName").value=p.job;$("photoSize").value=p.size;$("customPhotoFields").hidden=p.size!=="custom";$("photoWidth").value=p.customW;$("photoHeight").value=p.customH;$("copies").value=p.copies;$("zoom").value=p.zoom;$("zoomValue").textContent=p.zoom.toFixed(1)+"×";$("brightness").value=p.brightness;$("brightnessValue").textContent=p.brightness+"%";$("contrast").value=p.contrast;$("contrastValue").textContent=p.contrast+"%";
+ $("selectedPreview").src=p.url;$("backgroundEditor").hidden=true;$("backgroundToggleBtn").setAttribute("aria-expanded","false");drawBackgroundEditor();$("jobName").value=p.job;$("photoSize").value=p.size;$("customPhotoFields").hidden=p.size!=="custom";$("photoWidth").value=p.customW;$("photoHeight").value=p.customH;$("customSizeReadout").textContent=p.customW+" × "+p.customH+" mm";$("copies").value=p.copies;$("zoom").value=p.zoom;$("zoomValue").textContent=p.zoom.toFixed(1)+"×";$("brightness").value=p.brightness;$("brightnessValue").textContent=p.brightness+"%";$("contrast").value=p.contrast;$("contrastValue").textContent=p.contrast+"%";
 }
 function paper(){
  const key=$("paperSize").value;let d=key==="custom"?{w:safeNum($("paperWidth").value,30,500,102),h:safeNum($("paperHeight").value,30,500,152)}:{...presets[key]};
@@ -56,7 +59,7 @@ function drawPhoto(target,p,x,y,w,h,dpiScale){
  ct.translate(dx+dw/2,dy+dh/2);ct.rotate(rot);
  const iw=p.img.naturalWidth,ih=p.img.naturalHeight;
  const fit=Math.max(dw/iw,dh/ih)*zoom;const sw=iw*fit,sh=ih*fit;
- ct.drawImage(p.img,-sw/2,-sh/2,sw,sh);ct.restore();
+ ct.drawImage(maskedPhoto(p),-sw/2,-sh/2,sw,sh);ct.restore();
  if($("cutMarks").checked){ct.save();ct.strokeStyle="#64748b";ct.lineWidth=Math.max(1,ratio*.12);ct.setLineDash([ratio*.6,ratio*.6]);ct.strokeRect(dx,dy,dw,dh);ct.restore();}
 }
 function layoutItems(){
@@ -119,7 +122,18 @@ $("newJobBtn").addEventListener("click",()=>{$("jobName").value="";$("jobName").
 $("clearAllBtn").addEventListener("click",()=>{if(state.photos.length&&confirm("Remove all photos from this session?"))clearAll();});
 $("removePhotoBtn").addEventListener("click",()=>{const p=selected();if(p)removePhoto(p.id);});
 $("photoSize").addEventListener("change",e=>changeSelected(p=>{p.size=e.target.value;$("customPhotoFields").hidden=p.size!=="custom";autoPlace();}));
-["photoWidth","photoHeight"].forEach(id=>$(id).addEventListener("input",()=>changeSelected(p=>{p.customW=safeNum($("photoWidth").value,10,100,35);p.customH=safeNum($("photoHeight").value,10,100,45);autoPlace();})));
+function applyCustomDimensions(){const p=selected();if(!p)return;const w=$("photoWidth").value,h=$("photoHeight").value;if(w!==""&&Number.isFinite(Number(w)))p.customW=safeNum(w,1,500,p.customW);if(h!==""&&Number.isFinite(Number(h)))p.customH=safeNum(h,1,500,p.customH);$("customSizeReadout").textContent=p.customW+" × "+p.customH+" mm";drawSheet();renderList();}
+["photoWidth","photoHeight"].forEach(id=>$(id).addEventListener("input",applyCustomDimensions));
+["photoWidth","photoHeight"].forEach(id=>$(id).addEventListener("change",()=>{const p=selected();if(!p)return;$(id).value=p[id==="photoWidth"?"customW":"customH"];autoPlace();}));
+$("backgroundToggleBtn").addEventListener("click",()=>{const panel=$("backgroundEditor"),open=panel.hidden;panel.hidden=!open;$("backgroundToggleBtn").setAttribute("aria-expanded",String(open));if(open)drawBackgroundEditor();});
+$("brushSize").addEventListener("input",e=>$("brushValue").textContent=e.target.value+" px");
+let maskDrawing=false,restoreMask=false;
+function paintMask(e){const p=selected(),c=$("backgroundCanvas");if(!p||!p.maskCanvas)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*p.maskCanvas.width,y=(e.clientY-r.top)/r.height*p.maskCanvas.height,scale=p.maskCanvas.width/c.width,brush=Number($("brushSize").value)*scale,m=p.maskCanvas.getContext("2d");m.save();m.lineCap="round";m.lineJoin="round";m.lineWidth=brush;m.strokeStyle="#fff";m.fillStyle="#fff";m.globalCompositeOperation=restoreMask?"source-over":"destination-out";if(!paintMask.last){m.beginPath();m.arc(x,y,brush/2,0,Math.PI*2);m.fill();}else{m.beginPath();m.moveTo(paintMask.last.x,paintMask.last.y);m.lineTo(x,y);m.stroke();}m.restore();paintMask.last={x,y};p.maskedCanvas=null;drawBackgroundEditor();drawSheet();}
+$("backgroundCanvas").addEventListener("pointerdown",e=>{maskDrawing=true;paintMask.last=null;$("backgroundCanvas").setPointerCapture(e.pointerId);paintMask(e);});
+$("backgroundCanvas").addEventListener("pointermove",e=>{if(maskDrawing)paintMask(e);});
+["pointerup","pointercancel","lostpointercapture"].forEach(type=>$("backgroundCanvas").addEventListener(type,()=>{maskDrawing=false;paintMask.last=null;}));
+$("restoreBrushBtn").addEventListener("click",e=>{restoreMask=!restoreMask;e.currentTarget.classList.toggle("active",restoreMask);e.currentTarget.textContent=restoreMask?"Restore brush ON":"Restore brush";});
+$("resetBackgroundBtn").addEventListener("click",()=>{const p=selected();if(!p)return;const m=p.maskCanvas.getContext("2d");m.globalCompositeOperation="source-over";m.fillStyle="#fff";m.fillRect(0,0,p.maskCanvas.width,p.maskCanvas.height);p.maskedCanvas=null;drawBackgroundEditor();drawSheet();});
 $("copies").addEventListener("input",e=>changeSelected(p=>{p.copies=Math.round(safeNum(e.target.value,1,200,1));drawSheet();}));
 $("copiesMinus").addEventListener("click",()=>changeSelected(p=>{p.copies=Math.max(1,p.copies-1);syncEditor();drawSheet();}));
 $("copiesPlus").addEventListener("click",()=>changeSelected(p=>{p.copies=Math.min(200,p.copies+1);syncEditor();drawSheet();}));
