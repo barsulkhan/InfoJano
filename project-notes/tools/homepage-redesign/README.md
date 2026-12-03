@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-03
 Page: https://infojano.com/
-Overall status: In progress — experimental implementation committed to a separate preview branch; not merged or deployed.
+Overall status: In progress — rebuilt on `redesign/claude-artifact-homepage` using the supplied Claude Artifact HTML as the exact visual reference; not merged or deployed.
 
 ## User-approved scope and constraints
 - Owner explicitly approved testing a new homepage visual design based on the supplied 3-page “InfoJano Homepage Design.pdf” and the generated visual concept.
@@ -50,3 +50,13 @@ Overall status: In progress — experimental implementation committed to a separ
 - To reject: close the experimental PR (if created) and continue using `main`; the original homepage remains unchanged.
 - The original snapshot is also retained at `backup/original-homepage`.
 - If the redesign is approved later, merge only the reviewed PR after explicit owner approval.
+
+
+## 2026-12-03 — Claude Artifact reference rebuild
+- Owner supplied `Main.dc.html` and its README from the Claude Artifact URL and explicitly asked to start implementation.
+- Reference reviewed directly: 1440px artboard, Inter + Instrument Serif, pale blue grid hero with 2-column content and floating percentage/QR/image-resizer previews, four-item trust strip, popular-tool ticker, three featured cards, compact tool grid, three-step white panel, pastel guide cards, lavender About banner and four-column footer.
+- Rebuilt `index.html` on new branch `redesign/claude-artifact-homepage`; did not change `main` or protected tool pages/configuration.
+- Kept all 26 existing tool cards and their 26 distinct destinations; retained search/filter hook, tool panel, SEO link list, guides, About text, paused-AI notice, GA/SEO metadata and footer script.
+- Featured links point to existing Image Resizer, QR Code Generator (`qr-choice.html`) and ID Card Print Studio pages.
+- Static checks: 26 tool cards, 26 unique destinations, no duplicate IDs, required sections/anchors present, search hook and tool panel retained. No real-browser visual or mobile interaction QA has been run; no deployment has been performed.
+- Next: inspect PR diff and run available checks; render in a browser when a browser environment is available, then share review link. Do not claim the live site has changed.

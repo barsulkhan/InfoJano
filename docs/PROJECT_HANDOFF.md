@@ -400,3 +400,14 @@ No website code, design, navigation, DNS, redirect, AdSense, deployment, or host
 - Detailed tracker: `project-notes/tools/homepage-redesign/README.md`.
 - Draft PR #412 is open and unmerged: https://github.com/barsulkhan/InfoJano/pull/412. Branch comparison confirms 6 commits ahead of main and only `index.html` plus three tracking documents changed; `backup/original-homepage` and `main` compare identical. Global footer QA run #561 (ID 47057024272) completed successfully; Build InfoJano Tool APKs run #1248 (ID 47057024224) was still in progress at the last check. These workflows do not provide a rendered homepage preview. Static checks also confirmed balanced style/script tags and CSS braces, no duplicate IDs, and valid featured-tool page destinations. No browser QA or production preview is confirmed.
 - Next: provide the PR review link, find a safe rendered preview/browser QA path, and obtain owner's explicit approval before any merge/deployment.
+
+
+## 10. 3 December 2026 — Homepage rebuild against Claude Artifact
+- Owner supplied `Main.dc.html` and `README.md` exported from a Claude Artifact and instructed that the homepage be rebuilt to match that visual reference.
+- Current source inspected: `main/index.html`; the previous redesign had been merged but did not faithfully reproduce the supplied artifact.
+- A new isolated branch, `redesign/claude-artifact-homepage`, was created from current `main`. The rebuild changes only the homepage and its tracking documentation.
+- Design implementation follows the artifact's Inter / Instrument Serif typography, blue grid hero, floating tool-preview composition, popular-tool chips and ticker, featured tool cards, three-step panel, pastel guide-card headers, About banner and multi-column footer.
+- Existing 26 tool cards and distinct destinations, search/filter JavaScript, tool panel, SEO tool links, guide content, About copy, analytics/SEO metadata, paused-AI notice and shared footer script are retained.
+- Static source verification: 26 tool cards; 26 distinct tool destinations; no duplicate IDs; required homepage sections and search/tool-panel hooks remain. This is source-level validation only; no real-browser desktop/mobile visual QA has been completed.
+- No deployment, DNS, Cloudflare, GitHub Pages settings or non-homepage tool pages were changed. The new branch is not live.
+- Next: review the PR diff, run available CI/static checks and arrange a real-browser preview. Obtain final owner approval before merge/deployment if the owner requests another visual review.
