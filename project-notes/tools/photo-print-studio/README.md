@@ -82,3 +82,12 @@ Overall status: In progress — local-first MVP source created; functional/brows
 - Still pending: Real Chrome/Edge interaction and visual QA; PDF/JPG inspection; physical print measurement; QR intake phase 2.
 - Next step: Review draft PR and complete browser QA before any merge/deployment request.
 - Protected areas preserved: PR changed only the 11 approved files; no protected Studio workflow or homepage hero/header/navigation change.
+
+
+### 2026-12-04 — PR CI follow-up
+- Inspected GitHub Actions for PR #416. Initial Global footer QA failed because the new page did not load the shared `site-header.js` loader.
+- Fixed the page to load `site-header.js` and `ij-analytics-events.js`; marked the legacy page header with the shared `header` class so the global header can replace it.
+- Global footer QA rerun on head `0d38717eaa9badc072f38a5945d324a87d252d09`: PASS (run 47176184370).
+- Tool APK build run 47176184532: icon/manifest/APK-matrix validation PASS; APK packaging was still in progress at last check.
+- Browser interaction/visual QA, PDF runtime inspection, network privacy inspection and physical printer test remain pending. This environment cannot run the page in a local browser because repository download/network access is blocked; no browser test is claimed.
+- Merge/deploy remains unauthorized and was not performed.
