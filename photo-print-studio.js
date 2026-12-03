@@ -90,7 +90,18 @@ function exportCanvas(){
  return out;
 }
 function download(data,name){const a=document.createElement("a");a.href=data;a.download=name;a.click();}
-function exportJpg(){const c=exportCanvas();download(c.toDataURL("image/jpeg",.96),"infojano-photo-print-300dpi.jpg");}
+function jpegWithDpi(dataUrl,dpi=300){
+ const raw=atob(dataUrl.split(",")[1]),bytes=new Uint8Array(raw.length);
+ for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+ const app0=new Uint8Array([255,224,0,16,74,70,73,70,0,1,1,1,(dpi>>8)&255,dpi&255,(dpi>>8)&255,dpi&255,0,0]);
+ let out;
+ if(bytes[2]===255&&bytes[3]===224&&bytes[6]===74&&bytes[7]===70&&bytes[8]===73&&bytes[9]===70){
+  out=bytes.slice();out[13]=1;out[14]=(dpi>>8)&255;out[15]=dpi&255;out[16]=(dpi>>8)&255;out[17]=dpi&255;
+ }else{out=new Uint8Array(bytes.length+app0.length);out.set(bytes.slice(0,2),0);out.set(app0,2);out.set(bytes.slice(2),2+app0.length);}
+ let binary="";for(let i=0;i<out.length;i+=0x8000)binary+=String.fromCharCode(...out.subarray(i,Math.min(i+0x8000,out.length)));
+ return "data:image/jpeg;base64,"+btoa(binary);
+}
+function exportJpg(){const c=exportCanvas();download(jpegWithDpi(c.toDataURL("image/jpeg",.96),300),"infojano-photo-print-300dpi.jpg");}
 function exportPdf(){
  if(!window.jspdf?.jsPDF){alert("PDF library is not ready. Please reload the page and try again.");return;}
  const c=exportCanvas(),{jsPDF}=window.jspdf;const pdf=new jsPDF({orientation:state.page.w>state.page.h?"landscape":"portrait",unit:"mm",format:[state.page.w,state.page.h],compress:true});
