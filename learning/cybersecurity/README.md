@@ -663,3 +663,30 @@ COMPLETED — screenshot shows the command and all three matching lines.
 
 ### Next checkpoint
 Extract the Authentication-Results block and explain that SPF, DKIM, and DMARC are simulated labels in this training file, not real authentication. Then separately study the concepts and limits of each check.
+
+
+## Completed practical task — SPF/DKIM/DMARC field extraction
+
+The learner's screenshot confirms the command:
+```bash
+grep -nE 'spf=|dkim=|dmarc=' email_header.txt
+```
+returned:
+```text
+15: spf=pass;
+16: dkim=pass;
+17: dmarc=pass
+```
+These are simulated values in the fabricated training header only; they are not results from a real email or domain.
+
+## Change in learning direction — user wants hands-on testing on own Android phone
+
+The learner clarified that the goal is not merely to create fictional examples. They want to learn practical cybersecurity by testing their own phone. Going forward:
+- Prioritize real, observable defensive checks on the learner's own Android device and own accounts, with the learner operating the device.
+- Clearly distinguish real device observations from fabricated training examples; never label simulated SPF/DKIM/DMARC results as real.
+- Begin with safe baseline inventory and Android security checks: Android version, security update status, installed apps reviewed by the owner, app permissions, accessibility/device-admin access, Play Protect status, screen lock, backup and account recovery settings.
+- For network/email checks, use accounts and systems the learner owns and non-invasive verification methods.
+- Do not guide unauthorized access, credential theft, OTP interception, stealth, persistence, malware deployment, or exploitation of other people's devices/accounts.
+- Do not send deceptive phishing messages. If a family member participates, explain the exercise first and obtain their explicit consent; use a clearly labeled simulation.
+- Keep a dated log of each actual command, output, finding, explanation, and remediation in this README after the learner shares evidence.
+- Next practical checkpoint: start a basic Android device security audit. First identify Android version and security patch level in Settings > About phone > Android version (menu labels may vary). Do not install tools or change settings before recording the baseline.
