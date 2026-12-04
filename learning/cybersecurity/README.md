@@ -712,3 +712,25 @@ The learner wants to understand why Google accounts without additional security 
 
 ### Next checkpoint
 Explain the main attack categories at a high level, then create an offline comparison worksheet for a vulnerable mock account and a protected mock account. No live account testing until the learner confirms they are using a test account they own.
+
+
+## Completed practical task — Google Account Security comparison worksheet
+
+### File created
+`~/cyberlab/email_lab/account_security.txt`
+
+### Verification from screenshot
+The user's screenshot shows `cat account_security.txt` displaying the full comparison:
+- Account A — weak security: reused password, two-step verification disabled, passkey not enabled, outdated recovery information, connected apps not reviewed.
+- Account B — strong security: unique strong password, two-step verification enabled, passkey enabled, recovery information updated, connected apps reviewed.
+- Topics listed: password reuse, phishing, credential stuffing, recovery account risks, suspicious connected apps, unknown active sessions, two-step verification, and passkey protection.
+- Notice: fictional test accounts, no real passwords/account details, defensive cybersecurity learning.
+
+### What was learned
+This is a comparison worksheet only; it does not test or access any real Google account. The learner has created the file and verified its saved contents using `cat`.
+
+### Status
+COMPLETED — verified from the screenshot.
+
+### Next checkpoint
+Explain password reuse versus credential stuffing using a local offline toy example with dummy strings only. Do not use real passwords, real account identifiers, leaked credential lists, or attempt logins against any service. Show how a defender can detect and reduce the risk.
