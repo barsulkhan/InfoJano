@@ -18,9 +18,9 @@ test('keeps custom width and height editable while typing 29 × 36 mm', async ({
   await page.goto('/photo-print-studio.html');
   await addPhoto(page);
   await page.locator('#photoSize').selectOption('custom');
-  await page.locator('#photoWidth').click();
+  await page.locator('#photoWidth').fill('');
   await page.locator('#photoWidth').pressSequentially('29');
-  await page.locator('#photoHeight').click();
+  await page.locator('#photoHeight').fill('');
   await page.locator('#photoHeight').pressSequentially('36');
   await expect(page.locator('#photoWidth')).toHaveValue('29');
   await expect(page.locator('#photoHeight')).toHaveValue('36');
