@@ -595,3 +595,39 @@ COMPLETED — command and empty result visible in screenshot.
 
 ### Next checkpoint
 Teach the learner how to inspect a real email's full headers safely, using only a consented test email or a synthetic header specimen. Explain the difference between message text fields and transport/authentication headers such as Received, Return-Path, Authentication-Results, SPF, DKIM, and DMARC. No live email should be sent until the user explicitly chooses a consenting recipient and the message is clearly labeled as a simulation.
+
+
+## Completed practical task — 2026-12-04: create fictional email header
+
+### Goal
+Create an offline, fabricated email-header specimen for defensive learning.
+
+### File created
+`~/cyberlab/email_lab/email_header.txt`
+
+### Contents confirmed in screenshot
+- Label: TRAINING SIMULATION — FAKE EMAIL HEADER
+- From: `partnerships@bengalgadget.example.invalid`
+- Reply-To: `reply@contact.example.invalid`
+- To: Creator Test Account
+- Subject: Creator Product Review Collaboration
+- Return-Path: `bounce@bengalgadget.example.invalid`
+- Received: fabricated trace from `mail.example.invalid` by `mx.example.invalid`
+- Authentication-Results: simulated `spf=pass`, `dkim=pass`, `dmarc=pass`
+- Notice: all header values are fictional, authentication results are simulated, and this is not a real email header.
+
+### Verification
+The user's screenshot shows the heredoc command creating `email_header.txt`, followed by `cat email_header.txt` displaying the complete saved content. The file is confirmed as an offline training specimen.
+
+### What was learned
+- Email headers contain routing and authentication metadata beyond the visible message body.
+- `From`, `Reply-To`, and `Return-Path` serve different purposes.
+- `Received` lines represent mail-transfer trace information; real messages can contain multiple such lines.
+- SPF, DKIM, and DMARC results are shown in Authentication-Results, but the values here are simulated and do not authenticate any real message.
+- A passing authentication result alone does not prove that the offer itself is trustworthy.
+
+### Status
+COMPLETED — verified from the user's screenshot.
+
+### Next checkpoint
+Inspect and compare the From, Reply-To, and Return-Path domains in the fabricated header, then explain SPF, DKIM, and DMARC separately. Keep the exercise offline; do not send the fabricated message or header to anyone.
