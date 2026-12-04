@@ -18,8 +18,10 @@ test('keeps custom width and height editable while typing 29 × 36 mm', async ({
   await page.goto('/photo-print-studio.html');
   await addPhoto(page);
   await page.locator('#photoSize').selectOption('custom');
-  await page.locator('#photoWidth').fill('29');
-  await page.locator('#photoHeight').fill('36');
+  await page.locator('#photoWidth').fill('');
+  await page.locator('#photoWidth').pressSequentially('29');
+  await page.locator('#photoHeight').fill('');
+  await page.locator('#photoHeight').pressSequentially('36');
   await expect(page.locator('#photoWidth')).toHaveValue('29');
   await expect(page.locator('#photoHeight')).toHaveValue('36');
   await expect(page.locator('#customSizeReadout')).toHaveText('29 × 36 mm');
@@ -36,4 +38,17 @@ test('opens the local background eraser and exposes brush, restore and reset con
   await expect(page.locator('#restoreBrushBtn')).toHaveText('Restore brush ON');
   await page.locator('#resetBackgroundBtn').click();
   await expect(page.locator('#backgroundEditor')).toBeVisible();
+});
+
+test('updates the live size while entering multi-digit values on mobile keyboard', async ({ page, isMobile }) => {
+  await page.goto('/photo-print-studio.html');
+  await addPhoto(page);
+  await page.locator('#photoSize').selectOption('custom');
+  await page.locator('#photoWidth').fill('');
+  await page.locator('#photoWidth').pressSequentially('29');
+  await expect(page.locator('#customSizeReadout')).toContainText('29 ×');
+  await page.locator('#photoHeight').fill('');
+  await page.locator('#photoHeight').pressSequentially('36');
+  await expect(page.locator('#customSizeReadout')).toHaveText('29 × 36 mm');
+  await expect(page.locator('#photoHeight')).toHaveValue('36');
 });
