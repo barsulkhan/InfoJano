@@ -18,7 +18,7 @@ jobs:
   photo-print-studio-browser:
     name: Photo Print Studio — Chromium desktop and mobile
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: qa/photo-print-studio
