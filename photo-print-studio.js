@@ -9,8 +9,8 @@ const selected=()=>state.photos.find(p=>p.id===state.selectedId)||null;
 const safeNum=(v,min,max,fallback)=>{const n=Number(v);return Number.isFinite(n)?Math.min(max,Math.max(min,n)):fallback;};
 function dimensions(p){return p.size==="2x2"?{w:50.8,h:50.8}:p.size==="custom"?{w:p.customW,h:p.customH}:{w:35,h:45};}
 function makeMask(img){const mask=document.createElement("canvas");mask.width=img.naturalWidth;mask.height=img.naturalHeight;const m=mask.getContext("2d");m.fillStyle="#fff";m.fillRect(0,0,mask.width,mask.height);return mask;}
-function maskedPhoto(p){if(p.aiImg)return p.aiImg;if(!p.maskCanvas)return p.img;if(!p.maskedCanvas){const out=document.createElement("canvas");out.width=p.img.naturalWidth;out.height=p.img.naturalHeight;const o=out.getContext("2d");o.drawImage(p.img,0,0);o.globalCompositeOperation="destination-in";o.drawImage(p.maskCanvas,0,0);p.maskedCanvas=out;}return p.maskedCanvas;}
-function drawBackgroundEditor(){const p=selected();if(!p||!p.maskCanvas)return;const c=$("backgroundCanvas"),max=640,scale=Math.min(1,max/p.img.naturalWidth,max/p.img.naturalHeight);const nextW=Math.max(1,Math.round(p.img.naturalWidth*scale)),nextH=Math.max(1,Math.round(p.img.naturalHeight*scale));if(c.width!==nextW)c.width=nextW;if(c.height!==nextH)c.height=nextH;const x=c.getContext("2d");x.clearRect(0,0,c.width,c.height);x.drawImage(p.img,0,0,c.width,c.height);x.globalCompositeOperation="destination-in";x.drawImage(p.maskCanvas,0,0,c.width,c.height);x.globalCompositeOperation="source-over";}
+function maskedPhoto(p){const base=p.aiImg||p.img;if(!p.maskCanvas)return base;if(!p.maskedCanvas){const out=document.createElement("canvas");out.width=p.img.naturalWidth;out.height=p.img.naturalHeight;const o=out.getContext("2d");o.drawImage(base,0,0);o.globalCompositeOperation="destination-in";o.drawImage(p.maskCanvas,0,0);p.maskedCanvas=out;}return p.maskedCanvas;}
+function drawBackgroundEditor(){const p=selected();if(!p||!p.maskCanvas)return;const c=$("backgroundCanvas"),max=640,scale=Math.min(1,max/p.img.naturalWidth,max/p.img.naturalHeight);const nextW=Math.max(1,Math.round(p.img.naturalWidth*scale)),nextH=Math.max(1,Math.round(p.img.naturalHeight*scale));if(c.width!==nextW)c.width=nextW;if(c.height!==nextH)c.height=nextH;const x=c.getContext("2d");x.clearRect(0,0,c.width,c.height);x.drawImage(p.aiImg||p.img,0,0,c.width,c.height);x.globalCompositeOperation="destination-in";x.drawImage(p.maskCanvas,0,0,c.width,c.height);x.globalCompositeOperation="source-over";}
 function updateCount(){ $("photoCount").textContent=state.photos.length+" photo"+(state.photos.length===1?"":"s");}
 function loadFiles(files){
  const valid=[...files].filter(f=>/^image\/(jpeg|png|webp)$/.test(f.type));
@@ -27,7 +27,7 @@ function renderList(){
  if(!state.photos.length){host.innerHTML='<div class="pps-empty">No photos added yet.</div>';return;}
  state.photos.forEach(p=>{
   const row=document.createElement("div");row.className="pps-photo-item"+(p.id===state.selectedId?" active":"");row.tabIndex=0;row.setAttribute("role","button");row.setAttribute("aria-label","Select "+p.name);
-  const img=document.createElement("img");img.src=p.url;img.alt="";
+  const img=document.createElement("img");img.src=p.aiUrl||p.url;img.alt="";
   const meta=document.createElement("div");meta.className="pps-photo-meta";const name=document.createElement("strong");name.textContent=p.name;const sub=document.createElement("small");sub.textContent=p.job+" · "+p.copies+" copies";meta.append(name,sub);
   const remove=document.createElement("button");remove.type="button";remove.textContent="×";remove.setAttribute("aria-label","Remove "+p.name);remove.addEventListener("click",e=>{e.stopPropagation();removePhoto(p.id);});
   row.append(img,meta,remove);row.addEventListener("click",()=>selectPhoto(p.id));row.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();selectPhoto(p.id);}});host.append(row);
@@ -85,8 +85,8 @@ function drawSheet(){
  $("exportJpgBtn").disabled=$("exportPdfBtn").disabled=$("printBtn").disabled=overflow>0;
 }
 function renderAll(){updateCount();renderList();syncEditor();setPage();}
-function removePhoto(id){const p=state.photos.find(x=>x.id===id);if(p)URL.revokeObjectURL(p.url);state.photos=state.photos.filter(x=>x.id!==id);if(state.selectedId===id)state.selectedId=state.photos[0]?.id??null;renderAll();}
-function clearAll(){state.photos.forEach(p=>URL.revokeObjectURL(p.url));state.photos=[];state.selectedId=null;renderAll();}
+function removePhoto(id){const p=state.photos.find(x=>x.id===id);if(p){URL.revokeObjectURL(p.url);if(p.aiUrl)URL.revokeObjectURL(p.aiUrl);}state.photos=state.photos.filter(x=>x.id!==id);if(state.selectedId===id)state.selectedId=state.photos[0]?.id??null;renderAll();}
+function clearAll(){state.photos.forEach(p=>{URL.revokeObjectURL(p.url);if(p.aiUrl)URL.revokeObjectURL(p.aiUrl);});state.photos=[];state.selectedId=null;renderAll();}
 function changeSelected(fn){const p=selected();if(!p)return;fn(p);syncEditor();renderList();drawSheet();}
 function exportCanvas(){
  const dpi=300,out=document.createElement("canvas");out.width=mmToPx(state.page.w,dpi);out.height=mmToPx(state.page.h,dpi);
