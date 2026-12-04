@@ -336,3 +336,36 @@ Training objective:
 - Do not send deceptive outreach to real creators or solicit real purchases/promotions.
 
 The previously selected Bengal Gadget House creator-equipment offer remains a fictional example only, not a real business plan.
+
+
+## Completed practical task — 2026-12-04: fictional company profile
+
+### Goal
+Create an offline company profile for the cybersecurity-awareness case study.
+
+### File created
+`~/cyberlab/email_lab/company_profile.txt`
+
+### Content confirmed in the Termux screenshot
+- Header: CYBERSECURITY TRAINING SIMULATION / FICTIONAL COMPANY PROFILE
+- Company Name: Bengal Gadget House
+- Country: Bangladesh
+- Business Type: Mobile and Creator Equipment
+- Training scenario: the fictional company contacts social media creators.
+- Promotional materials: product photographs, demonstration videos, catalogues, sponsorship emails, review proposals, and promotional links.
+- Possible offers: free product samples, cash payment, affiliate commission, and product review collaboration.
+- Important notice: the company is fictional; the document is for cybersecurity education only; no real products, payments, or promotions are involved.
+
+### Verification
+The screenshot shows `cat company_profile.txt` and the full saved file contents. The output confirms the profile was written and can be read back. A stray partial-looking line appears in the earlier terminal scrollback during paste, but the final `cat` output is clean and complete.
+
+### What was learned
+- Create a structured text file with a heredoc in Termux.
+- Read back the saved file to verify its actual contents.
+- Separate a fictional training scenario from any real company or commercial activity.
+
+### Status
+COMPLETED — verified from the user's screenshot.
+
+### Next checkpoint
+Prepare the 20-item social-media creator equipment catalogue as a separate offline text file. Use the previously proposed list and keep it clearly marked as fictional training material. Do not assign prices or offers until those are discussed separately.
