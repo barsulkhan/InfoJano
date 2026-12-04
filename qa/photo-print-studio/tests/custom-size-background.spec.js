@@ -52,3 +52,14 @@ test('updates the live size while entering multi-digit values on mobile keyboard
   await expect(page.locator('#customSizeReadout')).toHaveText('29 × 36 mm');
   await expect(page.locator('#photoHeight')).toHaveValue('36');
 });
+
+
+test('shows one-click AI background removal and studio background choices', async ({ page }) => {
+  await page.goto('/photo-print-studio.html');
+  await addPhoto(page);
+  await expect(page.locator('#aiRemoveBgBtn')).toBeVisible();
+  await expect(page.locator('#aiBgColor')).toHaveValue('transparent');
+  await page.locator('#aiBgColor').selectOption('#ffffff');
+  await expect(page.locator('#aiBgColor')).toHaveValue('#ffffff');
+  await expect(page.locator('#aiResetBgBtn')).toBeVisible();
+});
