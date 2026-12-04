@@ -216,3 +216,51 @@ The user's Termux screenshot shows the command `cat sponsorship.txt` run inside 
 - Then proceed in sequence: fictional company profile; 20-item generic gadget catalogue; clearly fictional sponsorship offer terms; sample email analysis; fabricated email header; safe reserved-domain link analysis; harmless attachment/APK permission review; account-protection checklist.
 - All practical exercises stay offline or within the learner's own devices/test accounts and explicit permissions. No deceptive messages to unsuspecting people, no real credential/OTP collection, no malware, and no unauthorized account/device access.
 - Do not use the learner's personal name in operational lab artifacts or scenarios. Keep it only in this private learning record if needed.
+
+
+## Completed practical task — 2026-12-04: update and verify sponsorship.txt
+
+### Goal
+Replace the learner's personal name in the local training email with neutral fictional labels, and make the simulation status explicit.
+
+### Command used
+```bash
+cd ~/cyberlab/email_lab
+cat > sponsorship.txt <<'EOF'
+TRAINING SIMULATION — NOT A REAL OFFER
+
+From: Demo Brand
+To: Creator Test Account
+Subject: YouTube Sponsorship Offer
+
+Hello Creator A,
+
+We would like to collaborate with your YouTube channel.
+
+This is a fictional cybersecurity training email.
+No real sponsorship or payment is being offered.
+
+Stay Safe!
+Demo Brand Security Team
+EOF
+
+cat sponsorship.txt
+```
+
+### Observed result
+- The user's latest Termux screenshot shows the `cat sponsorship.txt` command and the saved contents.
+- The file begins with `TRAINING SIMULATION — NOT A REAL OFFER`.
+- Recipient is `Creator Test Account`; greeting is `Hello Creator A`.
+- It states that this is a fictional cybersecurity training email and that no real sponsorship or payment is offered.
+- The old version with the learner's personal name appears earlier in the terminal scrollback, but the final `cat` output confirms the updated saved file.
+
+### What was learned
+- `cat > filename <<'EOF'` writes/replaces a text file from a pasted block.
+- `cat filename` reads back the saved file so the result can be verified.
+- Neutral fictional identities keep practical training materials separate from the learner's personal identity.
+
+### Status
+COMPLETED — verified from the final `cat sponsorship.txt` output in the screenshot.
+
+### Next checkpoint
+Create the fictional Bengal Gadget House company profile as an offline training document. Keep it clearly labeled as fictional and do not contact real creators or send messages.
