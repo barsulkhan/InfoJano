@@ -63,3 +63,63 @@ test('shows one-click AI background removal and studio background choices', asyn
   await expect(page.locator('#aiBgColor')).toHaveValue('#ffffff');
   await expect(page.locator('#aiResetBgBtn')).toBeVisible();
 });
+
+
+test('runs the real browser AI model and produces a transparent cutout PNG', async ({ page }) => {
+  test.setTimeout(12 * 60 * 1000);
+  await page.goto('/photo-print-studio.html');
+
+  const imageBuffer = await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 512;
+    canvas.height = 512;
+    const context = canvas.getContext('2d');
+    const gradient = context.createLinearGradient(0, 0, 512, 512);
+    gradient.addColorStop(0, '#87b7e8');
+    gradient.addColorStop(1, '#d6e8f5');
+    context.fillStyle = gradient;
+    context.fillRect(0, 0, 512, 512);
+    context.fillStyle = '#26384b';
+    context.fillRect(0, 0, 512, 512);
+    context.fillStyle = '#e8b58f';
+    context.beginPath();
+    context.arc(256, 142, 70, 0, Math.PI * 2);
+    context.fill();
+    context.fillStyle = '#315b83';
+    context.beginPath();
+    context.moveTo(150, 480);
+    context.quadraticCurveTo(160, 245, 256, 235);
+    context.quadraticCurveTo(352, 245, 362, 480);
+    context.closePath();
+    context.fill();
+    return canvas.toDataURL('image/png').split(',')[1];
+  });
+
+  await page.locator('#photoFiles').setInputFiles({
+    name: 'ai-inference-smoke-test.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(imageBuffer, 'base64')
+  });
+  await expect(page.locator('.pps-photo-item')).toHaveCount(1);
+  await page.locator('#aiRemoveBgBtn').click();
+  await expect(page.locator('#aiBgStatus')).toContainText('Background removed', { timeout: 11 * 60 * 1000 });
+  const preview = await page.locator('#selectedPreview').getAttribute('src');
+  expect(preview).toMatch(/^blob:/);
+  const output = await page.evaluate(async (url) => {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = image.naturalWidth;
+    canvas.height = image.naturalHeight;
+    const context = canvas.getContext('2d');
+    context.drawImage(image, 0, 0);
+    const alpha = context.getImageData(0, 0, canvas.width, canvas.height).data;
+    let transparentPixels = 0;
+    for (let i = 3; i < alpha.length; i += 4) if (alpha[i] < 250) transparentPixels++;
+    return { width: image.naturalWidth, height: image.naturalHeight, transparentPixels };
+  }, preview);
+  expect(output.width).toBe(512);
+  expect(output.height).toBe(512);
+  expect(output.transparentPixels).toBeGreaterThan(0);
+});
