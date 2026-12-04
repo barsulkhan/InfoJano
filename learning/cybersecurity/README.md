@@ -181,3 +181,25 @@ This is a fictional, offline-first cybersecurity awareness exercise. “Bengal G
 - Plan recorded from the existing GitHub notes and the user's latest request.
 - Exact 20 product names, sample offer amount, original email wording, and previously shared phishing screenshots are not available in the inspected repository file. Do not invent them as recovered historical facts.
 - Next action: inspect the existing local `sponsorship.txt` with `cat sponsorship.txt`; then record its actual content and continue with one small practical task at a time.
+
+
+## Practical evidence — 2026-12-04: sponsorship.txt reviewed
+
+The user's Termux screenshot shows the command `cat sponsorship.txt` run inside `~/cyberlab/email_lab`. The visible file content is:
+- From: Demo Brand
+- To: Barsul
+- Subject: YouTube Sponsorship Offer
+- Greeting: Hello Barsul
+- Body: “We would like to collaborate with your YouTube channel.”
+- It explicitly says: “This is a cybersecurity training email.”
+- Sign-off: “Stay Safe! / Demo Brand Security Team”
+
+### Name-use instruction
+- Do not use the user's personal name “Barsul” in any operational or simulated company material: not in recipient fields, greetings, sender identities, product examples, URLs, sample accounts, or practical attack/defense scenarios.
+- Keep “Barsul” only as the learner/owner name in this private learning record where needed to identify whose course this is. Do not copy it into lab specimens.
+- For future fictional email and creator exercises, use a neutral invented label such as “Creator Test Account” or “Creator A”, and keep all identities clearly fictional.
+- The existing `sponsorship.txt` screenshot is historical evidence and shows the old name in its To/Greeting fields. Do not treat that old version as permission to reuse the name. When revising the local sample later, replace those fields with the neutral test label and record the change only after the user confirms it.
+
+### Confirmed next checkpoint
+- The old sample email is a transparent training email, not a deceptive real-world phishing message.
+- Next, revise the local sample so it uses a neutral fictional recipient label, then create the fictional company/product/offer materials. Keep all activity offline and use reserved `.invalid` domains.
