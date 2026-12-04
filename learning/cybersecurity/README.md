@@ -499,3 +499,41 @@ The next local exercise will create `sample_sponsorship_email.txt`. It is an off
 
 ### Status
 PREPARED — not yet created in Termux and not complete. Wait for the user's screenshot after creating and reading back the file.
+
+
+## Completed practical task — 2026-12-04: offline sample sponsorship email
+
+### Goal
+Create and inspect a fictional creator-sponsorship email specimen for defensive analysis.
+
+### File created
+`~/cyberlab/email_lab/sample_sponsorship_email.txt`
+
+### Contents verified from the user's screenshot
+- Label: TRAINING SIMULATION — NOT A REAL EMAIL
+- From: `partnerships@bengalgadget.example.invalid`
+- To: Creator Test Account
+- Subject: Creator Product Review Collaboration
+- Greeting: Hello Creator A
+- Fictional shop: Bengal Gadget House
+- Gift products: Wireless Microphone, Mobile Tripod, Ring Light
+- Sample honorarium: BDT 3,000
+- Request: review the products and mention the fictional shop name
+- Notice: cybersecurity training exercise; no real products or money are offered
+- Instruction: do not reply or click any links
+- Closing: END OF TRAINING SPECIMEN
+
+### Verification
+The screenshot shows `cat sample_sponsorship_email.txt` and the final saved output. The final displayed text includes the training label, fictional sender domain, product list, sample amount, explicit training notice, and no-reply/no-click warning. Earlier terminal scrollback shows an incomplete prior paste fragment, but the final `cat` output is complete and correct.
+
+### What was learned
+- Create an offline email specimen as a text file.
+- Inspect the saved message with `cat`.
+- Identify the sender, recipient, subject, offer, requested action, and safety notice.
+- The `.invalid` domain is a reserved example domain, not a real sender or live shop.
+
+### Status
+COMPLETED — verified from the user's screenshot.
+
+### Next checkpoint
+Analyze this sample email line by line: distinguish sender identity, recipient, subject, offer, requested promotion, and training warning. Explain that a sender display/address alone does not establish legitimacy. Do not send this specimen to anyone; if a later family demonstration is planned, first make it transparent and obtain the recipient's consent, using a clearly labeled training message.
