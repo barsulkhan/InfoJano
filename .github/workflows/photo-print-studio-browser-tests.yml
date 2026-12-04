@@ -1,4 +1,5 @@
 name: Photo Print Studio Browser Tests
+# Includes a real browser inference smoke test; model assets download on first CI run.
 
 on:
   pull_request:
