@@ -734,3 +734,32 @@ COMPLETED — verified from the screenshot.
 
 ### Next checkpoint
 Explain password reuse versus credential stuffing using a local offline toy example with dummy strings only. Do not use real passwords, real account identifiers, leaked credential lists, or attempt logins against any service. Show how a defender can detect and reduce the risk.
+
+
+## Completed practical task — identify fictional password reuse
+
+### File created
+`~/cyberlab/email_lab/password_demo.txt`
+
+### Verified contents from screenshot
+```text
+FICTIONAL TRAINING DATA
+
+site_a: DEMO-PASSWORD-123
+site_b: DEMO-PASSWORD-123
+site_c: ANOTHER-DEMO-PASSWORD-456
+```
+
+### Finding
+The same dummy password appears for site_a and site_b. site_c uses a different dummy password. This demonstrates password reuse in a local toy dataset only; no real credentials or accounts were involved.
+
+### What was learned
+- Reusing one password across services means a breach at one service can put other accounts at risk if the same password is tried elsewhere.
+- The screenshot confirms the file was created and read back with `cat password_demo.txt`.
+- This exercise does not perform credential stuffing or attempt any login.
+
+### Status
+COMPLETED — verified from the user's screenshot.
+
+### Next checkpoint
+Use a local text-processing command to count repeated dummy password values without printing or testing credentials against any service. Then discuss defensive actions: unique passwords via a password manager, passkeys/MFA, and checking account security alerts. Keep all test data fictional.
