@@ -369,3 +369,53 @@ COMPLETED — verified from the user's screenshot.
 
 ### Next checkpoint
 Prepare the 20-item social-media creator equipment catalogue as a separate offline text file. Use the previously proposed list and keep it clearly marked as fictional training material. Do not assign prices or offers until those are discussed separately.
+
+
+## Completed practical task — 2026-12-04: 20-item creator equipment catalogue
+
+### Goal
+Create a separate offline catalogue of 20 common tools used by social-media creators to record and produce videos.
+
+### File created
+`~/cyberlab/email_lab/products.txt`
+
+### Contents confirmed
+1. Smartphone Camera
+2. Mobile Tripod
+3. Wireless Microphone
+4. Wired Clip Microphone
+5. Ring Light
+6. LED Video Light
+7. Softbox Light
+8. Light Stand
+9. Phone Holder Clamp
+10. Smartphone Video Rig
+11. Mobile Gimbal
+12. Selfie Stick Tripod
+13. Bluetooth Remote
+14. Power Bank
+15. Fast Charger and Cable
+16. Portable SSD
+17. Memory Card and Reader
+18. Monitoring Headphones
+19. Video Background
+20. Reflector and Diffuser
+
+The file is labeled as a fictional training catalogue; it states that no real products are being sold and that it is for cybersecurity education only.
+
+### Verification and interpretation
+- The user's screenshot shows `cat products.txt` with all 20 numbered product entries and the training-only notice.
+- The screenshot also shows `wc -l products.txt` returning `29 products.txt`.
+- `wc -l` counts newline-terminated lines in the whole text file, not products. The 29 lines include headings, blank lines, 20 product lines, and the notice. The product count is 20, as confirmed by the numbered list.
+- A stray partial `EOFs file is for cybersecurity education only.` appears in earlier terminal scrollback, but the final `cat products.txt` output is clean and complete.
+
+### What was learned
+- Store a numbered catalogue in a separate text file.
+- Use `cat` to inspect the saved contents.
+- Use `wc -l` to count file lines, while remembering that line count is not the same as the number of listed products.
+
+### Status
+COMPLETED — verified from the user's screenshot.
+
+### Next checkpoint
+Create a clearly fictional sponsorship offer sheet for the catalogue, with sample product-gift and cash-payment terms clearly marked as invented training values. Do not send the offer to real people or present it as a real business offer.
