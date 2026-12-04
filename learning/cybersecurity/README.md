@@ -136,3 +136,48 @@ Barsul has paused lessons for now and wants to resume later. Start next time by 
 - The latest Termux screenshot shows only `sponsorship.txt` in the lab folder.
 - Next task: create and inspect the sample `email_header.txt`.
 - Continue one small task at a time, in Bengali, with direct instructions and no unnecessary quizzes.
+
+
+## Practical training project plan — Bengal Gadget House
+
+This is a fictional, offline-first cybersecurity awareness exercise. “Bengal Gadget House” is a training-only company concept, not a real business. No real people will be impersonated, no deceptive message will be sent to unsuspecting recipients, and no real login credentials or payment details will be collected.
+
+### Confirmed project elements from earlier notes
+- Fictional company concept: Bengal Gadget House.
+- A 20-item gadget catalogue and creator sponsorship terms were previously discussed, but the complete item names and exact offer amounts are not present in the currently available learning file.
+- A fictional YouTube creator/channel scenario was mentioned as “Sabir Uddin Sheikh” / “mukya g”; this is only a prior training reference and must not be treated as a verified identity or contacted.
+- Termux folder `~/cyberlab/email_lab` and `sponsorship.txt` exist according to the 2026-12-04 screenshot.
+- The exact local contents of `sponsorship.txt` have not yet been retrieved or reviewed. A GitHub fetch for a repository-root `sponsorship.txt` returned not found; the file is currently evidenced only as a local Termux file.
+
+### Items to prepare and preserve in this learning project
+1. Project brief: fictional company profile, purpose, and clear “training simulation” label.
+2. Fictional product catalogue: 20 generic gadget entries; avoid real brand impersonation.
+3. Fictional sponsorship offer sheet: sample product-loan/gift and payment figures clearly marked as invented training values.
+4. Sample sponsorship email: clearly labeled as a lab specimen, addressed only to a self-owned test inbox if email delivery is later needed; default exercise is offline text analysis.
+5. Sample email header: fabricated reserved `.invalid` domains and non-routable examples; inspect From, Reply-To, Return-Path, Received, Authentication-Results, SPF, DKIM, and DMARC.
+6. Safe link specimens: reserved `.invalid` URLs only; parse URL components and discuss warning signs without opening unknown live links.
+7. Attachment specimens: harmless text/PDF/ZIP metadata examples; do not create or distribute malware or weaponized files.
+8. Screenshot evidence: save only relevant lab screenshots, redact personal email addresses, phone numbers, tokens, and private account details.
+9. Lesson log: for each practical step record date, goal, exact command/file, observed output, explanation, and next checkpoint.
+
+### Learning sequence
+- Phase 0 — Confirm and inventory existing local files; read `sponsorship.txt` without sending it anywhere.
+- Phase 1 — Build the fictional company brief, product catalogue, and transparent training-only sponsorship terms.
+- Phase 2 — Analyze the sample sponsorship email: sender claims, Reply-To mismatch, urgency, offer plausibility, and suspicious requests.
+- Phase 3 — Create and inspect the fabricated email header; understand SPF, DKIM, and DMARC as domain-authentication signals, not proof that an offer is genuine.
+- Phase 4 — Safely inspect reserved `.invalid` links and learn URL structure, redirects conceptually, and reputation checks without visiting suspicious live destinations.
+- Phase 5 — Review harmless attachment metadata and Android APK permission concepts using safe sample information only.
+- Phase 6 — Produce a defensive checklist for protecting a creator's email, YouTube, and messaging accounts, including recovery and multi-factor authentication.
+
+### Non-negotiable safety rules
+- Work only on Barsul's own devices and test accounts, or with explicit permission from the owner.
+- Do not send deceptive phishing or sponsorship messages to real creators, relatives, or strangers. Do not impersonate a real company/person.
+- Do not collect passwords, OTPs, session cookies, payment credentials, or personal data.
+- No credential-harvesting pages, account takeover, malware deployment, stealth, persistence, or bypassing security controls.
+- Use offline mock files and reserved `.invalid` domains by default. Any real-world demonstration must be transparent and consent-based.
+- If a real suspicious email or link is reviewed, do not click it or download its attachment; redact personal data before sharing screenshots.
+
+### Planning checkpoint — 2026-12-04
+- Plan recorded from the existing GitHub notes and the user's latest request.
+- Exact 20 product names, sample offer amount, original email wording, and previously shared phishing screenshots are not available in the inspected repository file. Do not invent them as recovered historical facts.
+- Next action: inspect the existing local `sponsorship.txt` with `cat sponsorship.txt`; then record its actual content and continue with one small practical task at a time.
