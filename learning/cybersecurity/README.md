@@ -850,3 +850,19 @@ COMPLETED — observed from the user's screenshot.
 
 ### Next checkpoint
 Check the Android security update date in Settings > Security & privacy > System & updates (or Settings > About phone > Android version; labels vary by vivo/Funtouch OS). Report only the patch month/date, not device identifiers. Then review app permissions through Android Settings; do not install extra auditing apps yet.
+
+
+## Device update screen observation — Android system update (user screenshot)
+
+### Observed
+- System update screen advertises OriginOS 7.
+- Build/package label shown: `PD2408BF_EX_A_17.2.12.1.W30`
+- Target OS shown: Android 17
+- Displayed package size: 4.93 GB
+- Download progress at screenshot time: 3.70%
+
+### Interpretation and limitation
+This screenshot shows an operating-system update download in progress. It does NOT show the Android security patch level/date, so the patch currency remains unverified. Do not infer that the device is patched or unpatched from this screen alone.
+
+### Safe next step
+Let the official system updater complete its download without interrupting it. Before choosing Install/Restart, confirm a recent backup, sufficient battery (preferably plugged in), stable Wi‑Fi, and enough free storage. Install only through the built-in Settings updater. After installation and restart, check Settings > About phone > Android version for the Android security update date and record that separately. Avoid sharing IMEI/serial number or account identifiers.
