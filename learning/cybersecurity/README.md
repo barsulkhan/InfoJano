@@ -472,3 +472,30 @@ COMPLETED — verified from the user's screenshot.
 
 ### Next checkpoint
 Create an offline sample sponsorship email based on this fictional offer sheet, clearly marked as a training simulation and using neutral fictional identities. Then analyze its sender claims, promised gifts/payment, requested promotion, and warning signs. Do not send the email to anyone.
+
+
+## Prepared next practical task — sample sponsorship email analysis (2026-12-04)
+
+The next local exercise will create `sample_sponsorship_email.txt`. It is an offline specimen only and must never be sent to a real person.
+
+### Specimen design
+- Prominent label: TRAINING SIMULATION — NOT A REAL EMAIL.
+- Fictional sender: `partnerships@bengalgadget.example.invalid`
+- Fictional reply-to: `reply@contact.example.invalid`
+- Recipient: Creator Test Account
+- Subject: Creator Product Review Collaboration
+- Offer: wireless microphone, mobile tripod, ring light, and invented BDT 3,000 sample honorarium.
+- Request: review the products and mention the fictional shop name.
+- Attachment reference: `creator_catalogue_SAMPLE.txt` (descriptive placeholder only; no actual attachment).
+- Link reference: `https://bengalgadget.example.invalid/offer` (reserved invalid domain; never resolves to a real shop).
+- Explicit footer: fictional training specimen; no real products, payments, or promotion; do not reply or click.
+
+### Analysis points for the following lesson
+- Compare From and Reply-To domains.
+- Identify the gift/payment promise and requested promotional action.
+- Inspect the domain ending and explain why reserved `.invalid` is non-production.
+- Discuss how a real creator should independently verify the business and terms before accepting any offer.
+- Distinguish suspicious signals from proof: one signal alone does not establish fraud.
+
+### Status
+PREPARED — not yet created in Termux and not complete. Wait for the user's screenshot after creating and reading back the file.
