@@ -822,3 +822,31 @@ COMPLETED — verified from the user's screenshot.
 
 ### Next checkpoint
 Run a local text search on the notes to extract the defensive protection lines and discuss each mitigation. Keep the exercise offline; do not test credentials against Google or any other live service.
+
+
+## Completed practical task — Termux environment and Android device baseline
+
+### Command used
+```bash
+termux-info
+```
+
+### Observed details from screenshot
+- Termux tools version: 1.45.0
+- Android version: 16
+- Kernel build string identifies an Android 15-based kernel build; this is the kernel build label shown by Termux and should not be treated as the Android OS version.
+- Architecture: aarch64 / arm64-v8a
+- Device manufacturer: vivo
+- Device model: I2401
+
+### Interpretation
+The command successfully displayed the Termux environment and basic device information. This is an inventory/baseline step, not a security vulnerability test. The screenshot does not show the Android security patch date, installed-app inventory, permission grants, or account security state, so no conclusions about those can be made yet.
+
+### Privacy note
+Do not publish IMEI, serial number, phone number, account email, or other unique identifiers in screenshots. The displayed manufacturer/model and OS version are sufficient for this learning log.
+
+### Status
+COMPLETED — observed from the user's screenshot.
+
+### Next checkpoint
+Check the Android security update date in Settings > Security & privacy > System & updates (or Settings > About phone > Android version; labels vary by vivo/Funtouch OS). Report only the patch month/date, not device identifiers. Then review app permissions through Android Settings; do not install extra auditing apps yet.
