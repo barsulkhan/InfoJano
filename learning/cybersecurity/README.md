@@ -316,3 +316,23 @@ The learner clarified the fictional sponsorship scenario:
 
 ### Next checkpoint
 Draft an offline, clearly fictional sponsorship-offer specimen and a parallel red-flag analysis checklist. Use no real recipient or live sending.
+
+
+## Clarification of the learning scenario — 2026-12-04
+
+The learner clarified that the creator-promotion offer is only ONE selected example among many kinds of unsolicited company-style outreach creators may receive. Such messages may include:
+- Company emails asking creators to promote a shop, service, product, or brand.
+- Product photos, promotional videos, catalogues, and links.
+- Offers of free products, gifts, commissions, or cash payment — or requests to promote without payment.
+- Requests to publish a review, mention a shop name/address, or share promotional content.
+
+Important: The learner is selecting this scenario solely as a practical cybersecurity-awareness case study. He is NOT saying he intends to accept the offer, buy the products, promote the shop, or continue a real commercial relationship later. Do not frame the project as a genuine marketing campaign or assume future purchase/promotion intent.
+
+Training objective:
+- Understand how creator-targeted promotional messages are structured.
+- Distinguish legitimate sponsorship outreach from scams and phishing.
+- Examine text, images, videos, attachments, links, sender identity, requested actions, and any payment/product promises.
+- Use offline fictional examples and safe, non-clickable/reserved-domain specimens.
+- Do not send deceptive outreach to real creators or solicit real purchases/promotions.
+
+The previously selected Bengal Gadget House creator-equipment offer remains a fictional example only, not a real business plan.
