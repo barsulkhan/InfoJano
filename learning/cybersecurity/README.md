@@ -437,3 +437,38 @@ This is prepared for the next Termux exercise; it is NOT yet created locally or 
 
 ### Next practical file
 Create `~/cyberlab/email_lab/offer_sheet.txt` with the above details, inspect it using `cat offer_sheet.txt`, and wait for screenshot confirmation. Only then record the task as completed.
+
+
+## Completed practical task — 2026-12-04: fictional sponsorship offer sheet
+
+### Goal
+Create an offline, clearly fictional sponsorship-offer document for the creator-equipment case study.
+
+### File created
+`~/cyberlab/email_lab/offer_sheet.txt`
+
+### Contents confirmed in the user's screenshot
+- Training label: `TRAINING SIMULATION — NOT A REAL OFFER`
+- Fictional company: Bengal Gadget House
+- Document title: Fictional Sponsorship Offer Sheet
+- Recipient: Creator A
+- Gift products: Wireless Microphone, Mobile Tripod, Ring Light
+- Sample cash honorarium: BDT 3,000
+- Sample video requirement: one 60–90 second product review video
+- Promotional requirement: mention the fictional shop name in the video
+- Conditions: fictional training exercise; no real products delivered; no real payment; no upfront fee; no password or OTP requested; no real shop address or contact details used.
+
+### Verification
+The screenshot shows `cat offer_sheet.txt` displaying the saved document, including the training-only label, offer terms, and safety conditions. A partial paste/EOF artifact appears in earlier terminal scrollback, but the final file output is complete and correctly formatted.
+
+### What was learned
+- Write a structured offer sheet to a text file.
+- Read back the saved file with `cat`.
+- Separate fictional sample values from real commercial offers.
+- Identify important safety conditions in a creator sponsorship proposal.
+
+### Status
+COMPLETED — verified from the user's screenshot.
+
+### Next checkpoint
+Create an offline sample sponsorship email based on this fictional offer sheet, clearly marked as a training simulation and using neutral fictional identities. Then analyze its sender claims, promised gifts/payment, requested promotion, and warning signs. Do not send the email to anyone.
