@@ -631,3 +631,35 @@ COMPLETED — verified from the user's screenshot.
 
 ### Next checkpoint
 Inspect and compare the From, Reply-To, and Return-Path domains in the fabricated header, then explain SPF, DKIM, and DMARC separately. Keep the exercise offline; do not send the fabricated message or header to anyone.
+
+
+## Completed practical task — 2026-12-04: extract From, Reply-To, Return-Path
+
+### Goal
+Use grep to extract three address-related fields from the fabricated header specimen.
+
+### Command used
+```bash
+cd ~/cyberlab/email_lab
+grep -nE '^(From|Reply-To|Return-Path):' email_header.txt
+```
+
+### Observed output from screenshot
+```text
+3:From: partnerships@bengalgadget.example.invalid
+4:Reply-To: reply@contact.example.invalid
+8:Return-Path: bounce@bengalgadget.example.invalid
+```
+
+### Explanation
+- From is the address shown as the sender in the message.
+- Reply-To is the address designated for replies, if present.
+- Return-Path is associated with the envelope sender/bounce handling and is added by the receiving mail system; it is not simply another user-editable display field.
+- The Reply-To domain differs from the From domain in this fabricated specimen. This is a reason to verify context and independently confirm the sender, not proof of phishing.
+- All addresses use reserved `.invalid` example domains and are fictional.
+
+### Status
+COMPLETED — screenshot shows the command and all three matching lines.
+
+### Next checkpoint
+Extract the Authentication-Results block and explain that SPF, DKIM, and DMARC are simulated labels in this training file, not real authentication. Then separately study the concepts and limits of each check.
