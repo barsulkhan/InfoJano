@@ -108,18 +108,31 @@ Practical boundaries:
 - A fictional campaign concept was drafted for “Bengal Gadget House,” including a 20-item gadget catalogue and creator sponsorship terms. It is a training scenario, not a real company or offer.
 - The fictional creator/channel scenario discussed was “Sabir Uddin Sheikh” / “mukya g”; do not treat these as verified facts or contact them. Any real-world test would require explicit authorization.
 
+## Latest practical checkpoint — 2026-12-04
+
+- Barsul reopened Termux and ran: `cd ~/cyberlab/email_lab && ls -la`.
+- Screenshot confirms the folder exists and currently lists only `sponsorship.txt` (213 bytes); no `email_header.txt` or `link_test.py` is visible in that directory.
+- Therefore the next confirmed task is to create a harmless, fictional sample email header file named `email_header.txt`, then inspect it line by line. Do not assume it already exists.
+- Continue with Module 1: From, Reply-To, Return-Path, Received, Authentication-Results, SPF, DKIM, and DMARC.
+- Explain that SPF checks authorized sending infrastructure, DKIM checks a domain signature, and DMARC checks alignment/policy; none alone proves that a message's human sender or offer is trustworthy.
+- Practical work must remain defensive and confined to the learner's own devices/accounts or explicitly authorized lab targets. For relatives' devices/accounts, obtain clear permission first; use mock samples for demonstrations.
+
+## Teaching and record-keeping agreement
+
+- Explain in Bengali.
+- Teach by practical exercises, one small task at a time; avoid overwhelming lists of commands and unnecessary quizzes.
+- Prefer pasteable Termux commands using `cat > filename <<'EOF'`; Nano editing has been difficult.
+- Use the name `Barsul` in examples.
+- Explain what each task does and what output to expect.
+- Wait for a screenshot or confirmation before giving the next step.
+- After each completed practical step, append the date, exact task, command/file created, observed result, and next checkpoint to this same main learning file: `learning/cybersecurity/README.md`.
+- Do not mark a task complete until Barsul confirms it or provides evidence. Keep the learning log useful as a future self-study book.
+
 ## Current checkpoint — paused
 
 Barsul has paused lessons for now and wants to resume later. Start next time by briefly reminding him:
 - Python Day 17 is complete.
 - The Email Lab folder and fictional `sponsorship.txt` are in place.
-- Next planned lesson is Module 1: inspect and understand email headers, starting with the sample header file `email_header.txt` (a command to create it was provided, but completion was not confirmed).
+- The latest Termux screenshot shows only `sponsorship.txt` in the lab folder.
+- Next task: create and inspect the sample `email_header.txt`.
 - Continue one small task at a time, in Bengali, with direct instructions and no unnecessary quizzes.
-
-## Teaching preferences
-- Explain in Bengali.
-- Give one small task at a time; avoid overwhelming lists of commands.
-- Prefer pasteable Termux commands using `cat > filename <<'EOF'`; Nano editing has been difficult.
-- Use the name `Barsul` in examples.
-- Explain what the task does and what output to expect.
-- Wait for a screenshot or confirmation before giving the next step.
