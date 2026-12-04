@@ -419,3 +419,21 @@ COMPLETED — verified from the user's screenshot.
 
 ### Next checkpoint
 Create a clearly fictional sponsorship offer sheet for the catalogue, with sample product-gift and cash-payment terms clearly marked as invented training values. Do not send the offer to real people or present it as a real business offer.
+
+
+## Prepared next practical task — fictional sponsorship offer sheet (2026-12-04)
+
+This is prepared for the next Termux exercise; it is NOT yet created locally or marked complete.
+
+### Training-only sample terms
+- Fictional company: Bengal Gadget House.
+- Fictional recipient: Creator A / Creator Test Account.
+- Sample gift bundle: Wireless Microphone, Mobile Tripod, Ring Light.
+- Sample cash honorarium: BDT 3,000 (invented solely for this exercise; not a real offer).
+- Sample deliverable: one 60–90 second product-review video and a clear mention that the shop is fictional in this training simulation.
+- Sample promotional details: fictional shop name only; no real street address, phone number, bank details, or live website.
+- Sample conditions: product/payment are hypothetical; no upfront fee; no password, OTP, account access, or personal payment information is requested.
+- Required safety label: “TRAINING SIMULATION — NOT A REAL OFFER. No products or money will be sent or paid.”
+
+### Next practical file
+Create `~/cyberlab/email_lab/offer_sheet.txt` with the above details, inspect it using `cat offer_sheet.txt`, and wait for screenshot confirmation. Only then record the task as completed.
