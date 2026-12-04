@@ -55,7 +55,16 @@
       <div id="noSelection" class="pps-empty pps-selection-empty">Select a photo to edit its print settings.</div>
       <div id="photoEditor" hidden>
         <div class="pps-selected-preview"><img id="selectedPreview" alt="Selected customer photo"></div>
-        <button class="pps-btn pps-btn-light pps-full" id="backgroundToggleBtn" type="button" aria-expanded="false">Background Remove / Eraser</button>
+        <section class="pps-ai-bg" aria-label="AI background removal">
+          <strong>AI Background Remove</strong>
+          <p>এক ক্লিকে ছবির ব্যাকগ্রাউন্ড সরান। প্রথমবার AI model download হবে।</p>
+          <button class="pps-btn pps-btn-primary pps-full" id="aiRemoveBgBtn" type="button">✦ Remove Background with AI</button>
+          <div class="pps-ai-progress" id="aiBgStatus" role="status" aria-live="polite">Ready</div>
+          <label class="pps-label" for="aiBgColor">Background colour</label>
+          <select class="pps-select" id="aiBgColor"><option value="transparent">Transparent</option><option value="#ffffff">White</option><option value="#8fc8ff">Blue</option><option value="#ffb0b8">Red</option></select>
+          <button class="pps-btn pps-btn-light pps-full" id="aiResetBgBtn" type="button">Use original photo</button>
+        </section>
+        <button class="pps-btn pps-btn-light pps-full" id="backgroundToggleBtn" type="button" aria-expanded="false">Manual Eraser / Restore</button>
         <div class="pps-background-editor" id="backgroundEditor" hidden>
           <p class="pps-background-help">Erase the background with your finger or mouse. This is a manual, on-device eraser; your photo is not uploaded.</p>
           <div class="pps-mask-wrap"><canvas id="backgroundCanvas" aria-label="Background eraser editor"></canvas></div>
