@@ -537,3 +537,35 @@ COMPLETED — verified from the user's screenshot.
 
 ### Next checkpoint
 Analyze this sample email line by line: distinguish sender identity, recipient, subject, offer, requested promotion, and training warning. Explain that a sender display/address alone does not establish legitimacy. Do not send this specimen to anyone; if a later family demonstration is planned, first make it transparent and obtain the recipient's consent, using a clearly labeled training message.
+
+
+## Completed practical task — 2026-12-04: extract From, To, and Subject
+
+### Goal
+Use `grep` to identify the three basic email fields in the saved sample.
+
+### Command used
+```bash
+cd ~/cyberlab/email_lab
+grep -nE '^(From|To|Subject):' sample_sponsorship_email.txt
+```
+
+### Observed result from screenshot
+```text
+3:From: partnerships@bengalgadget.example.invalid
+4:To: Creator Test Account
+5:Subject: Creator Product Review Collaboration
+```
+
+### Explanation
+- `grep` searches text for a matching pattern.
+- `-n` prints the matching line number.
+- `-E` enables the extended pattern, allowing the alternatives `From|To|Subject`.
+- `^` means the field must start at the beginning of a line.
+- The output identifies the claimed sender, intended recipient label, and subject. It does not authenticate the sender or prove that an email is genuine.
+
+### Status
+COMPLETED — the user's screenshot shows the exact command and all three expected fields.
+
+### Next checkpoint
+Inspect whether the sample contains a `Reply-To` field. Explain that this specimen currently has no Reply-To header; do not invent one or imply that the From and Reply-To values differ. Then teach how to assess mismatches in real emails using full headers.
