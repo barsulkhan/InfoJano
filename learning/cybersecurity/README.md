@@ -690,3 +690,25 @@ The learner clarified that the goal is not merely to create fictional examples. 
 - Do not send deceptive phishing messages. If a family member participates, explain the exercise first and obtain their explicit consent; use a clearly labeled simulation.
 - Keep a dated log of each actual command, output, finding, explanation, and remediation in this README after the learner shares evidence.
 - Next practical checkpoint: start a basic Android device security audit. First identify Android version and security patch level in Settings > About phone > Android version (menu labels may vary). Do not install tools or change settings before recording the baseline.
+
+
+## New learning module — Google account security: vulnerable vs protected
+
+The learner wants to understand why Google accounts without additional security controls are more exposed, and why accounts with stronger protections resist common compromise attempts. This is a defensive learning objective, not permission to access accounts without authorization.
+
+### Safe study plan
+1. Compare account security concepts: unique passwords, passkeys, two-step verification, recovery methods, connected apps, and active sessions.
+2. Study common compromise categories at a conceptual level: phishing, password reuse/credential stuffing, malicious apps, session theft, recovery-channel abuse, and SIM-swap/social-engineering risks.
+3. Build a local/offline account-security decision table or mock login flow; do not collect real credentials, OTPs, cookies, or recovery codes.
+4. Use only a dedicated test account owned by the learner for any live sign-in/security-setting demonstrations, and do not deliberately weaken a primary/personal Google account.
+5. Compare protections by observing account security settings and test-account behavior; no attempts to bypass Google's protections or access another person's account.
+6. Record findings and practical steps in this README after each verified exercise.
+
+### Safety boundaries
+- Do not provide instructions to break into accounts, bypass two-step verification, steal sessions/cookies, intercept OTPs, exploit recovery flows, or evade account security.
+- Do not ask the learner to share passwords, OTPs, recovery codes, session tokens, or private account identifiers.
+- Do not disable protections on the learner's main Google account to create vulnerability. Use a disposable test account and safe mock examples instead.
+- A missing security setting increases risk; it does not mean an account can automatically or reliably be hacked.
+
+### Next checkpoint
+Explain the main attack categories at a high level, then create an offline comparison worksheet for a vulnerable mock account and a protected mock account. No live account testing until the learner confirms they are using a test account they own.
