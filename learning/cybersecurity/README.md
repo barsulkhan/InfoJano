@@ -763,3 +763,32 @@ COMPLETED — verified from the user's screenshot.
 
 ### Next checkpoint
 Use a local text-processing command to count repeated dummy password values without printing or testing credentials against any service. Then discuss defensive actions: unique passwords via a password manager, passkeys/MFA, and checking account security alerts. Keep all test data fictional.
+
+
+## Completed practical task — count repeated fictional password values
+
+### Command used
+```bash
+cd ~/cyberlab/email_lab
+awk -F': ' '/^site_/{print $2}' password_demo.txt | sort | uniq -c
+```
+
+### Observed output from screenshot
+```text
+1 ANOTHER-DEMO-PASSWORD-456
+2 DEMO-PASSWORD-123
+```
+
+### Explanation
+- `awk -F': '` splits each matching line at colon-space and prints the second field.
+- `/^site_/` limits the input to the three fictional site records.
+- `sort` groups identical values together.
+- `uniq -c` counts each distinct value.
+- The output confirms that the dummy value `DEMO-PASSWORD-123` occurs twice, while `ANOTHER-DEMO-PASSWORD-456` occurs once.
+- This is local analysis of fabricated strings only; no credentials were tested against any service.
+
+### Status
+COMPLETED — screenshot shows the command and expected counts.
+
+### Next checkpoint
+Create a short local note explaining why password reuse enables credential-stuffing risk, and list defensive mitigations: unique passwords, a reputable password manager, passkeys or MFA, and checking sign-in/security alerts. Do not perform login attempts or use leaked credential lists.
