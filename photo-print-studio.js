@@ -18,7 +18,7 @@ function loadFiles(files){
  valid.forEach(file=>{
   if(file.size>25*1024*1024){alert(file.name+" is larger than 25 MB and was skipped.");return;}
   const url=URL.createObjectURL(file),img=new Image();
-  img.onload=()=>{state.photos.push({id:state.nextId++,file,url,img,name:file.name,job:$("jobName").value.trim()||"Customer job",copies:4,size:"35x45",customW:35,customH:45,zoom:1,brightness:100,contrast:100,rotation:0,maskCanvas:makeMask(img),maskedCanvas:null,aiImg:null,aiUrl:null,aiBgColor:"transparent",x:null,y:null});if(!state.selectedId)state.selectedId=state.photos.at(-1).id;renderAll();};
+  img.onload=()=>{state.photos.push({id:state.nextId++,file,url,img,name:file.name,job:$("jobName").value.trim()||"Customer job",copies:4,size:"35x45",customW:35,customH:45,zoom:1,brightness:100,contrast:100,rotation:0,maskCanvas:makeMask(img),maskedCanvas:null,aiImg:null,aiUrl:null,aiBgColor:"transparent",aiStatus:"Ready",aiProcessing:false,x:null,y:null});if(!state.selectedId)state.selectedId=state.photos.at(-1).id;renderAll();};
   img.onerror=()=>{URL.revokeObjectURL(url);alert("Could not open "+file.name);};img.src=url;
  });
 }
@@ -36,7 +36,7 @@ function renderList(){
 function selectPhoto(id){state.selectedId=id;syncEditor();renderList();drawSheet();}
 function syncEditor(){
  const p=selected();$("photoEditor").hidden=!p;$("noSelection").hidden=!!p;if(!p)return;
- $("selectedPreview").src=p.aiUrl||p.url;$("aiBgColor").value=p.aiBgColor||"transparent";$("backgroundEditor").hidden=true;$("backgroundToggleBtn").setAttribute("aria-expanded","false");drawBackgroundEditor();$("jobName").value=p.job;$("photoSize").value=p.size;$("customPhotoFields").hidden=p.size!=="custom";$("photoWidth").value=p.customW;$("photoHeight").value=p.customH;$("customSizeReadout").textContent=p.customW+" × "+p.customH+" mm";$("copies").value=p.copies;$("zoom").value=p.zoom;$("zoomValue").textContent=p.zoom.toFixed(1)+"×";$("brightness").value=p.brightness;$("brightnessValue").textContent=p.brightness+"%";$("contrast").value=p.contrast;$("contrastValue").textContent=p.contrast+"%";
+ $("selectedPreview").src=p.aiUrl||p.url;$("aiBgColor").value=p.aiBgColor||"transparent";$("aiBgStatus").textContent=p.aiStatus||"Ready";$("aiRemoveBgBtn").disabled=!!p.aiProcessing;$("backgroundEditor").hidden=true;$("backgroundToggleBtn").setAttribute("aria-expanded","false");drawBackgroundEditor();$("jobName").value=p.job;$("photoSize").value=p.size;$("customPhotoFields").hidden=p.size!=="custom";$("photoWidth").value=p.customW;$("photoHeight").value=p.customH;$("customSizeReadout").textContent=p.customW+" × "+p.customH+" mm";$("copies").value=p.copies;$("zoom").value=p.zoom;$("zoomValue").textContent=p.zoom.toFixed(1)+"×";$("brightness").value=p.brightness;$("brightnessValue").textContent=p.brightness+"%";$("contrast").value=p.contrast;$("contrastValue").textContent=p.contrast+"%";
 }
 function paper(){
  const key=$("paperSize").value;let d=key==="custom"?{w:safeNum($("paperWidth").value,30,500,102),h:safeNum($("paperHeight").value,30,500,152)}:{...presets[key]};
@@ -145,18 +145,18 @@ let bgModulePromise=null;
 async function getBgModule(){if(!bgModulePromise)bgModulePromise=import("https://esm.sh/@bg0/browser@0.1.1");return bgModulePromise;}
 $("aiRemoveBgBtn").addEventListener("click",async()=>{
  const p=selected();if(!p)return;
- const btn=$("aiRemoveBgBtn"),status=$("aiBgStatus");btn.disabled=true;status.textContent="AI engine loading… first use downloads the model.";
+ const btn=$("aiRemoveBgBtn");p.aiProcessing=true;p.aiStatus="AI engine loading… first use downloads the model.";syncEditor();
  try{
   const {removeBackground}=await getBgModule();
-  const result=await removeBackground(p.file,{quality:"quality",onProgress:({progress,message})=>{status.textContent=message||("Processing "+Math.round((progress||0)*100)+"%");}});
+  const result=await removeBackground(p.file,{quality:"quality",onProgress:({progress,message})=>{p.aiStatus=message||("Processing "+Math.round((progress||0)*100)+"%");if(selected()?.id===p.id)$("aiBgStatus").textContent=p.aiStatus;}});
   if(p.aiUrl)URL.revokeObjectURL(p.aiUrl);
   p.aiUrl=URL.createObjectURL(result.blob);p.aiImg=await new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=reject;image.src=p.aiUrl;});
-  p.maskedCanvas=null;$("selectedPreview").src=p.aiUrl;status.textContent="Background removed. Choose a background colour or keep transparent.";drawSheet();renderList();
- }catch(error){status.textContent="Could not remove background: "+(error?.message||"Please try again or use a supported browser.");}
- finally{btn.disabled=false;}
+  p.maskedCanvas=null;p.aiStatus="Background removed. Choose a background colour or keep transparent.";if(selected()?.id===p.id){$("selectedPreview").src=p.aiUrl;$("aiBgStatus").textContent=p.aiStatus;}drawSheet();renderList();
+ }catch(error){p.aiStatus="Could not remove background: "+(error?.message||"Please try again or use a supported browser.");if(selected()?.id===p.id)$("aiBgStatus").textContent=p.aiStatus;}
+ finally{p.aiProcessing=false;if(selected()?.id===p.id)btn.disabled=false;}
 });
 $("aiBgColor").addEventListener("change",e=>{const p=selected();if(!p)return;p.aiBgColor=e.target.value;drawSheet();});
-$("aiResetBgBtn").addEventListener("click",()=>{const p=selected();if(!p)return;if(p.aiUrl)URL.revokeObjectURL(p.aiUrl);p.aiUrl=null;p.aiImg=null;p.aiBgColor="transparent";$("selectedPreview").src=p.url;$("aiBgStatus").textContent="Original photo restored.";drawSheet();});
+$("aiResetBgBtn").addEventListener("click",()=>{const p=selected();if(!p)return;if(p.aiUrl)URL.revokeObjectURL(p.aiUrl);p.aiUrl=null;p.aiImg=null;p.aiBgColor="transparent";p.aiStatus="Original photo restored.";$("selectedPreview").src=p.url;$("aiBgStatus").textContent=p.aiStatus;drawSheet();});
 $("backgroundToggleBtn").addEventListener("click",()=>{const panel=$("backgroundEditor"),open=panel.hidden;panel.hidden=!open;$("backgroundToggleBtn").setAttribute("aria-expanded",String(open));if(open)drawBackgroundEditor();});
 $("brushSize").addEventListener("input",e=>$("brushValue").textContent=e.target.value+" px");
 let maskDrawing=false,restoreMask=false;
