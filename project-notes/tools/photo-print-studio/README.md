@@ -102,3 +102,11 @@ Overall status: Enhancement in review — custom-size entry and manual on-device
 - Tests: Added Playwright cases for 29 × 36 mm entry and background eraser controls. CI run pending. Real printer output not tested.
 - Limitation: Background removal is manual brush-based, not automatic AI subject segmentation. Customer photos remain in the browser; no image upload service is used.
 - Branch: `fix/photo-print-studio-custom-size-background-eraser`. No merge or deployment performed.
+
+
+### 2026-12-04 — AI background removal integration (preview branch)
+- Added a one-click AI Background Remove control using the browser-only `@bg0/browser` package (BiRefNet segmentation, WebGPU with WASM fallback).
+- The model/runtime is loaded on demand from esm.sh; the first run requires internet and downloads/caches model weights. Image inference runs in the browser and the photo is not sent to an inference server.
+- Added transparent, white, blue and red background choices, status/progress messaging, and restore-original action. The existing manual eraser remains available for refinements.
+- AI cutout is used in the print composition/export pipeline. This is an integration preview and must pass CI plus manual real-photo checks on supported Android and desktop browsers before merge.
+- Third-party source code package is Apache-2.0; model weights have separate third-party notices/licenses and require a license audit before production approval.
