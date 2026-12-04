@@ -264,3 +264,35 @@ COMPLETED — verified from the final `cat sponsorship.txt` output in the screen
 
 ### Next checkpoint
 Create the fictional Bengal Gadget House company profile as an offline training document. Keep it clearly labeled as fictional and do not contact real creators or send messages.
+
+
+## Proposed 20-item creator equipment catalogue — 2026-12-04
+
+The user clarified that the fictional Bengal Gadget House catalogue should focus on everyday equipment used by social-media content creators to record and produce videos. The following are proposed product categories based on general creator-equipment research, not recovered historical product names and not yet final approved inventory.
+
+1. Smartphone with a good video camera — everyday mobile recording.
+2. Smartphone tripod — stable fixed shots.
+3. Wireless lavalier microphone — clear voice while moving.
+4. Wired clip-on microphone — lower-cost voice recording.
+5. Ring light — front-facing light for talking-head videos.
+6. Portable LED video panel — compact adjustable lighting.
+7. Softbox light kit — softer indoor lighting.
+8. Light stand — holds lights at a useful height.
+9. Phone holder / clamp — secures a phone to a stand or rig.
+10. Smartphone video cage / rig — mounting points for mic and light.
+11. Smartphone gimbal stabilizer — smoother moving footage.
+12. Selfie stick with tripod base — walk-and-talk and group framing.
+13. Bluetooth camera remote — starts recording from a distance.
+14. Power bank — extra power during shoots.
+15. Phone charging cable / fast charger — recharge between sessions.
+16. Portable SSD — backup for large video files.
+17. High-capacity microSD card / card reader — removable storage and transfers where supported.
+18. Closed-back monitoring headphones — listen for noise and audio problems.
+19. Portable backdrop / background cloth — consistent recording background.
+20. Reflector / diffuser — soften or bounce available light.
+
+### Research note
+- Common creator-equipment guidance consistently emphasizes a phone/camera, microphone, lighting, and stable tripod/stabilizer as the core setup; storage, power, mounts, headphones, and backdrops are useful supporting accessories.
+- Sources consulted: Sprout Social creator-tools guide; Creator Growth Lab starter equipment checklist (updated July 11, 2026); Vimeo video-equipment guide (updated August 10, 2026); social video equipment guide (November 27, 2026).
+- This is a practical category list for a fictional training catalogue. It does not claim every creator uses all 20 items. The first four essentials for a beginner phone setup are usually phone, tripod, microphone, and light.
+- Status: PROPOSED — awaiting the learner's confirmation before turning it into the final company catalogue or assigning fictional prices/offers.
