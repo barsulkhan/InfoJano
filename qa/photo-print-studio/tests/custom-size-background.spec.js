@@ -65,40 +65,21 @@ test('shows one-click AI background removal and studio background choices', asyn
 });
 
 
-test('runs the real browser AI model and produces a transparent cutout PNG', async ({ page }) => {
+test('runs real AI inference on a licensed portrait-style sample and produces an alpha cutout', async ({ page }) => {
   test.setTimeout(12 * 60 * 1000);
   await page.goto('/photo-print-studio.html');
 
-  const imageBuffer = await page.evaluate(() => {
-    const canvas = document.createElement('canvas');
-    canvas.width = 512;
-    canvas.height = 512;
-    const context = canvas.getContext('2d');
-    const gradient = context.createLinearGradient(0, 0, 512, 512);
-    gradient.addColorStop(0, '#87b7e8');
-    gradient.addColorStop(1, '#d6e8f5');
-    context.fillStyle = gradient;
-    context.fillRect(0, 0, 512, 512);
-    context.fillStyle = '#26384b';
-    context.fillRect(0, 0, 512, 512);
-    context.fillStyle = '#e8b58f';
-    context.beginPath();
-    context.arc(256, 142, 70, 0, Math.PI * 2);
-    context.fill();
-    context.fillStyle = '#315b83';
-    context.beginPath();
-    context.moveTo(150, 480);
-    context.quadraticCurveTo(160, 245, 256, 235);
-    context.quadraticCurveTo(352, 245, 362, 480);
-    context.closePath();
-    context.fill();
-    return canvas.toDataURL('image/png').split(',')[1];
-  });
+  // BG0 documents this Pexels sample as free to use and modify under the Pexels license.
+  const sample = await page.request.get(
+    'https://raw.githubusercontent.com/opencoredev/bg0/main/apps/web/public/samples/cat.webp'
+  );
+  expect(sample.ok()).toBeTruthy();
+  const imageBuffer = await sample.body();
 
   await page.locator('#photoFiles').setInputFiles({
-    name: 'ai-inference-smoke-test.png',
-    mimeType: 'image/png',
-    buffer: Buffer.from(imageBuffer, 'base64')
+    name: 'licensed-ai-inference-sample.webp',
+    mimeType: 'image/webp',
+    buffer: imageBuffer
   });
   await expect(page.locator('.pps-photo-item')).toHaveCount(1);
   await page.locator('#aiRemoveBgBtn').click();
@@ -114,12 +95,17 @@ test('runs the real browser AI model and produces a transparent cutout PNG', asy
     canvas.height = image.naturalHeight;
     const context = canvas.getContext('2d');
     context.drawImage(image, 0, 0);
-    const alpha = context.getImageData(0, 0, canvas.width, canvas.height).data;
+    const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
     let transparentPixels = 0;
-    for (let i = 3; i < alpha.length; i += 4) if (alpha[i] < 250) transparentPixels++;
-    return { width: image.naturalWidth, height: image.naturalHeight, transparentPixels };
+    let opaquePixels = 0;
+    for (let i = 3; i < pixels.length; i += 4) {
+      if (pixels[i] < 250) transparentPixels++;
+      if (pixels[i] > 250) opaquePixels++;
+    }
+    return { width: image.naturalWidth, height: image.naturalHeight, transparentPixels, opaquePixels };
   }, preview);
-  expect(output.width).toBe(512);
-  expect(output.height).toBe(512);
+  expect(output.width).toBeGreaterThan(100);
+  expect(output.height).toBeGreaterThan(100);
   expect(output.transparentPixels).toBeGreaterThan(0);
+  expect(output.opaquePixels).toBeGreaterThan(0);
 });
