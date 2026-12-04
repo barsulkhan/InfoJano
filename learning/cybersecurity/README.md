@@ -296,3 +296,23 @@ The user clarified that the fictional Bengal Gadget House catalogue should focus
 - Sources consulted: Sprout Social creator-tools guide; Creator Growth Lab starter equipment checklist (updated July 11, 2026); Vimeo video-equipment guide (updated August 10, 2026); social video equipment guide (November 27, 2026).
 - This is a practical category list for a fictional training catalogue. It does not claim every creator uses all 20 items. The first four essentials for a beginner phone setup are usually phone, tripod, microphone, and light.
 - Status: PROPOSED — awaiting the learner's confirmation before turning it into the final company catalogue or assigning fictional prices/offers.
+
+
+## Sponsorship-bait scenario clarified — 2026-12-04
+
+The learner clarified the fictional sponsorship scenario:
+- A made-up shop offers to send creator equipment/products as gifts.
+- The creator is asked to review the products and promote the shop name/address.
+- The shop also promises a cash payment in exchange for the review/promotion.
+- This is the social-engineering pattern the learner wants to understand because similar tempting offers can be used in scams.
+
+### Safe training treatment
+- Study this as a scam-awareness case: identify the offer, the requested promotion, the promised gifts/payment, and what verification a creator should perform before accepting.
+- Build an offline specimen email and analysis worksheet using fictional company and creator identities, reserved `.invalid` domains, and clearly invented details.
+- Do not send deceptive bait messages to unsuspecting real creators or members of the public. Do not impersonate a real shop, use a real shop address, or promise gifts/money to obtain real promotion.
+- If a live demonstration is ever desired, it must be explicitly disclosed as a simulation and limited to consenting participants/test accounts. No credentials, OTPs, payment details, or personal data are collected.
+- Teach a verification checklist: independently locate the business's official contact details; verify the sender domain and reply-to; confirm product, payment, review, disclosure and return terms in writing; do not pay fees or share OTP/passwords; do not install APKs or open unexpected attachments; keep a record of the agreement.
+- The 20-item creator-equipment catalogue remains proposed and approved in concept by the learner. Specific prices, cash amounts, shop address, and detailed offer terms are not yet agreed; do not invent them as historical facts.
+
+### Next checkpoint
+Draft an offline, clearly fictional sponsorship-offer specimen and a parallel red-flag analysis checklist. Use no real recipient or live sending.
