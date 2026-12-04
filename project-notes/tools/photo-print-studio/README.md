@@ -1,8 +1,8 @@
 # InfoJano Photo Print Studio — Work Tracker
 
-Last updated: 2026-12-03
+Last updated: 2026-12-04
 Tool page: https://infojano.com/photo-print-studio.html (planned)
-Overall status: Enhancement in review — custom-size entry and manual on-device background eraser added; browser QA pending
+Overall status: AI background removal preview under validation; desktop/mobile browser UI CI passed, real-model inference smoke test added; physical printer QA remains pending
 
 ## User-approved scope and constraints
 - User said “Kaj suru koro” after the exact proposed scope was listed; treated as approval for those paths only.
@@ -108,5 +108,5 @@ Overall status: Enhancement in review — custom-size entry and manual on-device
 - Added a one-click AI Background Remove control using the browser-only `@bg0/browser` package (BiRefNet segmentation, WebGPU with WASM fallback).
 - The model/runtime is loaded on demand from esm.sh; the first run requires internet and downloads/caches model weights. Image inference runs in the browser and the photo is not sent to an inference server.
 - Added transparent, white, blue and red background choices, status/progress messaging, and restore-original action. The existing manual eraser remains available for refinements.
-- AI cutout is used in the print composition/export pipeline. This is an integration preview and must pass CI plus manual real-photo checks on supported Android and desktop browsers before merge.
-- Third-party source code package is Apache-2.0; model weights have separate third-party notices/licenses and require a license audit before production approval.
+- AI cutout is used in the print composition/export pipeline. This is an integration preview and must pass CI including the real-model browser inference smoke test plus manual real-photo checks on supported Android and desktop browsers before merge.
+- License review: `@bg0/browser` source package is Apache-2.0. BG0 third-party notices identify both downloaded BiRefNet ONNX variants as MIT-licensed. The BiRefNet-lite model card explicitly permits commercial use and redistribution with the MIT copyright notice (ZhengPeng and Studio Ludens). No model weights are bundled or redistributed by InfoJano; the browser fetches the pinned model at first use. References: https://github.com/opencoredev/bg0/blob/main/THIRD_PARTY_NOTICES.md and https://huggingface.co/studioludens/birefnet-lite-512. Keep the required model notices in release documentation if weights are ever bundled.
