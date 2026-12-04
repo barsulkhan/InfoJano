@@ -203,3 +203,16 @@ The user's Termux screenshot shows the command `cat sponsorship.txt` run inside 
 ### Confirmed next checkpoint
 - The old sample email is a transparent training email, not a deceptive real-world phishing message.
 - Next, revise the local sample so it uses a neutral fictional recipient label, then create the fictional company/product/offer materials. Keep all activity offline and use reserved `.invalid` domains.
+
+
+## Session agreement — plan first, begin tomorrow
+
+- The learner asked to begin the practical course tomorrow, not in the current session.
+- Before the first practical command, present the agreed project plan and explain the single next task.
+- Follow the plan in order; do not jump ahead or give multiple practical tasks at once.
+- After each task is performed, wait for the learner's screenshot or confirmation, explain the result, and update this same README with the date, task, exact command/file, observed result, lesson learned, and next checkpoint.
+- Keep the README as the main course book and source of truth. Do not claim a practical task is complete without evidence.
+- The first session should begin with the already-existing local `sponsorship.txt`: review the screenshot-confirmed sample and replace the personal-name recipient/greeting with neutral labels such as `Creator Test Account` / `Creator A`. Do not overwrite the local file until the learner is ready and confirms the command.
+- Then proceed in sequence: fictional company profile; 20-item generic gadget catalogue; clearly fictional sponsorship offer terms; sample email analysis; fabricated email header; safe reserved-domain link analysis; harmless attachment/APK permission review; account-protection checklist.
+- All practical exercises stay offline or within the learner's own devices/test accounts and explicit permissions. No deceptive messages to unsuspecting people, no real credential/OTP collection, no malware, and no unauthorized account/device access.
+- Do not use the learner's personal name in operational lab artifacts or scenarios. Keep it only in this private learning record if needed.
