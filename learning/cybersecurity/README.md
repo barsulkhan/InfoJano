@@ -792,3 +792,33 @@ COMPLETED — screenshot shows the command and expected counts.
 
 ### Next checkpoint
 Create a short local note explaining why password reuse enables credential-stuffing risk, and list defensive mitigations: unique passwords, a reputable password manager, passkeys or MFA, and checking sign-in/security alerts. Do not perform login attempts or use leaked credential lists.
+
+
+## Completed practical task — credential stuffing defensive notes
+
+### File created
+`~/cyberlab/email_lab/credential_stuffing_notes.txt`
+
+### Verified contents from screenshot
+- Topic: Credential Stuffing
+- Definition: an account attack that abuses previously exposed login pairs.
+- Why password reuse is dangerous:
+  1. A password may leak from one service.
+  2. The same password may be used elsewhere.
+  3. Other accounts may become vulnerable.
+- Defensive protection:
+  1. Use a unique password for every service.
+  2. Use a reputable password manager.
+  3. Enable Passkeys or Two-Step Verification.
+  4. Review recent security alerts.
+  5. Remove unknown connected applications.
+- Notice: defensive learning note; no real login attempts are performed.
+
+### Verification
+The screenshot shows `cat credential_stuffing_notes.txt` displaying the complete, correctly formatted saved file. Earlier terminal paste scrollback contains visual selection/overlap artifacts, but the final `cat` output is clean and complete.
+
+### Status
+COMPLETED — verified from the user's screenshot.
+
+### Next checkpoint
+Run a local text search on the notes to extract the defensive protection lines and discuss each mitigation. Keep the exercise offline; do not test credentials against Google or any other live service.
