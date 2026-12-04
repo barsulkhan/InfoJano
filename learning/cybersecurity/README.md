@@ -569,3 +569,29 @@ COMPLETED — the user's screenshot shows the exact command and all three expect
 
 ### Next checkpoint
 Inspect whether the sample contains a `Reply-To` field. Explain that this specimen currently has no Reply-To header; do not invent one or imply that the From and Reply-To values differ. Then teach how to assess mismatches in real emails using full headers.
+
+
+## Completed practical task — 2026-12-04: check for Reply-To header
+
+### Goal
+Check whether the offline sample email contains a `Reply-To:` field.
+
+### Command used
+```bash
+cd ~/cyberlab/email_lab
+grep -n '^Reply-To:' sample_sponsorship_email.txt
+```
+
+### Observed result
+The user's screenshot shows the command executed and the Termux prompt returned with no matching output. This confirms that the current sample file does not contain a line beginning with `Reply-To:`.
+
+### Explanation
+- `grep` prints matching lines; no output means no matching Reply-To field was found in this file.
+- This is expected for the current specimen. It is not evidence of a mismatch or of malicious behavior.
+- Real email systems may use a Reply-To field; when present, compare its domain with the From address and independently verify any unexpected difference.
+
+### Status
+COMPLETED — command and empty result visible in screenshot.
+
+### Next checkpoint
+Teach the learner how to inspect a real email's full headers safely, using only a consented test email or a synthetic header specimen. Explain the difference between message text fields and transport/authentication headers such as Received, Return-Path, Authentication-Results, SPF, DKIM, and DMARC. No live email should be sent until the user explicitly chooses a consenting recipient and the message is clearly labeled as a simulation.
