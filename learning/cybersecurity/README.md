@@ -965,3 +965,48 @@ COMPLETED — the user's screenshot confirms the command and all three output li
 
 ### Next checkpoint
 Safely inspect the fictional sample email body and identify the promises, requested creator actions, attachment reference, and reserved `.invalid` link. Distinguish persuasion/red flags from evidence of actual fraud; do not click or send anything.
+
+
+## Completed practical task — 2026-12-09: read and review the sample sponsorship email
+
+### Goal
+Read the saved offline sponsorship-email specimen and identify the claims, promised items/payment, requested creator action, and any actual link or attachment content visible in the file.
+
+### Command used
+```bash
+cd ~/cyberlab/email_lab
+cat sample_sponsorship_email.txt
+```
+
+### Observed result from screenshot
+The screenshot confirms the file was displayed and contains:
+- Label: `TRAINING SIMULATION — NOT A REAL EMAIL`
+- From: `partnerships@bengalgadget.example.invalid`
+- To: `Creator Test Account`
+- Subject: `Creator Product Review Collaboration`
+- Greeting: `Hello Creator A`
+- Fictional company description: Bengal Gadget House, a fictional mobile and creator equipment shop.
+- Sample gift products: Wireless Microphone, Mobile Tripod, Ring Light.
+- Sample honorarium: BDT 3,000.
+- Requested action: review the products and mention the fictional shop name.
+- Notice: cybersecurity training exercise; no real products or money are offered.
+- Warning: do not reply or click any links.
+- Closing: `END OF TRAINING SPECIMEN`.
+
+### Evidence limits
+- The displayed file contains no actual URL and no actual attachment filename or attachment data.
+- The email mentions no real address, phone number, payment account, or delivery details.
+- The `.invalid` sender domain is a reserved fictional training domain; this is not a real company mailbox.
+- Do not assume that planned link/attachment placeholders from an earlier draft were present in the final saved file; the screenshot is the evidence for the current contents.
+
+### What was learned
+- Extract the sender, recipient, subject, offer, requested promotion, and warning notice from a message.
+- Separate a promise of gifts/payment from proof that a real company or offer exists.
+- An unexpected attachment or link would need separate safe inspection; there is none shown in this specimen.
+- A clear training label and fictional domain distinguish this offline specimen from real outreach.
+
+### Status
+COMPLETED — the user's screenshot shows the command and complete file output.
+
+### Next checkpoint
+Use a local text-search command to locate the offer, requested action, link/attachment mentions, and training warnings in the sample. Confirm that the file has no actual URL or attachment entry. Then build a defensive red-flag checklist for evaluating a real unsolicited sponsorship email without replying, clicking, or downloading.
