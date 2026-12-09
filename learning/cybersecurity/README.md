@@ -879,3 +879,14 @@ Let the official system updater complete its download without interrupting it. B
 - Previous latest checkpoint in this file: the learner's Android system update download was observed, but the Android security patch date was not verified.
 - Next task: on the Android phone, open Settings and find the Android security update / security patch level date. Menu names may vary by device. Report only the displayed patch date/month; do not share IMEI, serial number, phone number, or account identifiers. Do not install extra auditing apps or change security settings during this first baseline check.
 - Status of this resume note: course restart and next task recorded; the Android patch check itself is NOT yet completed.
+
+
+## Course direction correction — 2026-12-09
+
+- The learner clarified that the active course they want to continue is the creator-targeted fake sponsorship email / phishing-awareness case study, not the separate Android device audit.
+- Resume from the last verified sponsorship-email task: extracting the simulated `spf=pass`, `dkim=pass`, and `dmarc=pass` lines from the offline `email_header.txt` specimen.
+- Do not ask the learner to repeat already completed setup or recreate the fictional company, 20-item catalogue, offer sheet, sample email, or fabricated header.
+- Next lesson: explain SPF, DKIM, and DMARC individually, including what each verifies, what a pass does and does not prove, and how a creator should interpret them when reviewing a suspicious sponsorship email.
+- Keep all practical artifacts offline and clearly fictional. No deceptive email delivery, impersonation of real businesses, credential collection, or live links.
+- After that lesson, continue the sponsorship-email investigation in sequence: review the fabricated Authentication-Results and domain alignment, then safely examine the message's offer, sender/reply-to identity, reserved `.invalid` link, and attachment placeholder.
+- The Android security audit is deferred; it is not the active next task unless the learner asks to return to it.
