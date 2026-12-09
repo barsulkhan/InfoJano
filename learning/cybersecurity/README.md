@@ -927,3 +927,41 @@ COMPLETED — the user's screenshot confirms the command ran and the Authenticat
 
 ### Next checkpoint
 Continue the sponsorship-email case study by comparing the visible From domain, Reply-To domain, and Return-Path domain in the fabricated header. Explain domain alignment and why a mismatch deserves investigation but is not by itself proof of fraud. Keep the exercise offline and fictional.
+
+
+## Completed practical task — 2026-12-09: compare From, Reply-To, and Return-Path domains
+
+### Goal
+Extract the three address-related fields from the fabricated email header and compare their domains.
+
+### Command used
+```bash
+cd ~/cyberlab/email_lab
+grep -nE '^(From|Reply-To|Return-Path):' email_header.txt
+```
+
+### Observed result from screenshot
+```text
+3:From: partnerships@bengalgadget.example.invalid
+4:Reply-To: reply@contact.example.invalid
+8:Return-Path: bounce@bengalgadget.example.invalid
+```
+
+### Finding
+- From domain: `bengalgadget.example.invalid`
+- Reply-To domain: `contact.example.invalid`
+- Return-Path domain: `bengalgadget.example.invalid`
+- In this fabricated specimen, From and Return-Path use the same domain, while Reply-To uses a different domain.
+- A different Reply-To domain can be a reason to investigate where replies will go, but it is not proof of phishing by itself. Legitimate organizations may use separate mail platforms or service providers.
+- These are reserved `.invalid` training addresses, not real senders or operational mailboxes.
+
+### What was learned
+- `grep -nE` extracts multiple named header fields and shows their line numbers.
+- The part after `@` is the domain in each email address.
+- Header identity fields have different purposes; comparing them helps identify unexpected routing, but does not authenticate the sender or prove an offer is genuine.
+
+### Status
+COMPLETED — the user's screenshot confirms the command and all three output lines.
+
+### Next checkpoint
+Safely inspect the fictional sample email body and identify the promises, requested creator actions, attachment reference, and reserved `.invalid` link. Distinguish persuasion/red flags from evidence of actual fraud; do not click or send anything.
