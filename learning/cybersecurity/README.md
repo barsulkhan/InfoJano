@@ -890,3 +890,40 @@ Let the official system updater complete its download without interrupting it. B
 - Keep all practical artifacts offline and clearly fictional. No deceptive email delivery, impersonation of real businesses, credential collection, or live links.
 - After that lesson, continue the sponsorship-email investigation in sequence: review the fabricated Authentication-Results and domain alignment, then safely examine the message's offer, sender/reply-to identity, reserved `.invalid` link, and attachment placeholder.
 - The Android security audit is deferred; it is not the active next task unless the learner asks to return to it.
+
+
+## Completed practical task — 2026-12-09: inspect Authentication-Results block
+
+### Goal
+Read the fabricated Authentication-Results section from the offline email-header specimen and identify the three simulated authentication outcomes.
+
+### Command used
+```bash
+cd ~/cyberlab/email_lab
+sed -n '12,18p' email_header.txt
+```
+
+### Observed result from screenshot
+The Termux screenshot shows the command and this output:
+```text
+(FAKE TRAINING TRACE)
+
+Authentication-Results: example.invalid;
+ spf=pass;
+ dkim=pass;
+ dmarc=pass
+```
+
+### Explanation
+- `sed -n '12,18p'` prints lines 12 through 18 of the local file without editing it.
+- The specimen displays simulated SPF, DKIM, and DMARC outcomes as `pass`.
+- SPF is a check of whether the sending infrastructure is authorized by the relevant domain's SPF policy.
+- DKIM verifies a domain-associated cryptographic signature over selected message content/headers.
+- DMARC evaluates alignment with the visible From domain and applies the domain's published policy/reporting framework.
+- These values are explicitly part of a fabricated `.invalid` training specimen. They are not real authentication results and do not prove that a company, sender, product offer, or payment promise is trustworthy.
+
+### Status
+COMPLETED — the user's screenshot confirms the command ran and the Authentication-Results block was displayed.
+
+### Next checkpoint
+Continue the sponsorship-email case study by comparing the visible From domain, Reply-To domain, and Return-Path domain in the fabricated header. Explain domain alignment and why a mismatch deserves investigation but is not by itself proof of fraud. Keep the exercise offline and fictional.
