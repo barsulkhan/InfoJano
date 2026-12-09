@@ -1010,3 +1010,15 @@ COMPLETED — the user's screenshot shows the command and complete file output.
 
 ### Next checkpoint
 Use a local text-search command to locate the offer, requested action, link/attachment mentions, and training warnings in the sample. Confirm that the file has no actual URL or attachment entry. Then build a defensive red-flag checklist for evaluating a real unsolicited sponsorship email without replying, clicking, or downloading.
+
+
+## 2026-12-09 — India creator sponsorship portal: safe form-submission demonstration
+
+- Updated the local training page copy to an India-focused creator partnership scenario.
+- Added a fictional Indian creator product package: Digitek DWM 101 wireless microphone (₹3,999), Digitek DTR 555 SS tripod (₹1,099), Digitek DRL 14C ring light (₹1,399), Digitek DSL 27W RGB stick light (₹4,499), Portronics Aqua 65 power bank (₹2,349), and Digitek LED-D6W RGB mini light (₹1,126).
+- Displayed a sample creator honorarium of ₹15,000; displayed estimated product value ₹14,471 and total sample offer value ₹29,471.
+- Tested the local page at 127.0.0.1:8001 and confirmed the updated India package and ₹15,000 honorarium were visible in the browser.
+- Submitted only dummy values in the training form: account identifier `creator-test`, dummy password `DEMO-PASS-123`, and dummy OTP `123456`.
+- Browser result showed “Simulation complete” and stated that only the demo-button submission event was recorded; the text entered in the fields was not read, transmitted, or saved.
+- Scope: local defensive awareness exercise only. No real credentials, OTPs, recovery codes, accounts, or third-party devices were used.
+- Note: the product names and prices are scenario content entered for the exercise, not independently verified live market quotes or a real sponsorship offer.
