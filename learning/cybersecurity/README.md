@@ -866,3 +866,16 @@ This screenshot shows an operating-system update download in progress. It does N
 
 ### Safe next step
 Let the official system updater complete its download without interrupting it. Before choosing Install/Restart, confirm a recent backup, sufficient battery (preferably plugged in), stable Wi‑Fi, and enough free storage. Install only through the built-in Settings updater. After installation and restart, check Settings > About phone > Android version for the Android security update date and record that separately. Avoid sharing IMEI/serial number or account identifiers.
+
+
+## Resume checkpoint — 2026-12-09
+
+- The learner explicitly resumed the cybersecurity course on 2026-12-09 and asked to continue from the existing checkpoint rather than restart.
+- This README remains the single source of truth for the learning plan, completed work, evidence, current status, and next actions.
+- Teaching format: Bengali, one small practical task at a time; give copy-pasteable instructions, explain the purpose and expected result, then wait for the learner's screenshot or confirmation.
+- After each practical task is completed and verified, append the date, exact task, command or setting used, observed result, explanation, status, and next checkpoint to this same file. Do not mark work complete without evidence.
+- Main goal: learn defensive, ethical cybersecurity through hands-on checks on the learner's own Android device and owned test accounts; understand phishing/sponsorship scams, email authentication, APK risks, WhatsApp/Google account protection, and foundational ethical hacking.
+- Safety boundary: use only owned devices/accounts, explicit permission, and safe training labs. No unauthorized access, credential/OTP/session theft, malware deployment, or bypassing security controls.
+- Previous latest checkpoint in this file: the learner's Android system update download was observed, but the Android security patch date was not verified.
+- Next task: on the Android phone, open Settings and find the Android security update / security patch level date. Menu names may vary by device. Report only the displayed patch date/month; do not share IMEI, serial number, phone number, or account identifiers. Do not install extra auditing apps or change security settings during this first baseline check.
+- Status of this resume note: course restart and next task recorded; the Android patch check itself is NOT yet completed.
