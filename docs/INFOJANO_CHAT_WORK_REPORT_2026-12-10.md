@@ -200,3 +200,15 @@ https://github.com/barsulkhan/InfoJano/actions/runs/48565697878
 ---
 
 **রিপোর্টের শেষ কথা:** এই চ্যাটে কাজের সবচেয়ে বড় অর্জন হলো Document Studio-র একটি নিশ্চিত script-breaking bug ঠিক করা, browser QA-কে ৯০টি passing test পর্যন্ত বাড়ানো, ১১৮টি HTML file-এর ১৩২টি inline script syntax-check করা এবং ২৩টি tool APK build ও artifact upload সফল করা। তবে Barcode camera decoding, Document Studio-র সব export format এবং আরও অনেক tool-এর গভীর functional QA এখনো বাকি। তাই কাজ চলমান।
+
+## ৯. পরবর্তী QA অগ্রগতি (১০ ডিসেম্বর ২০২৬, একই কাজের ধারাবাহিকতা)
+
+আগের রিপোর্টের পরে আরও test যোগ করা হয়েছে:
+
+- Document Studio PNG ও JPEG export: browser-generated canvas output download হয় কি না এবং ফাইলের PNG/JPEG signature সঠিক কি না যাচাই। html2canvas dependency test-এ stub করা; তাই এটি export/download plumbing পরীক্ষা, বাস্তব layout rasterization-এর পূর্ণ visual QA নয়।
+- Document Studio PDF action: browser print flow ডাকা হচ্ছে কি না এবং PDF-saving নির্দেশনা/print page style সেট হচ্ছে কি না যাচাই। এটি browser-এর Save as PDF output file-এর পূর্ণ পরীক্ষা নয়।
+- Barcode decoding fallback integration: QR Scanner-এর ZXing multi-format fallback থেকে পাওয়া decoded value UI-তে দেখায় কি না যাচাই। Decoder-টি test-এ stub করা; তাই এটি বাস্তব barcode image recognition-এর প্রমাণ নয়।
+- নতুন test suite-এর CI run চলছে: https://github.com/barsulkhan/InfoJano/actions/runs/48567069363
+- একই commit-এ Global Footer QA পাস করেছে; APK build এবং browser regression result এখনও pending।
+
+**সীমাবদ্ধতা স্পষ্টীকরণ:** Barcode Scanner আলাদা decoder page নয়; `barcode-scanner-online.html` হলো guidance/landing page এবং scanner UI `qr-scanner.html`-এ। বাস্তব Code 128/EAN/UPC barcode image দিয়ে decoder-টির আসল recognition এখনো আলাদাভাবে যাচাই করা বাকি।
