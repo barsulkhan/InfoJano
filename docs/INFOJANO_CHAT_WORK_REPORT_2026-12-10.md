@@ -237,3 +237,46 @@ Failure-এর কারণ:
 - Barcode fallback test এখন ZXing CDN script-টি Playwright route দিয়ে test stub-এ বদলায়, ফলে test সত্যিকারের UI fallback path চালায়।
 
 এই test corrections কোনো live tool runtime code বদলায়নি। নতুন CI ফলাফল অপেক্ষমাণ।
+
+## ১২. কাজের রেজিস্টার ও পুনরাবৃত্তি-রোধ (১০ ডিসেম্বর ২০২৬)
+
+পরবর্তী সেশনে একই কাজ অকারণে আবার না করার জন্য এই রেজিস্টারকে authoritative task ledger হিসেবে ব্যবহার করতে হবে। নতুন কাজ শুরু করার আগে এই ফাইলের Completed / Pending / Failed sections এবং PR #423 branch diff দেখতে হবে। কোনো completed item আবার শুরু করা যাবে না, যদি না নতুন failure, নতুন requirement, অথবা regression evidence পাওয়া যায়। একই কাজের নতুন test যোগ হলে সেটিকে পুরনো task-এর পুনরাবৃত্তি নয়, নতুন coverage হিসেবে আলাদা করে লিখতে হবে।
+
+### Completed / already implemented
+- [DONE] Expand regression workflow path filter to cover all HTML pages.
+- [DONE] Add recursive inline-JavaScript syntax checking.
+- [DONE] Add website route smoke coverage (117 website pages; Search Console verification file excluded).
+- [DONE] Add GST, Savings, Unit Converter, Tip, Text Counter, Time, Number-to-Words, Date Difference, Work Hours, EMI, Loan Interest feature tests.
+- [DONE] Add Image Compressor, Image-to-PDF, PDF-to-JPG, PDF Page Extractor and QR Scanner test coverage.
+- [DONE] Add Social QR and Barcode Scanner landing-page coverage.
+- [DONE] Fix Document Studio editable HTML export script-breaking defect.
+- [DONE] Add Document Studio Add Page, Zoom, HTML export and PNG/JPEG download test coverage.
+- [DONE] Add APK build matrix/package validation and upload workflow; latest known run produced 23 APK artifacts successfully (no manual Android install validation).
+- [DONE] Save this dated work report in the project repository and link it from PR #423.
+
+### Latest test run — current state
+- Run: https://github.com/barsulkhan/InfoJano/actions/runs/48568701484
+- Result: **98 passed, 2 failed** (Desktop + Mobile duplicate of one failing test).
+- Inline JavaScript syntax validation passed.
+- Barcode fallback test now passes after intercepting the ZXing CDN script.
+- Remaining failure: Document Studio PDF print test's CSSOM assertion does not find the expected A4 portrait @page rule. The browser print callback and status assertions passed before this final assertion.
+- Do not mark Document Studio PDF export fully verified yet. Investigate actual print stylesheet injection in `document-studio.html`, then adjust the test to match actual runtime behaviour or fix a confirmed product defect.
+
+### Pending — do not repeat completed work
+1. [PENDING] Diagnose and fix the Document Studio PDF print-flow test; verify whether the @page rule is injected dynamically or whether print CSS is missing.
+2. [PENDING] Test real Code 128 / EAN / UPC barcode images through the actual decoder (not a stub-only test).
+3. [PENDING] Verify complete Document Studio PDF output file validity in a real browser/PDF workflow; PNG/JPEG plumbing tests are in place but html2canvas is stubbed for those tests.
+4. [PENDING] Deep PDF Page Extractor edge cases: multiple ranges, invalid ranges, corrupt/encrypted files and download verification.
+5. [PENDING] Image Compressor edge cases: large/corrupt/unsupported inputs, target-size success/failure, dimensions and download.
+6. [PENDING] QR Scanner camera lifecycle, unavailable device, denied permission and restart/stop behaviour; no-code image and permission-denied tests have been added, but the latest run needs confirmation after all current changes.
+7. [PENDING] Social QR platform-specific URL validation and multi-link hub output validation.
+8. [PENDING] Broaden feature/boundary coverage across the remaining InfoJano tools; 117 route smoke checks are not the same as full functional coverage.
+9. [PENDING] Install and manually test the 23 APK artifacts on Android device(s).
+10. [PENDING] Review PR #423 checks and branch diff. Do not merge or deploy without user's separate explicit approval.
+
+### Change log / latest known branch state
+- Branch: `qa/all-tools-functional-coverage-2026-12-10`
+- Latest test-harness correction commit: `a6e4528d4a7376112c05968bb12213b3dc863923`
+- Latest report-ledger update commit: `15849ff40cfc22d75e9871eca82bfa12c83c3ac0`
+- PR: https://github.com/barsulkhan/InfoJano/pull/423
+- No merge, no live deployment.
