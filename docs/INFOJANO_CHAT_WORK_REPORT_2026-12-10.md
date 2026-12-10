@@ -715,3 +715,10 @@ Reviewed the page title, meta description, canonical, H1–H3 outline and visibl
 - [ ] APK Build must finish successfully.
 - [ ] Lighthouse Mobile/Desktop score check remains blocked: OpenSEO Lighthouse audit used all available credits; report shows 0 completed and 20 failed with `INSUFFICIENT_CREDITS`. No Lighthouse score is being claimed.
 - Merge remains blocked until required QA gates are satisfied. User has authorized merge, but this is not a waiver of the established QA/Lighthouse requirement.
+
+## ৩৩. Browser CI runner package-install compatibility
+
+- [x] Browser workflow run `48614873221` browser test পর্যন্ত পৌঁছায়নি: Ubuntu runner-এ `playwright install --with-deps`-এর apt package list-এর কিছু font packages unavailable ছিল।
+- [x] Workflow-এ install command `npx playwright install chromium` করা হয়েছে; runner-এর preinstalled system dependencies ব্যবহার করবে।
+- Commit: `978f572d8dcbf391e155930c86792c5f7c2faa1d`।
+- [ ] এই workflow change-এর পর নতুন Browser Regression run সম্পূর্ণ করে test results নিশ্চিত করতে হবে।
