@@ -799,3 +799,36 @@ test.describe('Barcode decoding fallback integration', () => {
     await expect(page.locator('#image-status')).toContainText('QR code read');
   });
 });
+
+
+test.describe('QR Scanner failure handling', () => {
+  test('shows a clear message when an image contains no decodable code', async ({ page }) => {
+    await page.addInitScript(() => {
+      window.ZXing = {
+        BrowserMultiFormatReader: class {
+          async decodeFromImageElement() { throw new Error('NotFoundException'); }
+          reset() {}
+        }
+      };
+    });
+    await page.goto('/qr-scanner.html');
+    await page.locator('#file').setInputFiles({ name: 'blank-image.png', mimeType: 'image/png', buffer: tinyPng() });
+    await page.locator('#read').click();
+    await expect(page.locator('#image-status')).toContainText('Could not read this image');
+  });
+
+  test('handles camera permission denial without leaving controls stuck', async ({ page }) => {
+    await page.addInitScript(() => {
+      window.ZXing = { BrowserMultiFormatReader: class {} };
+      Object.defineProperty(navigator, 'mediaDevices', {
+        configurable: true,
+        value: { getUserMedia: async () => { throw new DOMException('Permission denied', 'NotAllowedError'); } }
+      });
+    });
+    await page.goto('/qr-scanner.html');
+    await page.locator('#start').click();
+    await expect(page.locator('#camera-status')).toContainText('Could not start camera');
+    await expect(page.locator('#start')).toBeEnabled();
+    await expect(page.locator('#stop')).toBeDisabled();
+  });
+});
