@@ -680,3 +680,11 @@ Reviewed the page title, meta description, canonical, H1–H3 outline and visibl
 - Latest APK Build run: https://github.com/barsulkhan/InfoJano/actions/runs/48613806118 — **IN PROGRESS**।
 - Latest Global Footer QA check for this commit: **SUCCESS**।
 - তাই Image Compressor success-path test এবং আগের runtime fixes-কে CI PASS বলা হচ্ছে না; workflow শেষ হলে ফল নথিভুক্ত করতে হবে।
+
+## ২৯. Barcode Scanner landing page-এর broken shared-header path fix — ১০ ডিসেম্বর ২০২৬
+
+- [x] Browser smoke log-এ `barcode-scanner-online.html` থেকে `/InfoJano/site-header.js` request 404 হওয়া দেখা গেছে।
+- [x] Custom-domain root path অনুযায়ী script reference `/site-header.js` করা হয়েছে।
+- Commit: `05b8a9ae462b5e3e979871e09504b431d876740c`।
+- [ ] Latest Browser Regression-এ page-এর subresource 404 আর হচ্ছে না—এটি যাচাই বাকি।
+- এই পেজের content, hero/header layout বা shared navigation বদলানো হয়নি; শুধু ভুল script URL ঠিক করা হয়েছে।
