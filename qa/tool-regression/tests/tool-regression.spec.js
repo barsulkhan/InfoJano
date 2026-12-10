@@ -735,3 +735,46 @@ test.describe('Scanner and PDF extraction end-to-end', () => {
     expect(pageCount).toBe(1);
   });
 });
+
+
+test.describe('Document Studio export workflows', () => {
+  test('exports valid PNG and JPEG page images', async ({ page }) => {
+    await page.addInitScript(() => {
+      window.html2canvas = async () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 24;
+        canvas.height = 16;
+        const context = canvas.getContext('2d');
+        context.fillStyle = '#ffffff';
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        return canvas;
+      };
+    });
+    await page.goto('/document-studio.html');
+    await page.locator('#editArea .doc-page').first().fill('Export verification');
+    for (const item of [
+      { button: '#pngBtn', name: /infojano-document-page-1\.png$/, signature: '\x89PNG\r\n\x1a\n' },
+      { button: '#jpgBtn', name: /infojano-document-page-1\.jpg$/, signature: '\xff\xd8\xff' }
+    ]) {
+      const downloadPromise = page.waitForEvent('download');
+      await page.locator(item.button).click();
+      const download = await downloadPromise;
+      expect(download.suggestedFilename()).toMatch(item.name);
+      const bytes = await downloadedBytes(download);
+      expect(bytes.subarray(0, item.signature.length).equals(Buffer.from(item.signature, 'binary'))).toBe(true);
+    }
+    await expect(page.locator('#status')).toContainText('Image export complete');
+  });
+
+  test('opens the browser print flow for PDF saving', async ({ page }) => {
+    await page.addInitScript(() => {
+      window.__printCalls = 0;
+      window.print = () => { window.__printCalls += 1; };
+    });
+    await page.goto('/document-studio.html');
+    await page.locator('#pdfBtn').click();
+    await expect(page.locator('#status')).toContainText('Select Save as PDF');
+    await expect.poll(() => page.evaluate(() => window.__printCalls)).toBe(1);
+    await expect(page.locator('style').last()).toContainText('@page{size: A4 portrait;margin:0}');
+  });
+});
