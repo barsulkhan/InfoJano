@@ -58,3 +58,5 @@ The suite serves the repository root on port 4174 and runs on Chromium desktop a
 - Number to Words: numeric input conversion.
 - Date Difference: known date-pair calculation.
 - Work Hours: default shift and unpaid-break summary.
+
+- CI now syntax-checks inline JavaScript blocks across all root HTML pages before running browser tests. This is intended to catch parser-breaking script-tag mistakes, including accidental `</script>` termination.
