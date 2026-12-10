@@ -355,3 +355,5 @@ Section 10-এর প্রথম সংশোধনের পর targeted struc
 - Adjusted the static syntax scanner to recurse through nested HTML files as well as root pages, so the archived HTML file under `backups/` is included too. The route smoke test already includes every tracked HTML path.
 
 - Added EMI Calculator regression coverage for a zero-interest monthly loan and invalid loan amount handling.
+
+- Added Loan Interest Calculator regression coverage for simple-interest arithmetic and negative-principal validation.
