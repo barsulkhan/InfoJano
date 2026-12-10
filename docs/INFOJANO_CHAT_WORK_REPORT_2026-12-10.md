@@ -360,7 +360,7 @@ Draft PR #423-এ সংরক্ষিত। নতুন test-এর pass/fail
 3. https://infojano.com/time-calculator.html
 4. https://infojano.com/age-in-days-calculator.html
 
-এই URL-গুলো Google crawl করেছে, robots access allowed এবং page fetch successful; কিন্তু এখনো index করেনি। `age-in-days-calculator.html`-এর declared canonical GitHub Pages URL, তাই canonical setup-ও ঠিক করা দরকার।
+এই URL-গুলো Google crawl করেছে, robots access allowed এবং page fetch successful; কিন্তু এখনো index করেনি। `age-in-days-calculator.html`-এর পুরোনো Search Console record-এ declared canonical GitHub Pages URL দেখাচ্ছে; কিন্তু বর্তমান `main` ও QA branch source-এ self-canonical `https://infojano.com/age-in-days-calculator.html` সঠিক আছে। Google-এর last crawl 2026-11-11, তাই inspection record stale হতে পারে; নতুন crawl-এর পর পুনরায় যাচাই করতে হবে।
 
 ### B. URL is unknown to Google (৪টি)
 1. https://infojano.com/pdf-to-jpg.html
@@ -397,3 +397,28 @@ Draft PR #423-এ সংরক্ষিত। নতুন test-এর pass/fail
 5. কোনো page delete/redirect/noindex করার সিদ্ধান্ত প্রমাণ ছাড়া নেওয়া যাবে না।
 
 **গুরুত্বপূর্ণ:** এই audit-এ Search Console-এ কোনো URL indexing request পাঠানো হয়নি এবং website-এ কোনো পরিবর্তন করা হয়নি। এটি read-only inspection। Sitemap-এর ৭৯টি URL-ই পরীক্ষা করা হয়েছে; sitemap-এর বাইরে থাকা URL এই গণনায় নেই।
+
+
+## ১৭. Follow-up indexing verification এবং CI completion — ১০ ডিসেম্বর ২০২৬
+
+### Google Search Console follow-up
+আগের অডিটের ২০টি non-indexed / canonical-conflict URL আবার `sc-domain:infojano.com` property-তে inspect করা হয়েছে। এটি বিদ্যমান Search Console record পড়েছে; কোনো live crawl বা indexing request পাঠায়নি।
+
+- ৪টি Crawled — currently not indexed: একই status বহাল। সবগুলোর robots ALLOWED এবং page fetch SUCCESSFUL; Google-এর last crawl ১১–১৩ নভেম্বর ২০২৬।
+- ৪টি URL is unknown to Google: একই status বহাল; crawl/canonical record নেই।
+- ১২টি Duplicate — Google chose different canonical than user: একই status বহাল। Google এখনও `barsulkhan.github.io/InfoJano/...` canonical বেছে নিচ্ছে, user canonical `https://infojano.com/...`।
+- ১২টি duplicate URL-এর বর্তমান QA source-এ self-canonical `https://infojano.com/<path>` নিশ্চিত করা হয়েছে।
+- `age-in-days-calculator.html`-এর current `main` ও QA source-এ canonical `https://infojano.com/age-in-days-calculator.html`; পুরোনো GSC record-এ GitHub Pages canonical দেখায় এবং last crawl 2026-11-11। তাই source correction ইতিমধ্যে আছে; নতুন crawl না হওয়া পর্যন্ত status stale হতে পারে।
+- `CNAME` ফাইল `main` এবং QA branch—দুটিতেই `infojano.com`; `robots.txt` sitemap-কে `https://infojano.com/sitemap.xml` নির্দেশ করে। Sitemap-এ ৭৯টি custom-domain URL আছে।
+- ৪টি Unknown URL-এর বর্তমান source-এ self-canonical ও index,follow (Photo Print Studio-তে robots meta অনুপস্থিত, কিন্তু noindex নেই) পাওয়া গেছে। sitemap-এ চারটিই আছে।
+- এই evidence দেখে নতুন করে canonical tag বদলানো হয়নি। একই canonical আবার লিখলে সমস্যা সমাধানের প্রমাণ নেই; পরবর্তী ধাপ হলো পুরোনো GitHub Pages URL-এর actual HTTP redirect/host response এবং Search Console property context যাচাই।
+
+### CI completion status
+১০ ডিসেম্বরের CI runs সম্পন্ন হয়েছে:
+- Browser Regression: **SUCCESS** — inline JS syntax gate ও Chromium desktop/mobile tool regression job pass।
+- APK Build: **SUCCESS** — APK matrix validation, ২৩টি APK build, package-count check এবং artifact upload pass; release publish step skipped।
+- Global Footer QA: **SUCCESS** — shared footer coverage এবং privacy entry-point validation pass।
+- Manual Android device install এখনও করা হয়নি।
+
+### বর্তমান সিদ্ধান্ত
+কোনো নতুন live website file পরিবর্তন বা Search Console indexing request এই follow-up-এ করা হয়নি। Canonical source ইতিমধ্যে সঠিক থাকায় evidence ছাড়া bulk edit/redirect/noindex করা হয়নি। পরবর্তী কাজ: Google-selected GitHub Pages canonical URL-এর HTTP redirect/response chain যাচাই; তারপর প্রয়োজনীয় হলে domain-level consolidation plan করা। PR #423 draft ও unmerged থাকবে; merge/deploy করা হয়নি।
