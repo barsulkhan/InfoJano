@@ -610,3 +610,38 @@ Reviewed the page title, meta description, canonical, H1–H3 outline and visibl
 
 ### Next action
 - Check PR #423's latest head and fresh Browser Regression/APK/Global Footer workflow results. If workflows are not automatically triggered, rerun the failed regression job after confirming the new commit is the PR head. Then continue Document Studio exports and real barcode sample decoding.
+
+## ২৬. অতিরিক্ত QA ও কাজের পরিষ্কার মার্কিং — ১০ ডিসেম্বর ২০২৬
+
+### এই ধাপে সম্পন্ন করা পরিবর্তন
+- [x] Document Studio image-export engine (html2canvas CDN) লোড না হলে user-facing error দেখায় এবং PNG export button আবার enabled হয়—এমন failure-path regression test যোগ।
+- [x] QR Scanner-এ browser camera API অনুপস্থিত থাকলে সঠিক error message এবং স্বাভাবিক Start/Stop control state থাকে—এমন test যোগ।
+- [x] QR Scanner camera session চালু হওয়ার পর Stop চাপলে camera control stop হয় এবং Start/Stop controls স্বাভাবিক অবস্থায় ফেরে—এমন lifecycle test যোগ।
+- [x] আগের ধাপের Image Compressor corrupt-image visibility fix এবং PDF Page Extractor test selector/message correction branch-এ সংরক্ষিত আছে; এগুলো নতুন করে করা হয়নি।
+- [x] এই ধাপের test commit: `a5a7aaf6d89bc5e14d898e877a625b504ff6bbdd`।
+
+### এখনকার অবস্থা — CI ফল না আসা পর্যন্ত PASS নয়
+- [ ] নতুন QR camera lifecycle ও Document Studio CDN failure test-এর Browser Regression CI result যাচাই।
+- [ ] Image Compressor runtime fix এবং PDF Page Extractor correction-এর নতুন CI confirmation।
+- [ ] APK Build এবং Global Footer QA—নতুন PR head-এর workflow ফল যাচাই।
+
+### বাকি কাজ — এগুলো এখনো সম্পন্ন নয়
+- [ ] বাস্তব Code 128 / EAN / UPC barcode image দিয়ে ZXing decoder-এর genuine end-to-end recognition পরীক্ষা; stub-only test যথেষ্ট নয়।
+- [ ] Document Studio PDF-এর প্রকৃত Save as PDF output file খুলে page count, text এবং file validity পরীক্ষা।
+- [ ] Document Studio PNG/JPEG-এর বাস্তব html2canvas rendering পরীক্ষা; বর্তমান signature test stubbed canvas ব্যবহার করে।
+- [ ] PDF Page Extractor: একাধিক page/range, invalid range variants, corrupt/encrypted PDF এবং download error cases।
+- [ ] Image Compressor: large image, unsupported type, target-size success/failure, output dimensions ও download যাচাই।
+- [ ] QR Scanner: real camera device test, camera restart, visibility/pagehide cleanup এবং বাস্তব QR camera scan।
+- [ ] Social QR: platform-specific invalid URL validation ও একাধিক profile/hub output আরও যাচাই।
+- [ ] বাকি InfoJano tool-গুলোর feature-specific boundary, rounding, empty/invalid input এবং mobile interaction coverage।
+- [ ] ২৩টি APK Android device-এ install ও launch করে হাতে যাচাই।
+
+### শুধু ব্যবহারকারীর হাতে করতে হবে
+- [ ] Google Search Console-এ ২০টি URL-এর জন্য URL Inspection → Test Live URL → উপযুক্ত হলে Request indexing। এই integration Google-এর Request indexing বোতাম চালাতে পারে না।
+- [ ] Indexing request পাঠালে তবেই রিপোর্টে URL-কে `SUBMITTED — PENDING` করা হবে; Google indexed + custom-domain canonical নিশ্চিত না হওয়া পর্যন্ত `INDEXED` নয়।
+- [ ] ২৩টি APK বাস্তব Android device-এ install/launch test।
+- [ ] PR #423 merge এবং production deployment—শুধু আলাদা স্পষ্ট অনুমতি পেলে।
+
+### সুরক্ষা
+- Homepage Header/Hero/Navigation এবং protected ID Card / Print / Crop workflow স্পর্শ করা হয়নি।
+- PR #423 draft/open/unmerged থাকবে; কোনো production deployment বা Google indexing request এই ধাপে করা হয়নি।
