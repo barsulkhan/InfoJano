@@ -359,3 +359,5 @@ Section 10-এর প্রথম সংশোধনের পর targeted struc
 - Added Loan Interest Calculator regression coverage for simple-interest arithmetic and negative-principal validation.
 
 - Optimized the 118-route smoke test to use Playwright HTTP requests rather than navigating every page in a browser. It still checks each response and HTML title, while avoiding external script/resource loading and excessive runtime.
+
+- Added conversion-tool regression tests: Image to PDF verifies a valid downloadable PDF is produced; PDF to JPG verifies conversion and ZIP controls stay disabled before a PDF is selected.
