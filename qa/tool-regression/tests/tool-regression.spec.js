@@ -561,3 +561,64 @@ test('all published HTML routes return a document with a page title', async ({ p
   }
   expect(failures, failures.join('\\n')).toEqual([]);
 });
+
+
+test.describe('Everyday utility calculators', () => {
+  test('converts metres to kilometres and validates numeric input', async ({ page }) => {
+    await page.goto('/unit-converter.html');
+    await page.locator('#category').selectOption('length');
+    await page.locator('#value').fill('1500');
+    await page.getByRole('button', { name: 'Convert' }).click();
+    await expect(page.locator('#result')).toContainText('1.5 Kilometre');
+    await page.locator('#value').fill('not-a-number');
+    await page.getByRole('button', { name: 'Convert' }).click();
+    await expect(page.locator('#result')).toContainText('Please enter a valid number');
+  });
+
+  test('calculates a tip and per-person split', async ({ page }) => {
+    await page.goto('/tip-calculator.html');
+    await page.locator('#bill').fill('1000');
+    await page.locator('#tip').fill('10');
+    await page.locator('#people').fill('2');
+    await page.locator('#calculateTip').click();
+    await expect(page.locator('#result')).toContainText('₹550');
+  });
+
+  test('counts words, characters and paragraphs from entered text', async ({ page }) => {
+    await page.goto('/text-counter.html');
+    await page.locator('#text').fill('Hello world.\n\nInfoJano tools!');
+    await expect(page.locator('#words')).toHaveText('4');
+    await expect(page.locator('#chars')).toHaveText('29');
+    await expect(page.locator('#paragraphs')).toHaveText('2');
+  });
+
+  test('calculates overnight time difference and subtracts break time', async ({ page }) => {
+    await page.goto('/time-calculator.html');
+    await page.locator('#start').fill('22:00');
+    await page.locator('#end').fill('06:00');
+    await page.locator('#break-duration').fill('30');
+    await page.locator('#calculate-time-btn').click();
+    await expect(page.locator('#result')).toContainText('7h 30m');
+  });
+
+  test('converts an entered number to words', async ({ page }) => {
+    await page.goto('/number-to-words.html');
+    await page.locator('#nw-num').fill('125');
+    await expect(page.locator('#nw-output')).toContainText(/one hundred|one hundred and twenty five/i);
+  });
+
+  test('calculates date difference for a known date pair', async ({ page }) => {
+    await page.goto('/date-difference.html');
+    await page.locator('#startText').fill('01-01-2026');
+    await page.locator('#endText').fill('11-01-2026');
+    await page.locator('#ij-calculate-reference').click({timeout:1000}).catch(()=>{});
+    await page.locator('button').filter({hasText:'Calculate Difference'}).click();
+    await expect(page.locator('#result')).toContainText('10 days');
+  });
+
+  test('calculates a default work shift with an unpaid break', async ({ page }) => {
+    await page.goto('/work-hours-calculator.html');
+    await expect(page.locator('#net-total')).toContainText('7h 30m');
+    await expect(page.locator('#message')).toContainText('valid shift');
+  });
+});
