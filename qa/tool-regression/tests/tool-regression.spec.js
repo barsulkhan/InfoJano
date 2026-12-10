@@ -638,3 +638,19 @@ test.describe('EMI Calculator', () => {
     await expect(page.locator('#emi-error')).toContainText('Enter a valid loan amount');
   });
 });
+
+
+test.describe('Loan Interest Calculator', () => {
+  test('calculates simple interest and rejects negative principal', async ({ page }) => {
+    await page.goto('/loan-interest.html');
+    await page.locator('#principal').fill('100000');
+    await page.locator('#rate').fill('12');
+    await page.locator('#years').fill('2');
+    await page.locator('#calculate-button').click();
+    await expect(page.locator('#interest-result')).toContainText('24,000');
+    await expect(page.locator('#total-result')).toContainText('1,24,000');
+    await page.locator('#principal').fill('-1');
+    await page.locator('#calculate-button').click();
+    await expect(page.locator('#result-status')).toContainText('valid non-negative values');
+  });
+});
