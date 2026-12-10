@@ -782,9 +782,8 @@ test.describe('PDF and document conversion tools', () => {
     });
     await expect(page.locator('.page-card')).toHaveCount(1);
     await page.locator('#range').fill('2');
-    await page.locator('#range').dispatchEvent('input');
-    await expect(page.locator('#convert')).toBeDisabled();
-    await expect(page.locator('#status')).toContainText('Page range must be between 1 and 1.');
+    await expect(page.locator('#extract')).toBeDisabled();
+    await expect(page.locator('#status')).toContainText('Page numbers must be between 1 and 1.');
   });
 });
 
