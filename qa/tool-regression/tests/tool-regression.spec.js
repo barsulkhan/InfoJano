@@ -621,3 +621,20 @@ test.describe('Everyday utility calculators', () => {
     await expect(page.locator('#message')).toContainText('valid shift');
   });
 });
+
+
+test.describe('EMI Calculator', () => {
+  test('calculates zero-interest monthly instalments and validates loan amount', async ({ page }) => {
+    await page.goto('/emi.html');
+    await page.locator('#amount').fill('120000');
+    await page.locator('#rate').fill('0');
+    await page.locator('#tenure').fill('12');
+    await page.locator('#tenureUnit').selectOption('months');
+    await page.locator('#calculateBtn').click();
+    await expect(page.locator('#emiValue')).toContainText('10,000');
+    await expect(page.locator('#monthsValue')).toContainText('12 Months');
+    await page.locator('#amount').fill('0');
+    await page.locator('#calculateBtn').click();
+    await expect(page.locator('#emi-error')).toContainText('Enter a valid loan amount');
+  });
+});
