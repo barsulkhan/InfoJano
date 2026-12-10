@@ -248,7 +248,9 @@ Failure-এর কারণ:
 - [DONE] Add website route smoke coverage (117 website pages; Search Console verification file excluded).
 - [DONE] Add GST, Savings, Unit Converter, Tip, Text Counter, Time, Number-to-Words, Date Difference, Work Hours, EMI, Loan Interest feature tests.
 - [DONE] Add Image Compressor, Image-to-PDF, PDF-to-JPG, PDF Page Extractor and QR Scanner test coverage.
-- [DONE] Add PDF-to-JPG selected-page end-to-end export test (JPG signature and 200 × 200 pixel dimensions) plus out-of-range page validation; CI is running for these new tests.
+- [DONE] Add PDF-to-JPG selected-page end-to-end export test (JPG signature and 200 × 200 pixel dimensions) plus out-of-range page validation; latest CI is running.
+- [DONE] Add Image to PDF multi-image test and parse the generated PDF to verify it contains exactly two pages; latest CI is running.
+- [DONE] Add Image Compressor validation tests for non-image and corrupt-image uploads, including preview/download hidden state; latest CI is running.
 - [DONE] Add Social QR and Barcode Scanner landing-page coverage.
 - [DONE] Fix Document Studio editable HTML export script-breaking defect.
 - [DONE] Add Document Studio Add Page, Zoom, HTML export and PNG/JPEG download test coverage.
@@ -308,3 +310,20 @@ Failure-এর কারণ:
 - Global Footer QA: https://github.com/barsulkhan/InfoJano/actions/runs/48605569122 — success
 
 **পরবর্তী নিয়ম:** Document Studio PDF print-flow-এর বর্তমান CI শেষ না হওয়া পর্যন্ত তার assertion/product code-এ আর পরিবর্তন নয়। অন্য টুলের test coverage চালানো যাবে; শেষ পর্যায়ে পুরো CI একবারে যাচাই করতে হবে।
+
+
+## ১৪. Image/PDF utilities — অতিরিক্ত edge ও multi-file QA (১০ ডিসেম্বর ২০২৬)
+
+Document Studio PDF print-flow-এর pending CI-তে আর কোনো পরিবর্তন না করে অন্য utility-র কাজ চালানো হয়েছে।
+
+নতুন automated checks:
+- Image to PDF: দুইটি image একসঙ্গে upload, preview card count, PDF download, PDFLib দিয়ে output parse করে ঠিক ২টি page আছে কি না যাচাই।
+- Image Compressor: text/non-image file upload করলে স্পষ্ট rejection message; corrupt PNG দিলে preview load না হওয়া, “Could not open this image” message এবং download link hidden থাকা যাচাই।
+- PDF to JPG selected-page export ও invalid-range test আগের section-এ নথিভুক্ত আছে।
+
+পরিবর্তনগুলো Draft PR #423 branch-এ রাখা হয়েছে:
+- Test commit: `2b6565d38c47062e2d16c3137ee0d32614935c37`
+- QA README update commit: `f21249bf33a789a57dc5dfbad66acaa1a23b542b`
+- PR: https://github.com/barsulkhan/InfoJano/pull/423
+
+এই নতুন test-গুলোর CI ফলাফল এখনো যাচাই করা হয়নি। পরবর্তী ধাপে সর্বশেষ branch head-এর Browser Regression, APK Build এবং Global Footer QA run status দেখে final result ledger-এ লিখতে হবে।
