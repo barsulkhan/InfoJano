@@ -258,3 +258,152 @@ test.describe('Image Resizer — remaining core features', () => {
     await expect(page.locator('#status')).toContainText('larger than 10 MB');
   });
 });
+
+
+function tinyPng() {
+  const png = new PNG({ width: 4, height: 2 });
+  for (let i = 0; i < png.width * png.height; i++) png.data.set([80 + i * 10, 130, 190, 255], i * 4);
+  return PNG.sync.write(png);
+}
+
+test.describe('GST Calculator', () => {
+  test('calculates GST on an exclusive price and separates an inclusive total', async ({ page }) => {
+    await page.goto('/gst-calculator.html');
+    await page.locator('#price').fill('1000');
+    await page.locator('#rate').selectOption('18');
+    await page.locator('button[onclick="calculateGST()"]').click();
+    await expect(page.locator('#result')).toContainText('₹180.00');
+    await expect(page.locator('#result')).toContainText('₹1,180.00');
+
+    await page.locator('#gstMode').selectOption('inclusive');
+    await page.locator('#gstMode').dispatchEvent('change');
+    await page.locator('#price').fill('1180');
+    await page.locator('button[onclick="calculateGST()"]').click();
+    await expect(page.locator('#result')).toContainText('₹1,000.00');
+    await expect(page.locator('#result')).toContainText('₹180.00');
+  });
+
+  test('rejects a negative price', async ({ page }) => {
+    await page.goto('/gst-calculator.html');
+    await page.locator('#price').fill('-1');
+    await page.locator('button[onclick="calculateGST()"]').click();
+    await expect(page.locator('#result')).toContainText('valid non-negative price');
+  });
+});
+
+test.describe('Savings Calculator', () => {
+  test('calculates contributions with zero assumed return', async ({ page }) => {
+    await page.goto('/savings.html');
+    await page.locator('#start').fill('500');
+    await page.locator('#monthly').fill('100');
+    await page.locator('#rate').fill('0');
+    await page.locator('#months').fill('12');
+    await page.locator('button[onclick="calculate()"]').click();
+    await expect(page.locator('#result')).toContainText('₹1,700.00');
+    await expect(page.locator('#result')).toContainText('₹1,700.00');
+  });
+
+  test('rejects a duration outside the supported whole-month range', async ({ page }) => {
+    await page.goto('/savings.html');
+    await page.locator('#start').fill('0');
+    await page.locator('#monthly').fill('100');
+    await page.locator('#rate').fill('5');
+    await page.locator('#months').fill('0');
+    await page.locator('button[onclick="calculate()"]').click();
+    await expect(page.locator('#result')).toContainText('1–1200 whole months');
+  });
+});
+
+test.describe('Image Compressor', () => {
+  test('loads a supported image and exports a resized compressed image', async ({ page }) => {
+    await page.goto('/image-compressor.html');
+    await page.locator('#file').setInputFiles({ name: 'qa-image.png', mimeType: 'image/png', buffer: tinyPng() });
+    await expect(page.locator('#preview')).toBeVisible();
+    await page.locator('#advancedModeTab').click();
+    await page.locator('#resizeMode').selectOption('pixels');
+    await page.locator('#advancedWidth').fill('20');
+    await page.locator('#advancedHeight').fill('10');
+    await page.locator('#advancedFormat').selectOption('image/png');
+    await page.locator('#compress').click();
+    await expect(page.locator('#download')).toBeVisible();
+    await expect(page.locator('#status')).toContainText('20 × 10 px');
+    const downloadPromise = page.waitForEvent('download');
+    await page.locator('#download').click();
+    const bytes = await downloadedBytes(await downloadPromise);
+    const dimensions = await decodeImageDimensions(page, bytes);
+    expect(dimensions).toEqual({ width: 20, height: 10 });
+  });
+});
+
+test.describe('Document Studio', () => {
+  test('adds a page and updates the page count and preview', async ({ page }) => {
+    await page.goto('/document-studio.html');
+    await expect(page.locator('#editArea .doc-page')).toHaveCount(1);
+    await page.locator('#editArea .doc-page').first().fill('InfoJano QA document');
+    await page.locator('#addPageBtn').click();
+    await expect(page.locator('#editArea .doc-page')).toHaveCount(2);
+    await expect(page.locator('#pageCount')).toContainText('2');
+    await expect(page.locator('#previewStack')).toContainText('InfoJano QA document');
+  });
+
+  test('changes page settings and zoom without losing document content', async ({ page }) => {
+    await page.goto('/document-studio.html');
+    await page.locator('#editArea .doc-page').first().fill('Keep this text');
+    await page.locator('#orientation').selectOption('landscape');
+    await page.locator('#zoomIn').click();
+    await expect(page.locator('#zoomLabel')).toContainText('110%');
+    await expect(page.locator('#previewStack')).toContainText('Keep this text');
+  });
+});
+
+test.describe('QR Scanner', () => {
+  test('previews an uploaded image and keeps the result actions disabled until a code is read', async ({ page }) => {
+    await page.goto('/qr-scanner.html');
+    await page.locator('#file').setInputFiles({ name: 'qa-image.png', mimeType: 'image/png', buffer: tinyPng() });
+    await expect(page.locator('#preview')).toBeVisible();
+    await expect(page.locator('#image-status')).toContainText('Image ready');
+    await expect(page.locator('#copy')).toBeDisabled();
+    await expect(page.locator('#make')).toBeDisabled();
+  });
+});
+
+test.describe('Social QR Maker', () => {
+  test('normalizes valid profile usernames and rejects a URL from another platform', async ({ page }) => {
+    await page.goto('/social-qr-maker.html');
+    const result = await page.evaluate(() => {
+      const valid = window.ijNormalizeSocialProfileUrl('instagram', '@infojano');
+      let invalidRejected = false;
+      try { window.ijNormalizeSocialProfileUrl('instagram', 'https://example.com/profile'); }
+      catch (error) { invalidRejected = true; }
+      return { valid, invalidRejected };
+    });
+    expect(result.valid).toBe('https://www.instagram.com/infojano');
+    expect(result.invalidRejected).toBe(true);
+  });
+
+  test('requires profile data before generating a social QR', async ({ page }) => {
+    await page.goto('/social-qr-maker.html');
+    await page.locator('#social-platform').selectOption('instagram');
+    await page.locator('#social-build-button').click();
+    await expect(page.locator('#social-status')).toContainText('Enter a username, phone number or profile link');
+  });
+});
+
+test.describe('PDF Page Extractor', () => {
+  test('shows the selection controls and starts with extraction disabled', async ({ page }) => {
+    await page.goto('/extract-pdf-pages.html');
+    await expect(page.locator('#file')).toBeVisible();
+    await expect(page.locator('#range')).toBeVisible();
+    await expect(page.locator('#extract')).toBeDisabled();
+    await expect(page.locator('#downloads')).toContainText('Your extracted PDF will appear here');
+  });
+});
+
+test.describe('Barcode Scanner landing page', () => {
+  test('explains scan limitations and exposes scanner and QR tool routes', async ({ page }) => {
+    await page.goto('/barcode-scanner-online.html');
+    await expect(page.getByRole('heading', { name: /Free Online Barcode Scanner/i })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Open Barcode Scanner/i })).toHaveAttribute('href', 'qr-scanner.html');
+    await expect(page.locator('main')).toContainText('Support also depends on the browser');
+  });
+});
