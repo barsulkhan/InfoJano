@@ -346,6 +346,20 @@ test.describe('Document Studio', () => {
     await expect(page.locator('#previewStack')).toContainText('InfoJano QA document');
   });
 
+
+  test('downloads editable HTML with a valid script closing tag', async ({ page }) => {
+    await page.goto('/document-studio.html');
+    const downloadPromise = page.waitForEvent('download');
+    await page.locator('#downloadHtmlBtn').click();
+    const download = await downloadPromise;
+    const stream = await download.createReadStream();
+    const chunks = [];
+    for await (const chunk of stream) chunks.push(chunk);
+    const html = Buffer.concat(chunks).toString('utf8');
+    expect(html).toContain('<script src="site-header.js" defer></script>');
+    expect(html).toContain('</body></html>');
+  });
+
   test('changes page settings and zoom without losing document content', async ({ page }) => {
     await page.goto('/document-studio.html');
     await page.locator('#editArea .doc-page').first().fill('Keep this text');
