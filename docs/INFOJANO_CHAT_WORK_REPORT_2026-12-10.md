@@ -688,3 +688,9 @@ Reviewed the page title, meta description, canonical, H1–H3 outline and visibl
 - Commit: `05b8a9ae462b5e3e979871e09504b431d876740c`।
 - [ ] Latest Browser Regression-এ page-এর subresource 404 আর হচ্ছে না—এটি যাচাই বাকি।
 - এই পেজের content, hero/header layout বা shared navigation বদলানো হয়নি; শুধু ভুল script URL ঠিক করা হয়েছে।
+
+## ৩০. QR camera lifecycle test isolation — ১০ ডিসেম্বর ২০২৬
+
+- [x] QR camera start/stop test-এ ZXing CDN script যেন test stub overwrite না করে, তাই CDN request Playwright route দিয়ে deterministic stub-এ intercept করা হয়েছে।
+- Commit: `e8bc1d4f4663721dd97800004d331fab2e7da9b7`।
+- [ ] Latest Browser Regression-এ test pass নিশ্চিত করা বাকি।
