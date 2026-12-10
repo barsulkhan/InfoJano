@@ -753,6 +753,7 @@ test.describe('PDF and document conversion tools', () => {
     });
     await expect(page.locator('.page-card')).toHaveCount(2);
     await page.locator('#range').fill('2');
+    await page.locator('#range').press('Tab');
     await page.locator('#dpi').selectOption('72');
     await page.locator('#format').selectOption('jpeg');
     await page.locator('#convert').click();
@@ -782,6 +783,7 @@ test.describe('PDF and document conversion tools', () => {
     });
     await expect(page.locator('.page-card')).toHaveCount(1);
     await page.locator('#range').fill('2');
+    await page.locator('#range').press('Tab');
     await expect(page.locator('#extract')).toBeDisabled();
     await expect(page.locator('#status')).toContainText('Page numbers must be between 1 and 1.');
   });
@@ -823,6 +825,7 @@ test.describe('Scanner and PDF extraction end-to-end', () => {
     });
     await expect(page.locator('.page-card')).toHaveCount(2);
     await page.locator('#range').fill('2');
+    await page.locator('#range').press('Tab');
     await expect(page.locator('#extract')).toBeEnabled();
     await page.locator('#extract').click();
     await expect(page.locator('#downloads a')).toBeVisible();
@@ -1010,7 +1013,7 @@ test.describe('PDF Page Extractor additional edge cases', () => {
     });
     await expect(page.locator('.page-card')).toHaveCount(3);
     await page.locator('#range').fill('1-2');
-    await page.locator('#range').dispatchEvent('change');
+    await page.locator('#range').press('Tab');
     await expect(page.locator('#extract')).toBeEnabled();
     await page.locator('#extract').click();
     await expect(page.locator('#downloads a')).toBeVisible();
@@ -1042,10 +1045,10 @@ test.describe('PDF Page Extractor additional edge cases', () => {
       buffer: Buffer.from(pdfBytes)
     });
     await page.locator('#range').fill('1-x');
-    await page.locator('#range').dispatchEvent('change');
+    await page.locator('#range').press('Tab');
     await expect(page.locator('#status')).toContainText('Enter pages like 1-3, 6, 9-11');
     await page.locator('#range').fill('3');
-    await page.locator('#range').dispatchEvent('change');
+    await page.locator('#range').press('Tab');
     await expect(page.locator('#status')).toContainText('Page numbers must be between 1 and 2');
     await expect(page.locator('#extract')).toBeDisabled();
   });
