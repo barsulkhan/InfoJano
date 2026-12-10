@@ -1047,7 +1047,7 @@ test.describe('PDF Page Extractor additional edge cases', () => {
     await page.locator('#range').fill('3');
     await page.locator('#range').dispatchEvent('change');
     await expect(page.locator('#status')).toContainText('Page numbers must be between 1 and 2');
-    await expect(page.locator('#extract')).toBeEnabled();
+    await expect(page.locator('#extract')).toBeDisabled();
   });
 });
 
