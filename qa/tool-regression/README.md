@@ -47,7 +47,7 @@ The suite serves the repository root on port 4174 and runs on Chromium desktop a
 
 
 ### All-page route smoke check
-- The browser suite requests every HTML file tracked in the repository (118 routes at the time this suite was added) and verifies a successful HTTP response and non-empty document title without loading each page's external resources.
+- The browser suite requests all 117 website HTML pages at the time this suite was added, excluding the Google Search Console ownership-verification file and verifies a successful HTTP response and non-empty document title without loading each page's external resources.
 - This route smoke check is not a substitute for feature-level tests; tool-specific calculations, uploads, exports, camera behavior and print/crop workflows need dedicated tests where appropriate.
 
 ### Additional calculator coverage
