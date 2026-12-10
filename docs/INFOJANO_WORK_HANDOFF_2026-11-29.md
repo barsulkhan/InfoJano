@@ -323,3 +323,14 @@ Section 10-এর প্রথম সংশোধনের পর targeted struc
 - APK build run `46289543918`: success; APK package-count verification and artifact upload passed. Release publishing was skipped (no release published).
 - Artifact `InfoJano-Tool-APKs`, ID `15321557762`, size 987,951 bytes, expires 2026-12-29T17:30:24Z. Artifact belongs to code head `838d45685336ae2f134c49997f04acf04ef404db`; later commits only update handoff documentation and PR description.
 - No production release, merge, website deploy or AdSense submission.
+
+
+### 2026-12-10 — Approved 13-page content follow-up (in progress)
+- Requested: continue improving practical content across the previously approved 13 existing InfoJano HTML pages; avoid artificial keyword/hashtag stuffing or arbitrary word-count padding.
+- Scope confirmed from merged PR #400: `image-compressor.html`, `image-resizer.html`, `qr-choice.html`, `unit-converter.html`, `discount-pt-br.html`, `document-studio.html`, `savings.html`, `image-to-pdf.html`, `qr-scanner.html`, `social-qr-maker.html`, `extract-pdf-pages.html`, `barcode-scanner-online.html`, `gst-calculator.html`.
+- Inspected: current source and visible-content volume for all 13 approved files. Prior batch PR #400 is merged; no new work was done to homepage, Number-to-Words satellite pages, privacy policy or protected studio workflows in this follow-up.
+- Changed: text-only additions to `qr-scanner.html` (camera/image troubleshooting, result-type guidance); `unit-converter.html` (clarified supported categories and removed unsupported area/volume example because current selector/code supports only length, weight/mass and temperature); `discount-pt-br.html` (Brazilian-real worked examples and input/fee limitations).
+- Tests: re-fetched all three changed files from the work branch; added sections present; CSS and JavaScript opening/closing tag counts remain balanced. Source-level checks only; browser interaction tests not run.
+- PR/commit: follow-up branch `content/approved-13-page-followup-2026-12-10`; commits include `29d0bc4`, `600595f`, `9e86bb8`; PR pending creation at time of this log update.
+- Still pending: continue reviewing the remaining approved pages for evidence-based content gaps; browser QA; PR review. No merge, deployment, sitemap, metadata, title, hero, header, navigation, CSS, JS, calculator logic, configuration, crop/print workflow or AdSense setting changed.
+- Next step: complete a small content-only batch on the next approved pages after source/logic verification; maintain page-specific usefulness and avoid keyword stuffing.
