@@ -53,6 +53,18 @@ main .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;m
 <p>Scanning is a decoding step, not a security certification. InfoJano displays the decoded result so you can make your own decision before opening it.</p>
 </section>
 
+<section class="card">
+<h2>Troubleshooting camera and image scans</h2>
+<p>If the camera does not start, first check that you opened the page over HTTPS and that the browser supports camera access. When the permission prompt appears, allow access only if you want to use the camera. If you previously blocked permission, open the browser's site settings for InfoJano and change the camera permission, then reload the page. Close other apps or browser tabs that may already be using the camera.</p>
+<p>If the camera starts but does not recognise the code, move the phone slightly farther away, keep the QR code flat and fully inside the camera view, and avoid glare or motion blur. A code that is very small, damaged, folded or printed with low contrast may not decode reliably. You can stop the camera and try a sharper photo instead.</p>
+<p>For an image scan, choose a normal image file that clearly shows the entire QR pattern. Wait for the preview to appear, then tap Read Image. If no result is found, try a higher-resolution image without cropping off the four corner markers. Very large image files may take longer to process or may exceed the memory available to the browser.</p>
+<p>The scanner stops the camera when you stop it, leave the page or switch away from the tab. If scanning fails, the status message below the camera or image control explains the next step. The tool cannot repair a damaged QR code or guarantee that every browser and image format will be supported.</p>
+</section>
+<section class="card">
+<h2>What can appear in a QR scan result?</h2>
+<p>A QR code may contain a website address, plain text, contact information, a Wi-Fi connection string or payment-related details. The scanner displays the decoded text; it does not verify the identity of the sender, confirm that a website is genuine or complete a payment. Some codes may contain data that looks unfamiliar or is intended for a particular app.</p>
+<p>If the result is a web address, read the domain carefully before opening it. If it is plain text, check whether it makes sense in the context where you found the code. If it contains payment information, verify the payee and amount independently in your trusted payment application. Never share an OTP, password or banking PIN because a QR code or a page tells you to do so.</p>
+</section>
 </main>
 <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
