@@ -443,3 +443,49 @@ Official references:
 
 ### পরবর্তী execution rule
 প্রতিটি URL-এর জন্য: source fix → live URL test → Search Console stored inspection refresh → Request indexing (যদি live test indexable হয়) → status SUBMITTED — PENDING → পরবর্তী inspection-এ Google canonical ও indexed state যাচাই → কেবল তখন FIXED / INDEXED update।
+
+
+## ১৯. Indexing repair queue — user-operated Google submission — ১০ ডিসেম্বর ২০২৬
+
+ব্যবহারকারীর নির্দেশ অনুযায়ী Google Search Console-এ নিজে Request indexing করবেন। তাই নিচের ২০টি URL-কে আলাদা indexing queue হিসেবে রাখা হলো। এটি submission confirmation নয়; প্রতিটি URL-এর live URL Test পাস করে তারপর ব্যবহারকারী Search Console-এ Request indexing করবেন। Google indexed/canonical status নিশ্চিত না করা পর্যন্ত কোনো URL-কে INDEXED বলা যাবে না।
+
+### Queue A — Crawled, currently not indexed (৪টি)
+- [ ] https://infojano.com/image-compressor.html — technical access/canonical pass; GSC-এর পুরোনো crawl record-এ not indexed।
+- [ ] https://infojano.com/image-resizer.html — technical access/canonical pass; GSC-এর পুরোনো crawl record-এ not indexed।
+- [ ] https://infojano.com/time-calculator.html — technical access/canonical pass; GSC-এর পুরোনো crawl record-এ not indexed।
+- [ ] https://infojano.com/age-in-days-calculator.html — বর্তমান source-এ self-canonical সঠিক; GSC-এর পুরোনো GitHub Pages canonical record recrawl-এ যাচাই প্রয়োজন।
+
+### Queue B — URL unknown to Google (৪টি)
+- [ ] https://infojano.com/pdf-to-jpg.html — live page fetchable; self-canonical ও sitemap entry আছে।
+- [ ] https://infojano.com/photo-print-studio.html — sitemap entry আছে; Search Console crawl record নেই।
+- [ ] https://infojano.com/google-maps-location-qr-code-generator.html — sitemap entry আছে; Search Console crawl record নেই।
+- [ ] https://infojano.com/bmi-health-guide.html — sitemap entry আছে; Search Console crawl record নেই।
+
+### Queue C — Google selected GitHub Pages canonical (১২টি)
+- [ ] https://infojano.com/word-converter.html — Google-selected canonical: https://barsulkhan.github.io/InfoJano/word-converter.html
+- [ ] https://infojano.com/qr-choice.html — Google-selected canonical: https://barsulkhan.github.io/InfoJano/qr-choice.html
+- [ ] https://infojano.com/url-toolkit.html — Google-selected canonical: https://barsulkhan.github.io/InfoJano/url-toolkit.html
+- [ ] https://infojano.com/savings.html — Google-selected canonical: https://barsulkhan.github.io/InfoJano/savings.html
+- [ ] https://infojano.com/resize-image-to-pixels.html — Google-selected canonical: https://barsulkhan.github.io/InfoJano/resize-image-to-pixels.html
+- [ ] https://infojano.com/resize-image-by-percentage.html — Google-selected canonical: https://barsulkhan.github.io/InfoJano/resize-image-by-percentage.html
+- [ ] https://infojano.com/passport-id-photo-resizer.html — Google-selected canonical: https://barsulkhan.github.io/InfoJano/passport-id-photo-resizer.html
+- [ ] https://infojano.com/social-media-image-resizer.html — Google-selected canonical: https://barsulkhan.github.io/InfoJano/social-media-image-resizer.html
+- [ ] https://infojano.com/print-document-image-resizer.html — Google-selected canonical: https://barsulkhan.github.io/InfoJano/print-document-image-resizer.html
+- [ ] https://infojano.com/days-between-dates-calculator.html — Google-selected canonical: https://barsulkhan.github.io/InfoJano/days-between-dates-calculator.html
+- [ ] https://infojano.com/business-days-calculator.html — Google-selected canonical: https://barsulkhan.github.io/InfoJano/business-days-calculator.html
+- [ ] https://infojano.com/date-duration-calculator.html — Google-selected canonical: https://barsulkhan.github.io/InfoJano/date-duration-calculator.html
+
+### Execution labels
+- FIXED / PASS: কেবল source বা live defect সংশোধন এবং পুনরায় পরীক্ষা পাস হলে।
+- READY FOR URL TEST: source-এ self-canonical, sitemap এবং robots যাচাই আছে; এখন Search Console Live Test দরকার।
+- REQUEST INDEXING: Live Test indexable হলে ব্যবহারকারী Search Console UI-তে Request indexing চাপবেন।
+- SUBMITTED — PENDING: ব্যবহারকারী request পাঠানোর পরেই এই label।
+- INDEXED: পরবর্তী Search Console inspection-এ Google indexed এবং custom-domain canonical নিশ্চিত হলেই।
+
+### ১০ ডিসেম্বরের বর্তমান অবস্থা
+- ২০টি URL queue-তে রাখা হয়েছে।
+- এই পর্যালোচনায় ২০টির মধ্যে কোনো নতুন source defect প্রমাণিত হয়নি; তাই কোনো URL-কে FIXED বলা হয়নি।
+- কোনো Google indexing request পাঠানো হয়নি।
+- GitHub Pages host-এর redirect/HTTP response chain এই session-এ যাচাই করা যায়নি; canonical mismatch-গুলো Google recrawl না হওয়া পর্যন্ত pending থাকবে।
+- Homepage Header/Hero, shared navigation, protected ID Card/Print/Crop workflow অপরিবর্তিত থাকবে।
+- PR #423 draft/open/unmerged; merge বা deployment করা হয়নি।
