@@ -353,3 +353,5 @@ Section 10-এর প্রথম সংশোধনের পর targeted struc
 - The new all-page JavaScript syntax gate exposed a second issue in the same Document Studio export string: a literal line break inside a single-quoted JavaScript string. Escaped the line break as `\\n` so the script parses and the downloaded HTML still contains the intended line break. The syntax gate caught this before the browser suite.
 
 - Adjusted the static syntax scanner to recurse through nested HTML files as well as root pages, so the archived HTML file under `backups/` is included too. The route smoke test already includes every tracked HTML path.
+
+- Added EMI Calculator regression coverage for a zero-interest monthly loan and invalid loan amount handling.
