@@ -40,7 +40,7 @@ class InlineScriptParser(HTMLParser):
 def main():
     failures = []
     checked = 0
-    pages = sorted(ROOT.glob("*.html"))
+    pages = sorted(ROOT.rglob("*.html"))
     for page in pages:
         parser = InlineScriptParser()
         parser.feed(page.read_text(encoding="utf-8"))
@@ -60,7 +60,7 @@ def main():
                 )
             if result.returncode:
                 detail = (result.stderr or result.stdout).strip()
-                failures.append(f"{page.name} inline script #{index}: {detail}")
+                failures.append(f"{page.relative_to(ROOT)} inline script #{index}: {detail}")
     print(f"Checked {checked} inline JavaScript blocks across {len(pages)} HTML pages.")
     if failures:
         print("\n".join(failures))
