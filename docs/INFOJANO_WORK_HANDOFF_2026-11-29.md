@@ -323,3 +323,15 @@ Section 10-এর প্রথম সংশোধনের পর targeted struc
 - APK build run `46289543918`: success; APK package-count verification and artifact upload passed. Release publishing was skipped (no release published).
 - Artifact `InfoJano-Tool-APKs`, ID `15321557762`, size 987,951 bytes, expires 2026-12-29T17:30:24Z. Artifact belongs to code head `838d45685336ae2f134c49997f04acf04ef404db`; later commits only update handoff documentation and PR description.
 - No production release, merge, website deploy or AdSense submission.
+
+
+## 2026-12-10 — All-tools functional QA expansion (in progress)
+
+- User explicitly authorized changes to HTML, CSS, JavaScript and calculator logic as needed to fix tools, while preserving Homepage Header/Hero/Navigation and protected Print/Crop workflows. This current approval supersedes the older content-only restriction for this work.
+- Created isolated branch: `qa/all-tools-functional-coverage-2026-12-10` from `main`. No live deployment or merge.
+- Added Playwright regression coverage for GST Calculator, Savings Calculator, Image Compressor, Document Studio, QR Scanner, Social QR Maker, PDF Page Extractor initial state, and Barcode Scanner landing-page routing/limitations. Existing QR Maker, UPI entry, Image Resizer, Percentage and Discount tests remain.
+- Expanded `.github/workflows/tool-regression-browser-tests.yml` path filter from five named HTML pages to `**.html`, so changes to any HTML page trigger this browser suite.
+- Updated `qa/tool-regression/README.md` to describe the expanded scope.
+- Pending: run GitHub Actions, inspect failures and job logs, correct flaky/incorrect tests, then extend QA to remaining tools in batches. Only confirmed product defects will be fixed.
+- Important coverage boundary: the added PDF Extractor test is an initial-state smoke test, not a complete PDF extraction/download test; QR Scanner test covers image preview and pre-decode controls, not camera decode; Barcode Scanner page is a landing-page route/limitations test, not a full barcode decoder test; Document Studio tests do not validate PDF/JPG/PNG export yet.
+- Protected homepage header/hero/navigation and print/crop workflows have not been edited.
