@@ -1054,3 +1054,30 @@ test.describe('PDF Page Extractor additional edge cases', () => {
     await expect(page.locator('#extract')).toBeEnabled();
   });
 });
+
+test.describe('Image Compressor successful output', () => {
+  test('exports an image with the exact advanced pixel dimensions', async ({ page }) => {
+    await page.goto('/image-compressor.html');
+    await page.locator('#file').setInputFiles({
+      name: 'dimensions-source.png',
+      mimeType: 'image/png',
+      buffer: samplePng()
+    });
+    await expect(page.locator('#originalInfo')).toContainText('Dimensions: 2 × 2 px');
+    await page.locator('#advancedModeTab').click();
+    await page.locator('#resizeMode').selectOption('pixels');
+    await page.locator('#keepRatio').uncheck();
+    await page.locator('#advancedWidth').fill('3');
+    await page.locator('#advancedHeight').fill('4');
+    await page.locator('#advancedFormat').selectOption('image/png');
+    await page.locator('#compress').click();
+    await expect(page.locator('#ijOutputDimensions')).toHaveText('3 × 4 px');
+    await expect(page.locator('#download')).toBeVisible();
+    const downloadPromise = page.waitForEvent('download');
+    await page.locator('#download').click();
+    const bytes = await downloadedBytes(await downloadPromise);
+    const image = PNG.sync.read(bytes);
+    expect(image.width).toBe(3);
+    expect(image.height).toBe(4);
+  });
+});
