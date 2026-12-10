@@ -341,3 +341,59 @@ Document Studio PDF print-flow-এর pending CI-তে আর কোনো প�
 Commit: `4e9cf1ef6cb804ce4ee54025e3c51b8f7bfa84c8`
 README update: `3f7f2e49bced7fb6220ab45417a70e3b9511db24`
 Draft PR #423-এ সংরক্ষিত। নতুন test-এর pass/fail সর্বশেষ CI শেষ হলে যাচাই করতে হবে।
+
+
+## ১৬. Google Search Console URL Indexing audit — ১০ ডিসেম্বর ২০২৬
+
+ব্যবহারকারীর অনুরোধে সংযুক্ত Google Search Console property `sc-domain:infojano.com` থেকে live URL Inspection data পরীক্ষা করা হয়েছে। Live repository `main` branch-এর `sitemap.xml` থেকে ৭৯টি URL নেওয়া হয় এবং সব ৭৯টির URL Inspection সম্পন্ন হয়েছে। এটি Search Console-এর বিদ্যমান index status; live crawl নয়।
+
+### সারাংশ
+- Sitemap URLs inspected: **79**
+- **Submitted and indexed: 59**
+- **Crawled — currently not indexed: 4**
+- **URL is unknown to Google: 4**
+- **Duplicate — Google chose different canonical than user: 12**
+
+### A. Crawled — currently not indexed (৪টি)
+1. https://infojano.com/image-compressor.html
+2. https://infojano.com/image-resizer.html
+3. https://infojano.com/time-calculator.html
+4. https://infojano.com/age-in-days-calculator.html
+
+এই URL-গুলো Google crawl করেছে, robots access allowed এবং page fetch successful; কিন্তু এখনো index করেনি। `age-in-days-calculator.html`-এর declared canonical GitHub Pages URL, তাই canonical setup-ও ঠিক করা দরকার।
+
+### B. URL is unknown to Google (৪টি)
+1. https://infojano.com/pdf-to-jpg.html
+2. https://infojano.com/photo-print-studio.html
+3. https://infojano.com/google-maps-location-qr-code-generator.html
+4. https://infojano.com/bmi-health-guide.html
+
+এগুলোর জন্য Google-এর inspection record-এ crawl time বা canonical নেই। Unknown মানে নিশ্চিতভাবে permanently excluded নয়; Google এখনো URL-টি চিনতে পারেনি/inspection-এ কোনো indexed record নেই।
+
+### C. Duplicate — Google chose different canonical than user (১২টি)
+1. https://infojano.com/word-converter.html → Google canonical: `https://barsulkhan.github.io/InfoJano/word-converter.html`
+2. https://infojano.com/qr-choice.html → Google canonical: `https://barsulkhan.github.io/InfoJano/qr-choice.html`
+3. https://infojano.com/url-toolkit.html → Google canonical: `https://barsulkhan.github.io/InfoJano/url-toolkit.html`
+4. https://infojano.com/savings.html → Google canonical: `https://barsulkhan.github.io/InfoJano/savings.html`
+5. https://infojano.com/resize-image-to-pixels.html → Google canonical: `https://barsulkhan.github.io/InfoJano/resize-image-to-pixels.html`
+6. https://infojano.com/resize-image-by-percentage.html → Google canonical: `https://barsulkhan.github.io/InfoJano/resize-image-by-percentage.html`
+7. https://infojano.com/passport-id-photo-resizer.html → Google canonical: `https://barsulkhan.github.io/InfoJano/passport-id-photo-resizer.html`
+8. https://infojano.com/social-media-image-resizer.html → Google canonical: `https://barsulkhan.github.io/InfoJano/social-media-image-resizer.html`
+9. https://infojano.com/print-document-image-resizer.html → Google canonical: `https://barsulkhan.github.io/InfoJano/print-document-image-resizer.html`
+10. https://infojano.com/days-between-dates-calculator.html → Google canonical: `https://barsulkhan.github.io/InfoJano/days-between-dates-calculator.html`
+11. https://infojano.com/business-days-calculator.html → Google canonical: `https://barsulkhan.github.io/InfoJano/business-days-calculator.html`
+12. https://infojano.com/date-duration-calculator.html → Google canonical: `https://barsulkhan.github.io/InfoJano/date-duration-calculator.html`
+
+এটি গুরুত্বপূর্ণ duplicate/canonical সমস্যা: Google একই page-এর GitHub Pages copy-কে preferred canonical ধরছে, ফলে infojano.com URL-এর বদলে অন্য host-এর URL index selection-এ প্রাধান্য পাচ্ছে। GitHub Pages copies-এ correct canonical, redirect/host consolidation, sitemap/internal link consistency যাচাই করে fix করতে হবে। শুধু URL আবার submit করলেই এই canonical conflict মিটবে না।
+
+### D. Indexed status হলেও canonical mismatch নজরে রাখা
+কিছু URL `Submitted and indexed` হিসেবে PASS করেছে, কিন্তু user-declared canonical GitHub Pages host-এ, আর Google canonical infojano.com-এ। এগুলো indexed হলেও canonical configuration inconsistent; source HTML-এ canonical tags এবং GitHub Pages duplicate behaviour আলাদা করে audit করতে হবে।
+
+### পরবর্তী করণীয়
+1. প্রথমে ১২টি duplicate URL-এর canonical এবং GitHub Pages duplicate-host behaviour audit।
+2. ৪টি Crawled-not-indexed page-এর content uniqueness, internal links, sitemap inclusion এবং indexability audit।
+3. ৪টি Unknown URL-এর live response, robots, canonical, internal links এবং sitemap presence যাচাই।
+4. Canonical/technical fix সম্পন্ন হলে প্রয়োজনীয় URL-গুলো Search Console-এ পুনরায় inspect/request indexing করা; Google-এর index update নিশ্চিত না হওয়া পর্যন্ত indexed বলা যাবে না।
+5. কোনো page delete/redirect/noindex করার সিদ্ধান্ত প্রমাণ ছাড়া নেওয়া যাবে না।
+
+**গুরুত্বপূর্ণ:** এই audit-এ Search Console-এ কোনো URL indexing request পাঠানো হয়নি এবং website-এ কোনো পরিবর্তন করা হয়নি। এটি read-only inspection। Sitemap-এর ৭৯টি URL-ই পরীক্ষা করা হয়েছে; sitemap-এর বাইরে থাকা URL এই গণনায় নেই।
