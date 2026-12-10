@@ -819,7 +819,7 @@ test.describe('QR Scanner failure handling', () => {
 
   test('handles camera permission denial without leaving controls stuck', async ({ page }) => {
     await page.addInitScript(() => {
-      window.ZXing = { BrowserMultiFormatReader: class {} };
+      window.ZXing = { BrowserMultiFormatReader: class { async decodeFromVideoDevice() { throw new DOMException('Permission denied', 'NotAllowedError'); } } };
       Object.defineProperty(navigator, 'mediaDevices', {
         configurable: true,
         value: { getUserMedia: async () => { throw new DOMException('Permission denied', 'NotAllowedError'); } }
