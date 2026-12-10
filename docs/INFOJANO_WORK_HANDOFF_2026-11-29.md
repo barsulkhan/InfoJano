@@ -349,3 +349,5 @@ Section 10-এর প্রথম সংশোধনের পর targeted struc
 - Expanded feature-level browser tests with Unit Converter, Tip Calculator, Text Counter, Time Calculator (overnight shift), Number to Words, Date Difference and Work Hours Calculator. These supplement the all-118-route smoke test.
 
 - Added a CI static gate that extracts inline JavaScript from every root HTML page and runs Node syntax validation before browser tests. This should catch malformed inline script blocks like the Document Studio issue before runtime tests.
+
+- The new all-page JavaScript syntax gate exposed a second issue in the same Document Studio export string: a literal line break inside a single-quoted JavaScript string. Escaped the line break as `\\n` so the script parses and the downloaded HTML still contains the intended line break. The syntax gate caught this before the browser suite.
