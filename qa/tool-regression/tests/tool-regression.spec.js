@@ -778,3 +778,24 @@ test.describe('Document Studio export workflows', () => {
     await expect(page.locator('style').last()).toContainText('@page{size: A4 portrait;margin:0}');
   });
 });
+
+
+test.describe('Barcode decoding fallback integration', () => {
+  test('shows a decoded barcode string returned by the multi-format decoder', async ({ page }) => {
+    await page.addInitScript(() => {
+      window.ZXing = {
+        BrowserMultiFormatReader: class {
+          async decodeFromImageElement() {
+            return { getText: () => '0123456789012' };
+          }
+          reset() {}
+        }
+      };
+    });
+    await page.goto('/qr-scanner.html');
+    await page.locator('#file').setInputFiles({ name: 'barcode-test.png', mimeType: 'image/png', buffer: tinyPng() });
+    await page.locator('#read').click();
+    await expect(page.locator('#result')).toHaveValue('0123456789012');
+    await expect(page.locator('#image-status')).toContainText('QR code read');
+  });
+});
