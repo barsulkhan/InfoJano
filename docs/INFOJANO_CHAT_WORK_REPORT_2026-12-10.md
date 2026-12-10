@@ -552,3 +552,29 @@ Official references:
 - Do not add noindex, mass redirects, or change canonical tags without evidence.
 - Keep all 20 URLs in the existing user-operated Search Console queue. The new Photo Print Studio inbound link remains on the QA branch and is not live until merge/deployment.
 - PR #423 remains draft/open/unmerged. No production deployment or Google indexing request was performed.
+
+
+## ২৩. Content review of indexing queue and latest CI status — ১০ ডিসেম্বর ২০২৬
+
+### Page-content review (QA branch)
+Reviewed the page title, meta description, canonical, H1–H3 outline and visible main/body text for:
+- `image-compressor.html` — about 1,512 visible words; includes practical target-size guidance, quality trade-offs, format controls, privacy explanation and related tools. No clear content defect justified a rewrite.
+- `image-resizer.html` — about 711 visible words; includes usage instructions, tips, FAQ and a contextual link to Photo Print Studio added in the earlier commit.
+- `time-calculator.html` — about 468 visible words; tool supports difference, overnight, add/subtract, date-time and break use cases. Its companion `elapsed-time-calculator-guide.html` is present and the link resolves to that guide. Avoid duplicating the guide content on the calculator page.
+- `age-in-days-calculator.html` — about 474 visible words; explains calendar-day counting, leap years, past/future reference dates and the limits of hour/minute totals. Current self-canonical remains correct.
+- `pdf-to-jpg.html` — about 454 visible words; includes page-range selection, DPI/quality, local browser processing, mobile memory limitations and FAQs.
+- `google-maps-location-qr-code-generator.html` — about 510 visible words; includes coordinate workflow, use cases, QR safety note, FAQs and link to QR Maker.
+- `bmi-health-guide.html` — about 665 visible words; contains practical general-health information, screening limitations, clinician guidance and public-health source references. No medical claims expanded in this pass.
+- All seven reviewed pages have custom-domain self-canonical in the QA source. This source inspection does not replace Google's live URL Test.
+
+### Decision
+- No thin-content rewrite was made based only on word count. Each page has a distinct task and practical guidance; unnecessary generic copy could make the pages more repetitive.
+- Existing supporting guide for elapsed time is linked correctly; no duplicate section added.
+- No homepage/header/hero, navigation, calculator logic, ID Card Studio or print/crop workflow changes.
+
+### Latest CI observation for HEAD `35c7d6dd968cecb98cf8e1735cba50dda8c43c79`
+- Global footer QA: **SUCCESS** (run 48611254993).
+- Browser regression: **IN PROGRESS** (run 48611254832).
+- APK build: **IN PROGRESS** (run 48611255251).
+- Overall validation is not complete until the two in-progress workflows finish. No PASS claim made for them.
+- PR #423 remains open, draft and unmerged. No deployment and no Google indexing request.
