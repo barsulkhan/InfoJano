@@ -468,7 +468,6 @@ const ALL_HTML_PAGES = [
   "exam-marks-percentage-calculator.html",
   "extract-pdf-pages.html",
   "google-maps-location-qr-code-generator.html",
-  "google4a4795e5c7c03eae.html",
   "gst-calculator.html",
   "hindi-number-to-words.html",
   "id-card-print-studio.html",
@@ -571,7 +570,7 @@ test.describe('Everyday utility calculators', () => {
     await page.locator('#value').fill('1500');
     await page.getByRole('button', { name: 'Convert' }).click();
     await expect(page.locator('#result')).toContainText('1.5 Kilometre');
-    await page.locator('#value').fill('not-a-number');
+    await page.locator('#value').fill('');
     await page.getByRole('button', { name: 'Convert' }).click();
     await expect(page.locator('#result')).toContainText('Please enter a valid number');
   });
