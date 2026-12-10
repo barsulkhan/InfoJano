@@ -20,6 +20,13 @@ The suite serves the repository root on port 4174 and runs on Chromium desktop a
 - Image Resizer: upload a generated local PNG, resize to exact dimensions, download the output and verify PNG dimensions.
 - Percentage Calculator: verify percentage-of, percentage-change and decimal conversion calculations plus invalid zero-denominator handling.
 - Discount Calculator: verify discount amount/sale price, reverse sale-price mode, invalid input and Smart Shopping offer comparison output.
+- GST Calculator: verify inclusive/exclusive tax breakdown and negative-price validation.
+- Savings Calculator: verify zero-return contributions and duration validation.
+- Image Compressor: verify upload, advanced pixel resizing, compressed output and download dimensions.
+- Document Studio: verify page creation, page count, preview, page settings and zoom.
+- QR Scanner: verify image preview and disabled result actions before a successful decode.
+- Social QR Maker: verify profile URL normalization, cross-platform URL rejection and required-input validation.
+- PDF Page Extractor and Barcode Scanner landing page: verify core controls, disabled initial state, routes and user-facing limitations.
 
 ## Boundaries
 
