@@ -537,3 +537,18 @@ Official references:
 - This improves discovery path for the previously orphan-like `photo-print-studio.html` URL. It does not prove Google has crawled or indexed it.
 - `photo-print-studio.html` itself and its photo editing / print workflow were not modified. Homepage, shared header/navigation, protected ID Card Studio and crop/print workflows remain untouched.
 - `photo-print-studio.html` remains in the user's URL Inspection queue: after this branch is merged/deployed, test live URL and request indexing if eligible.
+
+
+## ২২. Old-host reference audit — ১০ ডিসেম্বর ২০২৬
+
+### Search finding
+- Repository search for the exact legacy host `https://barsulkhan.github.io/InfoJano/` returned references in the desktop wrapper (`desktop-app/README.md`, `desktop-app/main.cjs`), Android/desktop build configuration references, and historical project/handoff documents.
+- These are not proof of an incorrect canonical tag on the 12 affected SEO pages. The desktop wrapper currently targets the GitHub Pages host and its navigation allow-list is coupled to that host; changing it as part of an indexing-only repair could break the desktop app. Historical docs are records, not live page signals.
+- No bulk host-string replacement was made. The current canonical source on the 12 affected SEO pages was already verified as self-referencing `https://infojano.com/<path>`; blindly repeating the same tag would not address Google's selected-canonical decision.
+- The actual old-host HTTP status / Location redirect chain and Google's live URL Test remain unverified. Therefore the 12 canonical conflicts remain **PENDING — host consolidation evidence required**.
+
+### Decision / next action
+- Preserve dual-host compatibility and desktop app behavior until redirect evidence and deployment architecture are confirmed.
+- Do not add noindex, mass redirects, or change canonical tags without evidence.
+- Keep all 20 URLs in the existing user-operated Search Console queue. The new Photo Print Studio inbound link remains on the QA branch and is not live until merge/deployment.
+- PR #423 remains draft/open/unmerged. No production deployment or Google indexing request was performed.
