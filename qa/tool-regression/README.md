@@ -64,3 +64,6 @@ The suite serves the repository root on port 4174 and runs on Chromium desktop a
 - EMI Calculator: zero-interest monthly instalment and invalid loan amount validation.
 
 - Loan Interest Calculator: simple-interest result and negative-principal validation.
+
+- Image to PDF: uploaded image produces a downloadable PDF with a valid PDF header.
+- PDF to JPG: conversion and ZIP actions remain disabled until a PDF is loaded.
