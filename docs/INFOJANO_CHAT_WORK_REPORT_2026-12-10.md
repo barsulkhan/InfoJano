@@ -422,3 +422,24 @@ Draft PR #423-এ সংরক্ষিত। নতুন test-এর pass/fail
 
 ### বর্তমান সিদ্ধান্ত
 কোনো নতুন live website file পরিবর্তন বা Search Console indexing request এই follow-up-এ করা হয়নি। Canonical source ইতিমধ্যে সঠিক থাকায় evidence ছাড়া bulk edit/redirect/noindex করা হয়নি। পরবর্তী কাজ: Google-selected GitHub Pages canonical URL-এর HTTP redirect/response chain যাচাই; তারপর প্রয়োজনীয় হলে domain-level consolidation plan করা। PR #423 draft ও unmerged থাকবে; merge/deploy করা হয়নি।
+
+
+## ১৮. Indexing action policy and execution status — ১০ ডিসেম্বর ২০২৬
+
+ব্যবহারকারীর নির্দেশ: কোনো indexing issue সমাধান হলে সেটি FIXED/PASS হিসেবে চিহ্নিত করতে হবে এবং তারপর Google indexing request পাঠাতে হবে। Google index না করা পর্যন্ত INDEXED বলা যাবে না; SUBMITTED — PENDING থাকবে।
+
+### বর্তমান অবস্থা
+- ১২টি canonical-conflict URL-এর HTML source-এ custom-domain self-canonical ইতিমধ্যে আছে, কিন্তু Search Console-এর stored Google-selected canonical এখনও GitHub Pages host। তাই এগুলোকে FIXED বলা হয়নি; status: **PENDING — Google canonical recrawl required**।
+- ৪টি Crawled — currently not indexed: technical access checks (robots allowed, fetch successful) pass, কিন্তু indexing exclusion-এর কারণ content/quality হতে পারে; status: **PENDING — content and internal-link review required**।
+- ৪টি Unknown: sitemap presence এবং current source canonical যাচাই হয়েছে; কিন্তু Google-এর crawl/index record নেই; status: **PENDING — discovery/live test required**।
+- এই কাজের সময় কোনো URL-এর issue সম্পূর্ণ সমাধান হয়েছে বলে প্রমাণ পাওয়া যায়নি। তাই কোনো URL-কে FIXED/PASS বা INDEXED চিহ্নিত করা হয়নি এবং কোনো indexing request পাঠানো হয়নি।
+
+### Google request indexing সীমাবদ্ধতা
+সংযুক্ত OpenSEO/Search Console integration-এর `inspect_urls` কেবল Google-এর existing inspection record পড়ে; এটি live URL test বা Request indexing action করে না। উপলব্ধ `submit_indexnow_urls` হলো Bing, Yandex, Seznam, Naver ইত্যাদির IndexNow notification; Google IndexNow ব্যবহার করে না। Google-এর সাধারণ পেজের জন্য Search Console UI-তে URL Inspection → Test live URL → Request indexing করতে হয়; Google Indexing API সাধারণ সাইট পেজের জন্য বিকল্প নয়। তাই এই সংযুক্ত টুল-সেশনে Google-এর Request indexing বোতাম চাপার সুবিধা নেই।
+
+Official references:
+- https://support.google.com/webmasters/answer/9012289
+- https://developers.google.com/search/docs/crawling-indexing/ask-google-to-recrawl
+
+### পরবর্তী execution rule
+প্রতিটি URL-এর জন্য: source fix → live URL test → Search Console stored inspection refresh → Request indexing (যদি live test indexable হয়) → status SUBMITTED — PENDING → পরবর্তী inspection-এ Google canonical ও indexed state যাচাই → কেবল তখন FIXED / INDEXED update।
