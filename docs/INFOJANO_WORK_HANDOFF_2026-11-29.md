@@ -366,3 +366,5 @@ Section 10-এর প্রথম সংশোধনের পর targeted struc
 - The same run showed the Unit Converter's numeric input correctly rejects non-numeric text at the browser control level; updated the validation test to use an empty numeric field instead of attempting an impossible text entry.
 
 - A follow-up test run caught an invalidly escaped regular-expression literal in the HTTP route smoke test's HTML-title parser (test-code syntax only; product files were unaffected). Corrected the expression and committed the fix; rerun is pending.
+
+- Latest browser run: 84 passed, 2 failed, both from the EMI zero-interest regression. The displayed EMI stayed at the default calculation (₹20,758) and the tenure label stayed at 60 months. Added explicit assertions for the amount, rate, tenure and unit controls before calculation to determine whether inputs are changing or the calculation event is not responding. No EMI product code changed pending this diagnosis.
