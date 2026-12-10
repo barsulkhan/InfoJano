@@ -737,3 +737,21 @@ Reviewed the page title, meta description, canonical, H1–H3 outline and visibl
 - [x] Crawl stopped at the 50-page limit; 79 discovered URLs were not crawled. This is a partial crawl, not a full-domain audit.
 - [ ] Lighthouse mobile/desktop results unavailable: account had only 1 credit remaining while each result required about 7 credits; all 20 requested Lighthouse runs returned insufficient-credit errors.
 - No Lighthouse score or pass is claimed. This remains the one external QA gate that cannot be completed with the connected audit account's current balance.
+
+
+## 36. PR #423 Merge — 10 Dec 2026
+
+- User explicitly instructed to proceed with merge and waived the pending Lighthouse Mobile/Desktop verification.
+- PR #423 was marked Ready for review and successfully squash-merged into `main`.
+- PR: https://github.com/barsulkhan/InfoJano/pull/423
+- Merge commit: `9981435abc6960623b9b81b4ae55a2eff9f91729`.
+- The merge did not deploy the website; no production deployment was initiated.
+- Immediately before merge, the latest completed Browser Regression run had 121 passed and 3 failed. The failures concerned PDF Page Extractor range input tests (2-page extraction selection and invalid upper-bound validation). A follow-up test-only commit `c77e16cf9dbb580c0341bb0613e8c5e2880bd4d0` changed the browser tests to blur the range field after typing, so the change handler is exercised.
+- Post-merge CI has started:
+  - Browser Regression: https://github.com/barsulkhan/InfoJano/actions/runs/48616314241 — in progress at report update time.
+  - APK Build: https://github.com/barsulkhan/InfoJano/actions/runs/48616314354 — in progress at report update time.
+  - Global Footer QA: https://github.com/barsulkhan/InfoJano/actions/runs/48616314297 — success.
+- Lighthouse Mobile/Desktop remains NOT RUN due to insufficient OpenSEO credits; no Lighthouse PASS is claimed.
+- Remaining user actions: Google Search Console URL Inspection / Request indexing for the 20 queued URLs (only the user can submit those requests), and manual Android installation/device testing of APKs after build artifacts are ready.
+- The 20 URL indexing queue remains pending; no URL is marked indexed without Search Console confirmation.
+- Production deployment remains pending and requires separate explicit user permission.
