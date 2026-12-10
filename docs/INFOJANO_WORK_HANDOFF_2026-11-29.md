@@ -345,3 +345,5 @@ Section 10-এর প্রথম সংশোধনের পর targeted struc
 - Pending rerun of the full desktop/mobile regression suite. This is a confirmed runtime defect fix, not a test-only workaround.
 
 - Added an all-page route smoke test covering all 118 tracked HTML pages at this snapshot. It checks successful HTTP responses and non-empty document titles in both configured Chromium projects. This is route coverage only; feature-level tests remain necessary for individual tools.
+
+- Expanded feature-level browser tests with Unit Converter, Tip Calculator, Text Counter, Time Calculator (overnight shift), Number to Words, Date Difference and Work Hours Calculator. These supplement the all-118-route smoke test.
