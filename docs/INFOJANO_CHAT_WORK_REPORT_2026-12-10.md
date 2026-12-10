@@ -280,3 +280,6 @@ Failure-এর কারণ:
 - Latest report-ledger update commit: `15849ff40cfc22d75e9871eca82bfa12c83c3ac0`
 - PR: https://github.com/barsulkhan/InfoJano/pull/423
 - No merge, no live deployment.
+
+- Further diagnosis of the remaining PDF print test: the page creates a dedicated dynamic <style> element and writes the @page rule into its textContent immediately before window.print(). CSSOM did not expose that injected rule consistently in headless Chromium, although the print call and status worked. Updated the assertion to inspect the actual injected style element text, which directly verifies the app's implementation. This is a test-only change; product code unchanged.
+- Follow-up CI run for commit `601be4d6bf2c207fcc3a44db6256d04287d42f07` is pending.
