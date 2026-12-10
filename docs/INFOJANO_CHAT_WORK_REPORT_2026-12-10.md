@@ -722,3 +722,10 @@ Reviewed the page title, meta description, canonical, H1–H3 outline and visibl
 - [x] Workflow-এ install command `npx playwright install chromium` করা হয়েছে; runner-এর preinstalled system dependencies ব্যবহার করবে।
 - Commit: `978f572d8dcbf391e155930c86792c5f7c2faa1d`।
 - [ ] এই workflow change-এর পর নতুন Browser Regression run সম্পূর্ণ করে test results নিশ্চিত করতে হবে।
+
+## ৩৪. PDF page-range typing UX refinement
+
+- [x] Range input-এর প্রতিটি keystroke-এ valid partial value selection-এ apply করে field rewrite করা হচ্ছিল; এটি multi-digit/range typing-এ cursor jump ঘটাতে পারত।
+- [x] এখন `input` event শুধু validation করে এবং Extract সাময়িক disable রাখে; `change` event-এ valid range apply হয়। Invalid syntax/bounds-এ extraction disabled থাকে।
+- Commit: `6de940009ff53773f58e908f6935ccabf9bbab03`।
+- [ ] Latest Browser Regression must validate the final typing behavior before merge.
