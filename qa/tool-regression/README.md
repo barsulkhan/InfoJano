@@ -25,7 +25,7 @@ The suite serves the repository root on port 4174 and runs on Chromium desktop a
 - Image Compressor: verify upload, advanced pixel resizing, compressed output and download dimensions.
 - Document Studio: verify page creation, page count, preview, page settings and zoom.
 - QR Scanner: verify image preview and disabled result actions before a successful decode.
-- Social QR Maker: verify profile URL normalization, cross-platform URL rejection and required-input validation.
+- Social QR Maker: verify profile URL normalization, cross-platform URL rejection, required-input validation and generated multi-platform Social Link Hub payload.
 - PDF Page Extractor: verify selected-page extraction, output page count, invalid out-of-range selection, and disabled export state.
 - PDF to JPG: create a two-page PDF fixture, convert only the selected page, validate the JPG signature and pixel dimensions, and reject out-of-range selections.
 - Barcode Scanner landing page: verify core routes and user-facing limitations.
