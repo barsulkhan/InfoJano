@@ -775,7 +775,7 @@ test.describe('Document Studio export workflows', () => {
     await page.locator('#pdfBtn').click();
     await expect(page.locator('#status')).toContainText('Select Save as PDF');
     await expect.poll(() => page.evaluate(() => window.__printCalls)).toBe(1);
-    await expect.poll(() => page.evaluate(() => Array.from(document.styleSheets).some(sheet => { try { return Array.from(sheet.cssRules).some(rule => rule.cssText.includes('@page') && rule.cssText.includes('A4') && rule.cssText.includes('portrait')); } catch (error) { return false; } }))).toBe(true);
+    await expect.poll(() => page.evaluate(() => Array.from(document.querySelectorAll('style')).some(style => style.textContent.includes('@page{size: A4 portrait;margin:0}')))).toBe(true);
   });
 });
 
