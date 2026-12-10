@@ -552,7 +552,7 @@ test('all published HTML routes return a document with a page title', async ({ r
       if (!response.ok()) failures.push(route + ': HTTP ' + response.status());
       else {
         const html = await response.text();
-        const title = html.match(/<title[^>]*>([\\s\\S]*?)<\\/title>/i);
+        const title = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
         if (!title || !title[1].replace(/<[^>]*>/g, '').trim()) failures.push(route + ': empty document title');
       }
     } catch (error) {
