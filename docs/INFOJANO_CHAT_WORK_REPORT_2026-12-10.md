@@ -645,3 +645,28 @@ Reviewed the page title, meta description, canonical, H1–H3 outline and visibl
 ### সুরক্ষা
 - Homepage Header/Hero/Navigation এবং protected ID Card / Print / Crop workflow স্পর্শ করা হয়নি।
 - PR #423 draft/open/unmerged থাকবে; কোনো production deployment বা Google indexing request এই ধাপে করা হয়নি।
+
+## ২৭. Regression failure থেকে পাওয়া দুইটি বাস্তব UI bug fix — ১০ ডিসেম্বর ২০২৬
+
+### CI evidence
+- Browser Regression run `48612910623`-এ ১০৬টি test পাস এবং ৪টি failure ছিল (Desktop/Mobile-এ একই ২টি failure পুনরাবৃত্তি)।
+- Failure 1: corrupt image upload-এর পরে `#download` hidden attribute থাকা সত্ত্বেও visible ছিল। কারণ global `download-progress.js`-এর `a.ij-download-box{display:flex!important}` CSS browser-এর hidden state override করছিল।
+- Failure 2: PDF Page Extractor-এ invalid page range দিলে error দেখালেও Extract button enabled থাকত; ফলে input invalid হলেও আগের selection extract হতে পারত।
+
+### Runtime fix
+- [x] `download-progress.js`: `a.ij-download-box[hidden]{display:none!important}` rule যোগ করা হয়েছে, যাতে shared download styling hidden link-কে আবার দৃশ্যমান না করে।
+- [x] `extract-pdf-pages.html`: invalid page range parse হলে Extract button disabled হয়; valid range দিলে normal sync handler আবার selection এবং button state আপডেট করে।
+- [x] PDF Page Extractor-এর damaged PDF, multi-page range extraction এবং invalid syntax/bounds test যোগ করা হয়েছে।
+- [x] Document Studio CDN unavailable এবং QR Scanner camera unavailable/stop lifecycle test আগের commit-এ যোগ করা হয়েছে।
+
+### সংশ্লিষ্ট commits
+- `a5a7aaf6d89bc5e14d898e877a625b504ff6bbdd` — Document Studio dependency failure + QR camera lifecycle tests।
+- `634775dac9d3e7f741b6c48012ddf763d3acc2be` — PDF Extractor damaged/multi-range/invalid-range tests।
+- `15e54dab61374d98d3cb0cd37d86bee8f378d178` — global download hidden-state fix।
+- `a4acae866c72072244376972572cd9ef32ee53aa` — PDF invalid-range extraction disable fix।
+
+### Validation status
+- [ ] এই নতুন runtime fix ও test additions-এর latest Browser Regression CI result এখনো নিশ্চিত নয়; PASS হিসেবে গণ্য করা যাবে না।
+- [ ] Latest APK Build result নিশ্চিত করতে হবে।
+- [x] Latest Global Footer QA run `48613391041` SUCCESS।
+- PR #423 এখনো draft/open/unmerged; production deploy বা Google indexing request করা হয়নি।
