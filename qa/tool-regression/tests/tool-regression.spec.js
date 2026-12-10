@@ -956,16 +956,12 @@ test.describe('QR Scanner camera lifecycle', () => {
   });
 
   test('stops an active camera session and restores controls', async ({ page }) => {
+    await page.route('https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js', route => route.fulfill({
+      status: 200,
+      contentType: 'application/javascript',
+      body: `window.__cameraStops = 0; window.ZXing = { BrowserMultiFormatReader: class { async decodeFromVideoDevice() { return { stop: () => { window.__cameraStops += 1; } }; } reset() {} } };`
+    }));
     await page.addInitScript(() => {
-      window.__cameraStops = 0;
-      window.ZXing = {
-        BrowserMultiFormatReader: class {
-          async decodeFromVideoDevice() {
-            return { stop: () => { window.__cameraStops += 1; } };
-          }
-          reset() {}
-        }
-      };
       Object.defineProperty(navigator, 'mediaDevices', {
         configurable: true,
         value: { getUserMedia: async () => ({ getTracks: () => [] }) }
