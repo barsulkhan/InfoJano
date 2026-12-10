@@ -3,7 +3,7 @@
     const style=document.createElement('style');
     style.id='ijInlineDownloadStyle';
     style.textContent=`
-      a.ij-download-box{box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:10px!important;width:100%!important;min-height:48px!important;margin:12px 0!important;padding:12px 16px!important;border:1px solid #bfdbfe!important;border-radius:12px!important;background:#eff6ff!important;color:#0756c9!important;text-decoration:none!important;font:700 15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif!important;box-shadow:0 3px 10px #1d4ed80d!important;overflow-wrap:anywhere}
+      a.ij-download-box[hidden]{display:none!important}\n      a.ij-download-box{box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:10px!important;width:100%!important;min-height:48px!important;margin:12px 0!important;padding:12px 16px!important;border:1px solid #bfdbfe!important;border-radius:12px!important;background:#eff6ff!important;color:#0756c9!important;text-decoration:none!important;font:700 15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif!important;box-shadow:0 3px 10px #1d4ed80d!important;overflow-wrap:anywhere}
       a.ij-download-box .ij-dl-icon{display:inline-grid;place-items:center;flex:0 0 24px;width:24px;height:24px}
       a.ij-download-box.ij-dl-notice{background:#f8fafc!important;border-color:#cbd5e1!important;color:#334155!important}
       @media(prefers-reduced-motion:reduce){a.ij-download-box{transition:none!important}}
