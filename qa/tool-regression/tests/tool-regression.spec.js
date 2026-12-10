@@ -333,6 +333,16 @@ test.describe('Image Compressor', () => {
     const dimensions = await decodeImageDimensions(page, bytes);
     expect(dimensions).toEqual({ width: 20, height: 10 });
   });
+
+  test('rejects non-image and corrupt image files with clear feedback', async ({ page }) => {
+    await page.goto('/image-compressor.html');
+    await page.locator('#file').setInputFiles({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('not an image') });
+    await expect(page.locator('#originalInfo')).toContainText('Please choose an image file.');
+    await page.locator('#file').setInputFiles({ name: 'broken.png', mimeType: 'image/png', buffer: Buffer.from('not a real PNG') });
+    await expect(page.locator('#originalInfo')).toContainText('Could not open this image.');
+    await expect(page.locator('#preview')).toBeHidden();
+    await expect(page.locator('#download')).toBeHidden();
+  });
 });
 
 test.describe('Document Studio', () => {
@@ -672,6 +682,31 @@ test.describe('PDF and document conversion tools', () => {
     await page.locator('#download').click();
     const bytes = await downloadedBytes(await downloadPromise);
     expect(bytes.subarray(0, 8).toString('ascii')).toBe('%PDF-1.4');
+  });
+
+  test('combines two uploaded images into a two-page PDF', async ({ page }) => {
+    await page.goto('/image-to-pdf.html');
+    await page.locator('#files').setInputFiles([
+      { name: 'first-page.png', mimeType: 'image/png', buffer: tinyPng() },
+      { name: 'second-page.png', mimeType: 'image/png', buffer: sampleWidePng() }
+    ]);
+    await expect(page.locator('#preview .ij-image-preview-card')).toHaveCount(2);
+    await expect(page.locator('#status')).toContainText('2 image(s) selected');
+    await page.locator('#make').click();
+    await expect(page.locator('#download')).toBeVisible();
+    const downloadPromise = page.waitForEvent('download');
+    await page.locator('#download').click();
+    const bytes = await downloadedBytes(await downloadPromise);
+    expect(bytes.subarray(0, 5).toString('ascii')).toBe('%PDF-');
+    await page.goto('/extract-pdf-pages.html');
+    await page.waitForFunction(() => !!(window.PDFLib && window.PDFLib.PDFDocument));
+    const pageCount = await page.evaluate(async base64 => {
+      const raw = atob(base64);
+      const data = Uint8Array.from(raw, c => c.charCodeAt(0));
+      const pdf = await PDFLib.PDFDocument.load(data);
+      return pdf.getPageCount();
+    }, bytes.toString('base64'));
+    expect(pageCount).toBe(2);
   });
 
   test('keeps PDF-to-JPG conversion disabled until a PDF is loaded', async ({ page }) => {
