@@ -361,3 +361,6 @@ Section 10-এর প্রথম সংশোধনের পর targeted struc
 - Optimized the 118-route smoke test to use Playwright HTTP requests rather than navigating every page in a browser. It still checks each response and HTML title, while avoiding external script/resource loading and excessive runtime.
 
 - Added conversion-tool regression tests: Image to PDF verifies a valid downloadable PDF is produced; PDF to JPG verifies conversion and ZIP controls stay disabled before a PDF is selected.
+
+- The first full route-smoke run revealed that `google4a4795e5c7c03eae.html` is a Search Console verification file, not a website page, and correctly has no title. Excluded that verification file from the 117-page website route check.
+- The same run showed the Unit Converter's numeric input correctly rejects non-numeric text at the browser control level; updated the validation test to use an empty numeric field instead of attempting an impossible text entry.
