@@ -670,3 +670,13 @@ Reviewed the page title, meta description, canonical, H1–H3 outline and visibl
 - [ ] Latest APK Build result নিশ্চিত করতে হবে।
 - [x] Latest Global Footer QA run `48613391041` SUCCESS।
 - PR #423 এখনো draft/open/unmerged; production deploy বা Google indexing request করা হয়নি।
+
+## ২৮. Image Compressor success-path verification — ১০ ডিসেম্বর ২০২৬
+
+- [x] Image Compressor-এর Advanced Mode-এ custom width/height দিলে PNG export-এর actual downloaded bytes parse করে exact dimensions যাচাই করার test যোগ করা হয়েছে।
+- Source fixture 2 × 2 px; test output 3 × 4 px প্রত্যাশা করে এবং PNG file parse করে dimensions নিশ্চিত করে।
+- Test commit: `95ac03f8f5fe6fa5ccd23c5722a67ee54a7f306a`।
+- Latest Browser Regression run: https://github.com/barsulkhan/InfoJano/actions/runs/48613806113 — **IN PROGRESS**।
+- Latest APK Build run: https://github.com/barsulkhan/InfoJano/actions/runs/48613806118 — **IN PROGRESS**।
+- Latest Global Footer QA check for this commit: **SUCCESS**।
+- তাই Image Compressor success-path test এবং আগের runtime fixes-কে CI PASS বলা হচ্ছে না; workflow শেষ হলে ফল নথিভুক্ত করতে হবে।
