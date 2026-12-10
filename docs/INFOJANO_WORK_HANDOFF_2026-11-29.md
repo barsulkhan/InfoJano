@@ -334,3 +334,5 @@ Section 10-এর প্রথম সংশোধনের পর targeted struc
 - PR/commit: follow-up branch `content/approved-13-page-followup-2026-12-10`; commits include `29d0bc4`, `600595f`, `9e86bb8`; PR pending creation at time of this log update.
 - Still pending: continue reviewing the remaining approved pages for evidence-based content gaps; browser QA; PR review. No merge, deployment, sitemap, metadata, title, hero, header, navigation, CSS, JS, calculator logic, configuration, crop/print workflow or AdSense setting changed.
 - Next step: complete a small content-only batch on the next approved pages after source/logic verification; maintain page-specific usefulness and avoid keyword stuffing.
+
+- Follow-up update: also expanded `image-resizer.html` with source-file/dimension/output-pixel limits, aspect-ratio behavior, percentage resizing and transparency guidance; expanded `image-to-pdf.html` with page-order, page-size, margin, OCR and large-file troubleshooting guidance. These claims were checked against current page source before writing.
