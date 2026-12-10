@@ -580,7 +580,7 @@ test.describe('Everyday utility calculators', () => {
     await page.locator('#bill').fill('1000');
     await page.locator('#tip').fill('10');
     await page.locator('#people').fill('2');
-    await page.locator('#calculateTip').click();
+    await page.getByRole('button', { name: 'Calculate Tip' }).click();
     await expect(page.locator('#result')).toContainText('₹550');
   });
 
@@ -611,7 +611,6 @@ test.describe('Everyday utility calculators', () => {
     await page.goto('/date-difference.html');
     await page.locator('#startText').fill('01-01-2026');
     await page.locator('#endText').fill('11-01-2026');
-    await page.locator('#ij-calculate-reference').click({timeout:1000}).catch(()=>{});
     await page.locator('button').filter({hasText:'Calculate Difference'}).click();
     await expect(page.locator('#result')).toContainText('10 days');
   });
