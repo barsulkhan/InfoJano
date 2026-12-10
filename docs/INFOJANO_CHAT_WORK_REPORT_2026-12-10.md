@@ -589,3 +589,24 @@ Reviewed the page title, meta description, canonical, H1–H3 outline and visibl
 - Remaining PDF-to-JPG out-of-range test failure is under investigation; no source change made until the selector/runtime cause is confirmed.
 - Latest CI for these two commits has not completed at report time. Do not mark browser regression PASS yet.
 - PR #423 remains draft/open/unmerged; no production deploy and no Google indexing request.
+
+
+## ২৫. Latest execution — confirmed fixes on QA branch (১০ ডিসেম্বর ২০২৬)
+
+### Confirmed changes committed
+- `image-compressor.html`: corrected invalid/corrupt-image UI state. The preview image and download link now receive explicit `display:none` when hidden and are restored when a valid image/export is ready. This addresses the browser CSS override observed in the prior regression failure where the preview remained visible despite its `hidden` attribute.
+- `qa/tool-regression/tests/tool-regression.spec.js`: corrected the PDF Page Extractor out-of-range test to target the actual `#extract` button and assert the actual validation message, “Page numbers must be between 1 and 1.” The previous test incorrectly targeted the PDF-to-JPG `#convert` button, which does not exist on the extractor page.
+- The Image-to-PDF two-image test now checks the actual ready-state message, “All 2 image(s) added. Preview ready.” This was already present in the latest branch test file; the earlier failed CI log was from the previous test revision.
+
+### Commits
+- `524719cecd6e0a183868137c002b7c602274eab0` — correct PDF extractor test selector and validation expectation.
+- `ba67c10a7689820ce6983b5eb6fb2eb2436fe685` — keep invalid image preview/download hidden.
+
+### Validation status
+- The prior failing run recorded 104 passed and six failures (three repeated test failures across desktop/mobile).
+- Root cause confirmed for the three distinct failures: image preview hidden-state CSS/runtime visibility, Image-to-PDF test expected obsolete status text, and PDF extractor test used the wrong button ID/message.
+- The two corrective commits are now on `qa/all-tools-functional-coverage-2026-12-10`. New CI result has not yet been confirmed in the Actions listing; do not mark regression PASS until a fresh run for the updated PR head completes.
+- No homepage/header/hero/navigation, calculator logic, protected ID Card/Print/Crop workflow, AdSense submission, merge, or production deployment was changed.
+
+### Next action
+- Check PR #423's latest head and fresh Browser Regression/APK/Global Footer workflow results. If workflows are not automatically triggered, rerun the failed regression job after confirming the new commit is the PR head. Then continue Document Studio exports and real barcode sample decoding.
