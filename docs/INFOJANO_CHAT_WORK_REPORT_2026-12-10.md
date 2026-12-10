@@ -223,3 +223,17 @@ https://github.com/barsulkhan/InfoJano/actions/runs/48565697878
 
 এই সর্বশেষ commit-এর browser CI run: https://github.com/barsulkhan/InfoJano/actions/runs/48567365601
 সর্বশেষ দেখা অবস্থায় inline script syntax check পাস করেছে; Chromium installation চলছিল, browser tests তখনো শুরু হয়নি। তাই এই নতুন test-গুলোর pass/fail এখনো নিশ্চিত নয়।
+
+## ১১. CI failure analysis and test-harness corrections (১০ ডিসেম্বর ২০২৬)
+
+সর্বশেষ completed browser run `48567365601`-এ **96 passed, 4 failed** (Chromium desktop/mobile-এ একই দুটি test failure)।
+
+Failure-এর কারণ:
+- Document Studio PDF print test CSS text-কে style element-এর text হিসেবে খুঁজছিল; browser CSSOM-এ @page rule যাচাই করাই সঠিক।
+- Barcode fallback test `addInitScript` দিয়ে ZXing stub দিয়েছিল, কিন্তু page-এর পরে লোড হওয়া ZXing CDN script সেই stub overwrite করছিল।
+
+দুটি test-harness issue ঠিক করা হয়েছে:
+- PDF print test এখন CSSOM stylesheet rules থেকে A4 portrait @page rule যাচাই করে।
+- Barcode fallback test এখন ZXing CDN script-টি Playwright route দিয়ে test stub-এ বদলায়, ফলে test সত্যিকারের UI fallback path চালায়।
+
+এই test corrections কোনো live tool runtime code বদলায়নি। নতুন CI ফলাফল অপেক্ষমাণ।
