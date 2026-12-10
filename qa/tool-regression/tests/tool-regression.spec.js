@@ -932,3 +932,54 @@ test.describe('QR Scanner failure handling', () => {
     await expect(page.locator('#stop')).toBeDisabled();
   });
 });
+
+test.describe('Document Studio dependency failure handling', () => {
+  test('reports an unavailable image export engine and re-enables the export button', async ({ page }) => {
+    await page.route('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js', route => route.abort());
+    await page.goto('/document-studio.html');
+    await page.locator('#pngBtn').click();
+    await expect(page.locator('#status')).toContainText('Could not load image export engine');
+    await expect(page.locator('#pngBtn')).toBeEnabled();
+  });
+});
+
+test.describe('QR Scanner camera lifecycle', () => {
+  test('reports when camera APIs are unavailable', async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: undefined });
+    });
+    await page.goto('/qr-scanner.html');
+    await page.locator('#start').click();
+    await expect(page.locator('#camera-status')).toContainText('does not support camera access');
+    await expect(page.locator('#start')).toBeEnabled();
+    await expect(page.locator('#stop')).toBeDisabled();
+  });
+
+  test('stops an active camera session and restores controls', async ({ page }) => {
+    await page.addInitScript(() => {
+      window.__cameraStops = 0;
+      window.ZXing = {
+        BrowserMultiFormatReader: class {
+          async decodeFromVideoDevice() {
+            return { stop: () => { window.__cameraStops += 1; } };
+          }
+          reset() {}
+        }
+      };
+      Object.defineProperty(navigator, 'mediaDevices', {
+        configurable: true,
+        value: { getUserMedia: async () => ({ getTracks: () => [] }) }
+      });
+    });
+    await page.goto('/qr-scanner.html');
+    await page.locator('#start').click();
+    await expect(page.locator('#camera-status')).toContainText('Camera is active');
+    await expect(page.locator('#start')).toBeDisabled();
+    await expect(page.locator('#stop')).toBeEnabled();
+    await page.locator('#stop').click();
+    await expect(page.locator('#camera-status')).toHaveText('Camera is stopped.');
+    await expect(page.locator('#start')).toBeEnabled();
+    await expect(page.locator('#stop')).toBeDisabled();
+    await expect.poll(() => page.evaluate(() => window.__cameraStops)).toBe(1);
+  });
+});
