@@ -711,7 +711,7 @@ test.describe('PDF and document conversion tools', () => {
       { name: 'second-page.png', mimeType: 'image/png', buffer: sampleWidePng() }
     ]);
     await expect(page.locator('#preview .ij-image-preview-card')).toHaveCount(2);
-    await expect(page.locator('#status')).toContainText('2 image(s) selected');
+    await expect(page.locator('#status')).toContainText('All 2 image(s) added. Preview ready.');
     await page.locator('#make').click();
     await expect(page.locator('#download')).toBeVisible();
     const downloadPromise = page.waitForEvent('download');
