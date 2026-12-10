@@ -343,3 +343,5 @@ Section 10-এর প্রথম সংশোধনের পর targeted struc
 - Fixed the embedded closing tag as `<\/script>` in the source string so the browser parses the whole application script while the downloaded HTML still contains a normal `</script>` tag.
 - Added an end-to-end download assertion for the editable HTML export.
 - Pending rerun of the full desktop/mobile regression suite. This is a confirmed runtime defect fix, not a test-only workaround.
+
+- Added an all-page route smoke test covering all 118 tracked HTML pages at this snapshot. It checks successful HTTP responses and non-empty document titles in both configured Chromium projects. This is route coverage only; feature-level tests remain necessary for individual tools.
