@@ -370,3 +370,11 @@ Section 10-এর প্রথম সংশোধনের পর targeted struc
 - Latest browser run: 84 passed, 2 failed, both from the EMI zero-interest regression. The displayed EMI stayed at the default calculation (₹20,758) and the tenure label stayed at 60 months. Added explicit assertions for the amount, rate, tenure and unit controls before calculation to determine whether inputs are changing or the calculation event is not responding. No EMI product code changed pending this diagnosis.
 
 - EMI source inspection found a one-time Service Worker `controllerchange` handler that reloads the page. The regression browser context now blocks Service Workers so first-visit PWA control/reload behavior cannot race with form-entry assertions. This changes test configuration only; it does not alter the production Service Worker.
+
+### Validation success — 2026-12-10
+- Latest full Tool Regression run on commit `c09695a43025b7e3e6db33ec2d4927fbf43d4924`: **86 passed** in Chromium desktop and mobile (1.6 minutes).
+- Inline JavaScript syntax validation passed before browser tests.
+- All 117 website HTML route checks passed on both projects.
+- Document Studio Add Page, zoom and editable HTML export tests passed after the script-string fix.
+- EMI zero-interest calculation and invalid amount tests passed after blocking Service Workers in the test browser context; production Service Worker code was not changed.
+- This confirms the QA/test batch only. It does not mean every tool has full end-to-end coverage; PDF extraction, QR camera decoding, barcode decoding and full document PDF/JPG/PNG export still need dedicated tests.
