@@ -251,6 +251,7 @@ Failure-এর কারণ:
 - [DONE] Add PDF-to-JPG selected-page end-to-end export test (JPG signature and 200 × 200 pixel dimensions) plus out-of-range page validation; latest CI is running.
 - [DONE] Add Image to PDF multi-image test and parse the generated PDF to verify it contains exactly two pages; latest CI is running.
 - [DONE] Add Image Compressor validation tests for non-image and corrupt-image uploads, including preview/download hidden state; latest CI is running.
+- [DONE] Add Social QR multi-platform Link Hub test; it decodes the generated URL payload and checks the name plus normalized Instagram and YouTube links; latest CI is running.
 - [DONE] Add Social QR and Barcode Scanner landing-page coverage.
 - [DONE] Fix Document Studio editable HTML export script-breaking defect.
 - [DONE] Add Document Studio Add Page, Zoom, HTML export and PNG/JPEG download test coverage.
@@ -327,3 +328,16 @@ Document Studio PDF print-flow-এর pending CI-তে আর কোনো প�
 - PR: https://github.com/barsulkhan/InfoJano/pull/423
 
 এই নতুন test-গুলোর CI ফলাফল এখনো যাচাই করা হয়নি। পরবর্তী ধাপে সর্বশেষ branch head-এর Browser Regression, APK Build এবং Global Footer QA run status দেখে final result ledger-এ লিখতে হবে।
+
+
+## ১৫. Social QR Link Hub QA — ১০ ডিসেম্বর ২০২৬
+
+আরও একটি বাস্তব UI flow test যোগ করা হয়েছে:
+- Social QR Maker-এ Bundle / Social Link Hub mode নির্বাচন।
+- নাম, Instagram username এবং YouTube username দিয়ে build।
+- QR payload-এর URL থেকে `hub` parameter বের করে base64url decode।
+- decoded payload-এ নাম এবং normalized Instagram / YouTube URLs সঠিক আছে কি না যাচাই।
+
+Commit: `4e9cf1ef6cb804ce4ee54025e3c51b8f7bfa84c8`
+README update: `3f7f2e49bced7fb6220ab45417a70e3b9511db24`
+Draft PR #423-এ সংরক্ষিত। নতুন test-এর pass/fail সর্বশেষ CI শেষ হলে যাচাই করতে হবে।
