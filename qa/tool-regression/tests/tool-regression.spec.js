@@ -681,3 +681,57 @@ test.describe('PDF and document conversion tools', () => {
     await expect(page.locator('#zip')).toBeDisabled();
   });
 });
+
+
+test.describe('Scanner and PDF extraction end-to-end', () => {
+  test('reads a QR image created by the InfoJano QR Maker', async ({ page }) => {
+    const payload = 'https://example.com/infojano-scanner-qa';
+    await page.goto('/qr-maker.html');
+    await page.locator('#content').fill(payload);
+    await page.locator('#generate-button').click();
+    await expect(page.locator('#qr img[alt="Generated QR code preview"]')).toBeVisible();
+    const qrDownloadPromise = page.waitForEvent('download');
+    await page.locator('#qr a.qr-download[download$=".png"]').click();
+    const qrBytes = await downloadedBytes(await qrDownloadPromise);
+
+    await page.goto('/qr-scanner.html');
+    await page.locator('#file').setInputFiles({ name: 'infojano-qr.png', mimeType: 'image/png', buffer: qrBytes });
+    await page.locator('#read').click();
+    await expect(page.locator('#result')).toHaveValue(payload);
+    await expect(page.locator('#copy')).toBeEnabled();
+    await expect(page.locator('#make')).toBeEnabled();
+  });
+
+  test('extracts a selected page from a generated two-page PDF', async ({ page }) => {
+    await page.goto('/extract-pdf-pages.html');
+    await page.waitForFunction(() => !!(window.PDFLib && window.PDFLib.PDFDocument));
+    const pdfBytes = await page.evaluate(async () => {
+      const pdf = await PDFLib.PDFDocument.create();
+      pdf.addPage([200, 200]);
+      pdf.addPage([200, 200]);
+      return Array.from(await pdf.save());
+    });
+    await page.locator('#file').setInputFiles({
+      name: 'two-pages.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from(pdfBytes)
+    });
+    await expect(page.locator('.page-card')).toHaveCount(2);
+    await page.locator('#range').fill('2');
+    await expect(page.locator('#extract')).toBeEnabled();
+    await page.locator('#extract').click();
+    await expect(page.locator('#downloads a')).toBeVisible();
+    const downloadPromise = page.waitForEvent('download');
+    await page.locator('#downloads a').click();
+    const extractedBytes = await downloadedBytes(await downloadPromise);
+    expect(extractedBytes.subarray(0, 5).toString('ascii')).toBe('%PDF-');
+    const extractedBase64 = extractedBytes.toString('base64');
+    const pageCount = await page.evaluate(async base64 => {
+      const raw = atob(base64);
+      const bytes = Uint8Array.from(raw, c => c.charCodeAt(0));
+      const pdf = await PDFLib.PDFDocument.load(bytes);
+      return pdf.getPageCount();
+    }, extractedBase64);
+    expect(pageCount).toBe(1);
+  });
+});
