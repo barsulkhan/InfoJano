@@ -694,3 +694,12 @@ Reviewed the page title, meta description, canonical, H1–H3 outline and visibl
 - [x] QR camera start/stop test-এ ZXing CDN script যেন test stub overwrite না করে, তাই CDN request Playwright route দিয়ে deterministic stub-এ intercept করা হয়েছে।
 - Commit: `e8bc1d4f4663721dd97800004d331fab2e7da9b7`।
 - [ ] Latest Browser Regression-এ test pass নিশ্চিত করা বাকি।
+
+## ৩১. সর্বশেষ branch snapshot — ১০ ডিসেম্বর ২০২৬
+
+- PR #423 latest branch head: `fa29952b7a944c632d640c61f94263495e4c3419`।
+- [x] Global Footer QA: SUCCESS — run 48614031589 (commit `55f295540fbf44bb1fd8eb1f9f98366311f0148a`)।
+- [ ] Browser Regression: IN PROGRESS — run 48614083524 (test code includes the QR camera CDN-isolation correction; latest branch head documentation commit does not change test source)।
+- [ ] APK Build: IN PROGRESS — run 48614031670।
+- [ ] Browser run 48614031608 is also running for the Barcode landing page path correction.
+- [x] Latest PR remains Open / Draft / Unmerged. No production deployment.
