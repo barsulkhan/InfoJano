@@ -4,11 +4,7 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - 'qr-maker.html'
-      - 'upi-payment-qr-code-generator.html'
-      - 'image-resizer.html'
-      - 'percentage.html'
-      - 'discount.html'
+      - '**.html'
       - 'qa/tool-regression/**'
       - '.github/workflows/tool-regression-browser-tests.yml'
   workflow_dispatch:
@@ -31,6 +27,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Check inline JavaScript syntax across HTML pages
+        run: python check_inline_scripts.py
       - name: Set up Python static server
         uses: actions/setup-python@v5
         with:
@@ -38,7 +36,7 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
       - name: Install Chromium
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install chromium
       - name: Run tool regression browser tests
         run: npm test
       - name: Upload Playwright report and traces

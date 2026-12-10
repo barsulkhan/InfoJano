@@ -323,3 +323,60 @@ Section 10-এর প্রথম সংশোধনের পর targeted struc
 - APK build run `46289543918`: success; APK package-count verification and artifact upload passed. Release publishing was skipped (no release published).
 - Artifact `InfoJano-Tool-APKs`, ID `15321557762`, size 987,951 bytes, expires 2026-12-29T17:30:24Z. Artifact belongs to code head `838d45685336ae2f134c49997f04acf04ef404db`; later commits only update handoff documentation and PR description.
 - No production release, merge, website deploy or AdSense submission.
+
+
+## 2026-12-10 — All-tools functional QA expansion (in progress)
+
+- User explicitly authorized changes to HTML, CSS, JavaScript and calculator logic as needed to fix tools, while preserving Homepage Header/Hero/Navigation and protected Print/Crop workflows. This current approval supersedes the older content-only restriction for this work.
+- Created isolated branch: `qa/all-tools-functional-coverage-2026-12-10` from `main`. No live deployment or merge.
+- Added Playwright regression coverage for GST Calculator, Savings Calculator, Image Compressor, Document Studio, QR Scanner, Social QR Maker, PDF Page Extractor initial state, and Barcode Scanner landing-page routing/limitations. Existing QR Maker, UPI entry, Image Resizer, Percentage and Discount tests remain.
+- Expanded `.github/workflows/tool-regression-browser-tests.yml` path filter from five named HTML pages to `**.html`, so changes to any HTML page trigger this browser suite.
+- Updated `qa/tool-regression/README.md` to describe the expanded scope.
+- Pending: run GitHub Actions, inspect failures and job logs, correct flaky/incorrect tests, then extend QA to remaining tools in batches. Only confirmed product defects will be fixed.
+- Important coverage boundary: the added PDF Extractor test is an initial-state smoke test, not a complete PDF extraction/download test; QR Scanner test covers image preview and pre-decode controls, not camera decode; Barcode Scanner page is a landing-page route/limitations test, not a full barcode decoder test; Document Studio tests do not validate PDF/JPG/PNG export yet.
+- Protected homepage header/hero/navigation and print/crop workflows have not been edited.
+
+
+### Follow-up finding — Document Studio runtime defect
+- First expanded browser run: 56 passed, 4 failed. All four failures were the two Document Studio interaction tests on desktop and mobile.
+- Root cause confirmed by source inspection: the inline JavaScript embedded the literal `</script>` in the string used to generate an editable HTML export. The HTML parser treated it as the end of the live script block, so the rest of the Document Studio initialization code was not parsed/executed. This disabled page creation, zoom and later controls.
+- Fixed the embedded closing tag as `<\/script>` in the source string so the browser parses the whole application script while the downloaded HTML still contains a normal `</script>` tag.
+- Added an end-to-end download assertion for the editable HTML export.
+- Pending rerun of the full desktop/mobile regression suite. This is a confirmed runtime defect fix, not a test-only workaround.
+
+- Added an all-page route smoke test covering all 118 tracked HTML pages at this snapshot. It checks successful HTTP responses and non-empty document titles in both configured Chromium projects. This is route coverage only; feature-level tests remain necessary for individual tools.
+
+- Expanded feature-level browser tests with Unit Converter, Tip Calculator, Text Counter, Time Calculator (overnight shift), Number to Words, Date Difference and Work Hours Calculator. These supplement the all-118-route smoke test.
+
+- Added a CI static gate that extracts inline JavaScript from every root HTML page and runs Node syntax validation before browser tests. This should catch malformed inline script blocks like the Document Studio issue before runtime tests.
+
+- The new all-page JavaScript syntax gate exposed a second issue in the same Document Studio export string: a literal line break inside a single-quoted JavaScript string. Escaped the line break as `\\n` so the script parses and the downloaded HTML still contains the intended line break. The syntax gate caught this before the browser suite.
+
+- Adjusted the static syntax scanner to recurse through nested HTML files as well as root pages, so the archived HTML file under `backups/` is included too. The route smoke test already includes every tracked HTML path.
+
+- Added EMI Calculator regression coverage for a zero-interest monthly loan and invalid loan amount handling.
+
+- Added Loan Interest Calculator regression coverage for simple-interest arithmetic and negative-principal validation.
+
+- Optimized the 118-route smoke test to use Playwright HTTP requests rather than navigating every page in a browser. It still checks each response and HTML title, while avoiding external script/resource loading and excessive runtime.
+
+- Added conversion-tool regression tests: Image to PDF verifies a valid downloadable PDF is produced; PDF to JPG verifies conversion and ZIP controls stay disabled before a PDF is selected.
+
+- The first full route-smoke run revealed that `google4a4795e5c7c03eae.html` is a Search Console verification file, not a website page, and correctly has no title. Excluded that verification file from the 117-page website route check.
+- The same run showed the Unit Converter's numeric input correctly rejects non-numeric text at the browser control level; updated the validation test to use an empty numeric field instead of attempting an impossible text entry.
+
+- A follow-up test run caught an invalidly escaped regular-expression literal in the HTTP route smoke test's HTML-title parser (test-code syntax only; product files were unaffected). Corrected the expression and committed the fix; rerun is pending.
+
+- Latest browser run: 84 passed, 2 failed, both from the EMI zero-interest regression. The displayed EMI stayed at the default calculation (₹20,758) and the tenure label stayed at 60 months. Added explicit assertions for the amount, rate, tenure and unit controls before calculation to determine whether inputs are changing or the calculation event is not responding. No EMI product code changed pending this diagnosis.
+
+- EMI source inspection found a one-time Service Worker `controllerchange` handler that reloads the page. The regression browser context now blocks Service Workers so first-visit PWA control/reload behavior cannot race with form-entry assertions. This changes test configuration only; it does not alter the production Service Worker.
+
+### Validation success — 2026-12-10
+- Latest full Tool Regression run on commit `c09695a43025b7e3e6db33ec2d4927fbf43d4924`: **86 passed** in Chromium desktop and mobile (1.6 minutes).
+- Inline JavaScript syntax validation passed before browser tests.
+- All 117 website HTML route checks passed on both projects.
+- Document Studio Add Page, zoom and editable HTML export tests passed after the script-string fix.
+- EMI zero-interest calculation and invalid amount tests passed after blocking Service Workers in the test browser context; production Service Worker code was not changed.
+- This confirms the QA/test batch only. It does not mean every tool has full end-to-end coverage; PDF extraction, QR camera decoding, barcode decoding and full document PDF/JPG/PNG export still need dedicated tests.
+
+- Added deeper end-to-end checks for QR Scanner image decoding (using a PNG generated by the QR Maker) and PDF Page Extractor (create a two-page PDF, extract page 2, verify the output contains one page).

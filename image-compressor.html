@@ -135,7 +135,7 @@ input[type=range]{padding:0}
 button{background:#075de5;color:#fff;border:0;font-weight:700;cursor:pointer;margin-top:14px}
 button:disabled{opacity:.6}
 .note{font-size:13px;color:#596579}
-#preview{display:block;max-width:100%;max-height:360px;object-fit:contain;margin:12px auto}
+#preview{display:block;max-width:100%;max-height:360px;object-fit:contain;margin:12px auto}#preview[hidden]{display:none!important}
 #status{white-space:pre-line;overflow-wrap:anywhere;margin-top:12px}
 #download{display:inline-block;margin-top:6px;font-weight:700}
 .download-wait{display:inline-flex;align-items:center;gap:9px;color:#334155}.download-wait:before{content:'';width:17px;height:17px;border:3px solid #dbeafe;border-top-color:#2563eb;border-radius:50%;animation:downloadspin .7s linear infinite;flex:0 0 17px}@keyframes downloadspin{to{transform:rotate(360deg)}}
@@ -994,9 +994,11 @@ qualityInput.addEventListener('input',()=>{
 });
 fileInput.addEventListener('change',()=>{
  downloadLink.hidden=true;
+ downloadLink.style.display='none';
  setNodeText(statusBox, '');
  image=null;
  preview.hidden=true;
+ preview.style.display='none';
  preview.removeAttribute('src');
  const file=fileInput.files&&fileInput.files[0];
  originalDataUrl=null;originalFileSize=file?file.size:0;
@@ -1005,7 +1007,7 @@ fileInput.addEventListener('change',()=>{
  if(!file.type.startsWith('image/')){setNodeText(originalInfo, 'Please choose an image file.');return;}
  setNodeText(originalInfo, 'Loading image preview…');
  const reader=new FileReader();
- reader.onerror=()=>{preview.hidden=true;setNodeText(originalInfo, 'Could not read this image. Please choose it again.');};
+ reader.onerror=()=>{preview.hidden=true;preview.style.display='none';setNodeText(originalInfo, 'Could not read this image. Please choose it again.');};
  reader.onload=()=>{
   const dataUrl=reader.result;
   originalDataUrl=dataUrl;
@@ -1015,9 +1017,10 @@ fileInput.addEventListener('change',()=>{
    originalName=file.name.replace(/\.[^.]+$/,'')||'image';
    preview.src=dataUrl;
    preview.hidden=false;
+   preview.style.display='';
    setNodeText(originalInfo, `Original size: ${(file.size/1024).toFixed(1)} KB | Dimensions: ${img.naturalWidth} × ${img.naturalHeight} px`);
   };
-  img.onerror=()=>{preview.hidden=true;setNodeText(originalInfo, 'Could not open this image. Please try another file.');};
+  img.onerror=()=>{preview.hidden=true;preview.style.display='none';setNodeText(originalInfo, 'Could not open this image. Please try another file.');};
   img.src=dataUrl;
  };
  reader.readAsDataURL(file);
@@ -1248,6 +1251,7 @@ compressButton.addEventListener('click',async()=>{
   downloadLink.classList.remove('ij-downloading','ij-downloaded');
   setNodeHtml(document.getElementById('downloadIcon'), '<svg class="ij-icon ij-icon-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>');
   downloadLink.hidden=false;
+  downloadLink.style.display='';
   let message=`Final size: ${(result.blob.size/1024).toFixed(1)} KB | Dimensions: ${result.w} × ${result.h} px | Format: ${ext.toUpperCase()}`;
   if(targetBytes)message+=result.blob.size<=targetBytes?' | Target reached':' | Target not reached';
   message+=`\\nQuality setting: ${Math.round(result.quality*100)}%`;
