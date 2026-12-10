@@ -368,3 +368,5 @@ Section 10-এর প্রথম সংশোধনের পর targeted struc
 - A follow-up test run caught an invalidly escaped regular-expression literal in the HTTP route smoke test's HTML-title parser (test-code syntax only; product files were unaffected). Corrected the expression and committed the fix; rerun is pending.
 
 - Latest browser run: 84 passed, 2 failed, both from the EMI zero-interest regression. The displayed EMI stayed at the default calculation (₹20,758) and the tenure label stayed at 60 months. Added explicit assertions for the amount, rate, tenure and unit controls before calculation to determine whether inputs are changing or the calculation event is not responding. No EMI product code changed pending this diagnosis.
+
+- EMI source inspection found a one-time Service Worker `controllerchange` handler that reloads the page. The regression browser context now blocks Service Workers so first-visit PWA control/reload behavior cannot race with form-entry assertions. This changes test configuration only; it does not alter the production Service Worker.
