@@ -520,3 +520,20 @@ Official references:
 - Google Request indexing sent by this session: 0.
 - Indexed confirmed by fresh inspection: 0 newly confirmed.
 - No merge, deployment, or protected-section changes.
+
+
+## ২১. First source-level indexing improvement — Photo Print Studio discovery — ১০ ডিসেম্বর ২০২৬
+
+### Change made on QA branch
+- `image-resizer.html`: added a contextual paragraph and internal link to `photo-print-studio.html` within the existing Image Resizing Guides section. It explains the distinct next step: arranging multiple photos on 4×6, 5×7 or A4 sheets and setting copy counts. No studio code or print/crop workflow was modified.
+- `sitemap.xml`: updated only the `image-resizer.html` entry with `<lastmod>2026-12-10</lastmod>` to reflect the actual source-content edit. No fabricated lastmod dates were added to other URLs.
+- Commit 1: `2f0135d8ee1b7785690e353d521462c84d05561b` (contextual internal link).
+- Commit 2: `4384ed41de6dbd7a32dacb21b233059931d37cda` (matching sitemap lastmod).
+
+### Verification and status
+- The exact insertion point and existing target URL were confirmed in source before edit; source update succeeded.
+- Sitemap target URL remained unchanged; only the accurate lastmod was added.
+- No CI run was returned for these commits yet; therefore QA status is **PENDING CI**, not PASS.
+- This improves discovery path for the previously orphan-like `photo-print-studio.html` URL. It does not prove Google has crawled or indexed it.
+- `photo-print-studio.html` itself and its photo editing / print workflow were not modified. Homepage, shared header/navigation, protected ID Card Studio and crop/print workflows remain untouched.
+- `photo-print-studio.html` remains in the user's URL Inspection queue: after this branch is merged/deployed, test live URL and request indexing if eligible.
