@@ -44,3 +44,8 @@ The suite serves the repository root on port 4174 and runs on Chromium desktop a
 - The earlier failures were test-harness issues: the QR preview selector did not match its actual alt text, the Image Resizer test needed to disable the default aspect-ratio lock for exact dimensions, and the QR download locator needed to target the PNG link specifically.
 - These fixes are confined to this QA test suite. No website runtime files were changed.
 - This result verifies the current PR branch in CI; it does not mean the PR is merged or deployed.
+
+
+### All-page route smoke check
+- The browser suite now visits every HTML file tracked in the repository (118 routes at the time this suite was added) on both configured Chromium projects and verifies a successful HTTP response and non-empty document title.
+- This route smoke check is not a substitute for feature-level tests; tool-specific calculations, uploads, exports, camera behavior and print/crop workflows need dedicated tests where appropriate.
