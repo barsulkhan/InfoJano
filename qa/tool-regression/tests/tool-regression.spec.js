@@ -411,6 +411,26 @@ test.describe('Social QR Maker', () => {
     await page.locator('#social-build-button').click();
     await expect(page.locator('#social-status')).toContainText('Enter a username, phone number or profile link');
   });
+
+  test('builds a Social Link Hub QR payload with validated platform links', async ({ page }) => {
+    await page.goto('/social-qr-maker.html');
+    await page.locator('#ij-qr-mode').selectOption('bundle');
+    await page.locator('#bundle-name').fill('InfoJano QA');
+    await page.locator('#bundle-instagram').fill('@infojano');
+    await page.locator('#bundle-youtube').fill('@infojano-channel');
+    await page.locator('#social-build-button').click();
+    await expect(page.locator('#social-status')).toContainText('Social Media QR Code is ready');
+    const encodedUrl = await page.locator('#content').inputValue();
+    const hub = new URL(encodedUrl).searchParams.get('hub');
+    expect(hub).toBeTruthy();
+    const normalized = hub.replace(/-/g, '+').replace(/_/g, '/');
+    const decoded = JSON.parse(Buffer.from(normalized, 'base64').toString('utf8'));
+    expect(decoded.n).toBe('InfoJano QA');
+    expect(decoded.l).toEqual([
+      ['Instagram', 'https://www.instagram.com/infojano'],
+      ['YouTube', 'https://www.youtube.com/@infojano-channel']
+    ]);
+  });
 });
 
 test.describe('PDF Page Extractor', () => {
