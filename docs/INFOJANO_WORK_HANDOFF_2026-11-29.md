@@ -357,3 +357,5 @@ Section 10-এর প্রথম সংশোধনের পর targeted struc
 - Added EMI Calculator regression coverage for a zero-interest monthly loan and invalid loan amount handling.
 
 - Added Loan Interest Calculator regression coverage for simple-interest arithmetic and negative-principal validation.
+
+- Optimized the 118-route smoke test to use Playwright HTTP requests rather than navigating every page in a browser. It still checks each response and HTML title, while avoiding external script/resource loading and excessive runtime.
