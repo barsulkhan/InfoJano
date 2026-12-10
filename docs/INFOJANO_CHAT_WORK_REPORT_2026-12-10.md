@@ -729,3 +729,11 @@ Reviewed the page title, meta description, canonical, H1–H3 outline and visibl
 - [x] এখন `input` event শুধু validation করে এবং Extract সাময়িক disable রাখে; `change` event-এ valid range apply হয়। Invalid syntax/bounds-এ extraction disabled থাকে।
 - Commit: `6de940009ff53773f58e908f6935ccabf9bbab03`।
 - [ ] Latest Browser Regression must validate the final typing behavior before merge.
+
+## ৩৫. OpenSEO crawl result — Lighthouse credit limitation documented
+
+- [x] Domain crawl completed: 50/50 page budget, all 50 returned HTTP 200 and were marked indexable in the crawl data.
+- [x] Crawl surfaced only two low-severity title-length notices: `hindi-number-to-words.html` (64 chars) and `number-to-words-indian.html` (73 chars).
+- [x] Crawl stopped at the 50-page limit; 79 discovered URLs were not crawled. This is a partial crawl, not a full-domain audit.
+- [ ] Lighthouse mobile/desktop results unavailable: account had only 1 credit remaining while each result required about 7 credits; all 20 requested Lighthouse runs returned insufficient-credit errors.
+- No Lighthouse score or pass is claimed. This remains the one external QA gate that cannot be completed with the connected audit account's current balance.
