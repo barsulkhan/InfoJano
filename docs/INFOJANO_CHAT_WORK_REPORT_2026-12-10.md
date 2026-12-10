@@ -212,3 +212,14 @@ https://github.com/barsulkhan/InfoJano/actions/runs/48565697878
 - একই commit-এ Global Footer QA পাস করেছে; APK build এবং browser regression result এখনও pending।
 
 **সীমাবদ্ধতা স্পষ্টীকরণ:** Barcode Scanner আলাদা decoder page নয়; `barcode-scanner-online.html` হলো guidance/landing page এবং scanner UI `qr-scanner.html`-এ। বাস্তব Code 128/EAN/UPC barcode image দিয়ে decoder-টির আসল recognition এখনো আলাদাভাবে যাচাই করা বাকি।
+
+## ১০. QR Scanner failure-state QA (১০ ডিসেম্বর ২০২৬)
+
+সর্বশেষ branch commit `e60c0554e2e47667e7ad8c5e5e93b33fd8238f91`-এ আরও দুটি test যোগ হয়েছে:
+
+- QR image-এ কোনো code না থাকলে scanner যেন স্পষ্ট “Could not read this image” বার্তা দেখায়।
+- Camera permission denied হলে scanner error message দেখায় এবং Start/Stop controls স্বাভাবিক অবস্থায় ফিরে আসে।
+- Camera permission test-এ ZXing video decoder-এর permission rejection স্পষ্টভাবে simulate করা হয়েছে।
+
+এই সর্বশেষ commit-এর browser CI run: https://github.com/barsulkhan/InfoJano/actions/runs/48567365601
+সর্বশেষ দেখা অবস্থায় inline script syntax check পাস করেছে; Chromium installation চলছিল, browser tests তখনো শুরু হয়নি। তাই এই নতুন test-গুলোর pass/fail এখনো নিশ্চিত নয়।
