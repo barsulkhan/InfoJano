@@ -544,16 +544,17 @@ const ALL_HTML_PAGES = [
   "work-hours-calculator.html"
 ];
 
-test('all published HTML routes return a document with a page title', async ({ page }) => {
-  test.setTimeout(180000);
+test('all published HTML routes return a document with a page title', async ({ request }) => {
+  test.setTimeout(60000);
   const failures = [];
   for (const route of ALL_HTML_PAGES) {
     try {
-      const response = await page.goto('/' + route, { waitUntil: 'domcontentloaded', timeout: 10000 });
-      if (!response || !response.ok()) failures.push(route + ': HTTP ' + (response ? response.status() : 'no response'));
+      const response = await request.get('/' + route, { timeout: 8000 });
+      if (!response.ok()) failures.push(route + ': HTTP ' + response.status());
       else {
-        const title = await page.title();
-        if (!title.trim()) failures.push(route + ': empty document title');
+        const html = await response.text();
+        const title = html.match(/<title[^>]*>([\\s\\S]*?)<\\/title>/i);
+        if (!title || !title[1].replace(/<[^>]*>/g, '').trim()) failures.push(route + ': empty document title');
       }
     } catch (error) {
       failures.push(route + ': ' + error.message);
