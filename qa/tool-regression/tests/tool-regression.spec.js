@@ -655,3 +655,25 @@ test.describe('Loan Interest Calculator', () => {
     await expect(page.locator('#result-status')).toContainText('valid non-negative values');
   });
 });
+
+
+test.describe('PDF and document conversion tools', () => {
+  test('converts an uploaded image into a valid downloadable PDF', async ({ page }) => {
+    await page.goto('/image-to-pdf.html');
+    await page.locator('#files').setInputFiles({ name: 'page.png', mimeType: 'image/png', buffer: tinyPng() });
+    await expect(page.locator('#preview .ij-image-preview-card')).toHaveCount(1);
+    await page.locator('#make').click();
+    await expect(page.locator('#download')).toBeVisible();
+    const downloadPromise = page.waitForEvent('download');
+    await page.locator('#download').click();
+    const bytes = await downloadedBytes(await downloadPromise);
+    expect(bytes.subarray(0, 8).toString('ascii')).toBe('%PDF-1.4');
+  });
+
+  test('keeps PDF-to-JPG conversion disabled until a PDF is loaded', async ({ page }) => {
+    await page.goto('/pdf-to-jpg.html');
+    await expect(page.locator('#file')).toBeVisible();
+    await expect(page.locator('#convert')).toBeDisabled();
+    await expect(page.locator('#zip')).toBeDisabled();
+  });
+});
