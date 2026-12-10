@@ -489,3 +489,34 @@ Official references:
 - GitHub Pages host-এর redirect/HTTP response chain এই session-এ যাচাই করা যায়নি; canonical mismatch-গুলো Google recrawl না হওয়া পর্যন্ত pending থাকবে।
 - Homepage Header/Hero, shared navigation, protected ID Card/Print/Crop workflow অপরিবর্তিত থাকবে।
 - PR #423 draft/open/unmerged; merge বা deployment করা হয়নি।
+
+
+## ২০. Fresh Search Console reinspection — ১০ ডিসেম্বর ২০২৬, ১৭:৫৫ UTC
+
+আগের ২০টি URL আবার connected Search Console property sc-domain:infojano.com-এ দুই batch-এ inspect করা হয়েছে। Integration-এর inspect_urls stored Google inspection records ফেরত দেয়; এটি live URL Test বা Request indexing চালায় না।
+
+### Latest result
+- ৪টি Crawled — currently not indexed: unchanged.
+- ৪টি URL is unknown to Google: unchanged.
+- ১২টি Duplicate — Google chose different canonical than user: unchanged.
+- সব ৪ crawled-not-indexed URL-এ robotsTxtState=ALLOWED, indexingState=INDEXING_ALLOWED, pageFetchState=SUCCESSFUL।
+- ৪টি unknown URL-এ Google-এর crawl/fetch/canonical data এখনো নেই।
+- ১২টি duplicate URL-এ Google-selected canonical এখনও barsulkhan.github.io/InfoJano/...; declared canonical infojano.com/...; page fetch successful এবং indexing allowed।
+- নতুন করে inspection করলে ১২টি duplicate-এর মধ্যে কিছু URL-এর crawl date 2026-12-06 পর্যন্ত এসেছে, তাই এগুলোকে শুধু পুরোনো stale record বলে বাদ দেওয়া যাবে না।
+- image-compressor.html ও image-resizer.html-এর last crawl 2026-11-13; time-calculator.html 2026-11-13; age-in-days-calculator.html 2026-11-11।
+- word-converter.html last crawl 2026-12-04; url-toolkit.html 2026-12-06; date-duration-calculator.html 2026-11-29; অন্য duplicate URL-গুলোর last crawl 2026-11-13 থেকে 2026-11-29-এর মধ্যে।
+- Source canonical/CNAME/robots/sitemap আগের audit-এ custom domain-এর পক্ষে সঠিক পাওয়া গেছে। তাই source-এ একই canonical আবার বসানো বা redirect/noindex যোগ করার প্রমাণ নেই।
+- Live Test এবং GitHub Pages → custom-domain HTTP redirect chain এখনও অযাচাইকৃত। এই দুই প্রমাণ ছাড়া canonical fix সম্পন্ন বলা যাবে না।
+
+### User action queue — exact priority
+1. প্রথমে Queue B-এর ৪টি Unknown URL: Search Console URL Inspection → Test Live URL। Live test indexable হলে Request indexing।
+2. এরপর Queue A-এর ৪টি Crawled-not-indexed URL: Test Live URL; eligible হলে Request indexing। Not indexed status Google-side quality/selection decision, source technical block নয়।
+3. শেষে Queue C-এর ১২টি canonical mismatch URL: Live Test করে declared canonical https://infojano.com/... দেখাচ্ছে কি না নিশ্চিত করুন। Live test-এ canonical ভুল দেখালে request না পাঠিয়ে আগে host consolidation/redirect evidence যাচাই করুন; canonical ঠিক থাকলে Request indexing পাঠানো যেতে পারে।
+4. প্রতিটি সফল request-এর পর tracker-এ SUBMITTED — PENDING লিখতে হবে; request হয়নি এমন URL-কে SUBMITTED বলা যাবে না।
+
+### Verified status after reinspection
+- FIXED: 0 newly confirmed indexing issues.
+- READY FOR USER LIVE TEST: 20 URLs (queue groups A/B/C above; canonical group requires special caution).
+- Google Request indexing sent by this session: 0.
+- Indexed confirmed by fresh inspection: 0 newly confirmed.
+- No merge, deployment, or protected-section changes.
