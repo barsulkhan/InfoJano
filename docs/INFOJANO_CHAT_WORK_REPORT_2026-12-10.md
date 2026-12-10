@@ -703,3 +703,15 @@ Reviewed the page title, meta description, canonical, H1–H3 outline and visibl
 - [ ] APK Build: IN PROGRESS — run 48614031670।
 - [ ] Browser run 48614031608 is also running for the Barcode landing page path correction.
 - [x] Latest PR remains Open / Draft / Unmerged. No production deployment.
+
+## ৩২. PDF range validation correction after Browser Regression — ১০ ডিসেম্বর ২০২৬
+
+- Browser Regression run `48614159309`: 121 passed, 2 failed, 1 flaky (desktop/mobile-এর একটি একই test failure)।
+- Confirmed defect: page-range input only validated on `change`; invalid value could leave the Extract button enabled until a change event. The UI now validates on both `input` and `change`, disables extraction on invalid syntax/bounds, and only applies a valid parsed selection.
+- Test correction: invalid bounds must keep Extract disabled (the previous assertion expected it enabled, which contradicted safe extraction behavior).
+- [x] Runtime fix commit: `e3473a04f83d84f7deebb89692db421525d4365a`।
+- [x] Test correction commit: `d6e80e8bb82b97eb3d4c0bdfee2debb44a6f5be0`।
+- [ ] Latest Browser Regression rerun must pass before merge.
+- [ ] APK Build must finish successfully.
+- [ ] Lighthouse Mobile/Desktop score check remains blocked: OpenSEO Lighthouse audit used all available credits; report shows 0 completed and 20 failed with `INSUFFICIENT_CREDITS`. No Lighthouse score is being claimed.
+- Merge remains blocked until required QA gates are satisfied. User has authorized merge, but this is not a waiver of the established QA/Lighthouse requirement.
