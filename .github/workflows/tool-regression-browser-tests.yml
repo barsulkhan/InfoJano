@@ -27,6 +27,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Check inline JavaScript syntax across HTML pages
+        run: python check_inline_scripts.py
       - name: Set up Python static server
         uses: actions/setup-python@v5
         with:
