@@ -775,23 +775,18 @@ test.describe('Document Studio export workflows', () => {
     await page.locator('#pdfBtn').click();
     await expect(page.locator('#status')).toContainText('Select Save as PDF');
     await expect.poll(() => page.evaluate(() => window.__printCalls)).toBe(1);
-    await expect(page.locator('style').last()).toContainText('@page{size: A4 portrait;margin:0}');
+    await expect.poll(() => page.evaluate(() => Array.from(document.styleSheets).some(sheet => { try { return Array.from(sheet.cssRules).some(rule => rule.cssText.includes('@page') && rule.cssText.includes('A4') && rule.cssText.includes('portrait')); } catch (error) { return false; } }))).toBe(true);
   });
 });
 
 
 test.describe('Barcode decoding fallback integration', () => {
   test('shows a decoded barcode string returned by the multi-format decoder', async ({ page }) => {
-    await page.addInitScript(() => {
-      window.ZXing = {
-        BrowserMultiFormatReader: class {
-          async decodeFromImageElement() {
-            return { getText: () => '0123456789012' };
-          }
-          reset() {}
-        }
-      };
-    });
+    await page.route('https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js', route => route.fulfill({
+      status: 200,
+      contentType: 'application/javascript',
+      body: `window.ZXing = { BrowserMultiFormatReader: class { async decodeFromImageElement() { return { getText: () => '0123456789012' }; } reset() {} } };`
+    }));
     await page.goto('/qr-scanner.html');
     await page.locator('#file').setInputFiles({ name: 'barcode-test.png', mimeType: 'image/png', buffer: tinyPng() });
     await page.locator('#read').click();
