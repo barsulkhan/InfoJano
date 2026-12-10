@@ -983,3 +983,74 @@ test.describe('QR Scanner camera lifecycle', () => {
     await expect.poll(() => page.evaluate(() => window.__cameraStops)).toBe(1);
   });
 });
+
+test.describe('PDF Page Extractor additional edge cases', () => {
+  test('rejects a damaged PDF without enabling extraction', async ({ page }) => {
+    await page.goto('/extract-pdf-pages.html');
+    await page.locator('#file').setInputFiles({
+      name: 'damaged.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from('%PDF-1.7\nnot-a-valid-pdf')
+    });
+    await expect(page.locator('#status')).toContainText('Could not read this PDF');
+    await expect(page.locator('#extract')).toBeDisabled();
+    await expect(page.locator('.page-card')).toHaveCount(0);
+  });
+
+  test('extracts a multi-page range and validates the resulting page count', async ({ page }) => {
+    await page.goto('/extract-pdf-pages.html');
+    await page.waitForFunction(() => !!(window.PDFLib && window.PDFLib.PDFDocument));
+    const pdfBytes = await page.evaluate(async () => {
+      const pdf = await PDFLib.PDFDocument.create();
+      pdf.addPage([200, 200]);
+      pdf.addPage([240, 240]);
+      pdf.addPage([280, 280]);
+      return Array.from(await pdf.save());
+    });
+    await page.locator('#file').setInputFiles({
+      name: 'three-pages.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from(pdfBytes)
+    });
+    await expect(page.locator('.page-card')).toHaveCount(3);
+    await page.locator('#range').fill('1-2');
+    await page.locator('#range').dispatchEvent('change');
+    await expect(page.locator('#extract')).toBeEnabled();
+    await page.locator('#extract').click();
+    await expect(page.locator('#downloads a')).toBeVisible();
+    const downloadPromise = page.waitForEvent('download');
+    await page.locator('#downloads a').click();
+    const bytes = await downloadedBytes(await downloadPromise);
+    expect(bytes.subarray(0, 5).toString('ascii')).toBe('%PDF-');
+    const pageCount = await page.evaluate(async base64 => {
+      const raw = atob(base64);
+      const data = Uint8Array.from(raw, c => c.charCodeAt(0));
+      const pdf = await PDFLib.PDFDocument.load(data);
+      return pdf.getPageCount();
+    }, bytes.toString('base64'));
+    expect(pageCount).toBe(2);
+  });
+
+  test('shows range syntax and bounds errors without crashing the page', async ({ page }) => {
+    await page.goto('/extract-pdf-pages.html');
+    await page.waitForFunction(() => !!(window.PDFLib && window.PDFLib.PDFDocument));
+    const pdfBytes = await page.evaluate(async () => {
+      const pdf = await PDFLib.PDFDocument.create();
+      pdf.addPage([200, 200]);
+      pdf.addPage([200, 200]);
+      return Array.from(await pdf.save());
+    });
+    await page.locator('#file').setInputFiles({
+      name: 'two-pages.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from(pdfBytes)
+    });
+    await page.locator('#range').fill('1-x');
+    await page.locator('#range').dispatchEvent('change');
+    await expect(page.locator('#status')).toContainText('Enter pages like 1-3, 6, 9-11');
+    await page.locator('#range').fill('3');
+    await page.locator('#range').dispatchEvent('change');
+    await expect(page.locator('#status')).toContainText('Page numbers must be between 1 and 2');
+    await expect(page.locator('#extract')).toBeEnabled();
+  });
+});
