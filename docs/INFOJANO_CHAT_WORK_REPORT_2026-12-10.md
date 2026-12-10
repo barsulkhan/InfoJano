@@ -248,6 +248,7 @@ Failure-এর কারণ:
 - [DONE] Add website route smoke coverage (117 website pages; Search Console verification file excluded).
 - [DONE] Add GST, Savings, Unit Converter, Tip, Text Counter, Time, Number-to-Words, Date Difference, Work Hours, EMI, Loan Interest feature tests.
 - [DONE] Add Image Compressor, Image-to-PDF, PDF-to-JPG, PDF Page Extractor and QR Scanner test coverage.
+- [DONE] Add PDF-to-JPG selected-page end-to-end export test (JPG signature and 200 × 200 pixel dimensions) plus out-of-range page validation; CI is running for these new tests.
 - [DONE] Add Social QR and Barcode Scanner landing-page coverage.
 - [DONE] Fix Document Studio editable HTML export script-breaking defect.
 - [DONE] Add Document Studio Add Page, Zoom, HTML export and PNG/JPEG download test coverage.
@@ -283,3 +284,27 @@ Failure-এর কারণ:
 
 - Further diagnosis of the remaining PDF print test: the page creates a dedicated dynamic <style> element and writes the @page rule into its textContent immediately before window.print(). CSSOM did not expose that injected rule consistently in headless Chromium, although the print call and status worked. Updated the assertion to inspect the actual injected style element text, which directly verifies the app's implementation. This is a test-only change; product code unchanged.
 - Follow-up CI run for commit `601be4d6bf2c207fcc3a44db6256d04287d42f07` is pending.
+
+
+## ১৩. PDF conversion QA expansion — ১০ ডিসেম্বর ২০২৬
+
+ব্যবহারকারীর নির্দেশ অনুযায়ী Document Studio PDF print-flow test চলমান থাকা অবস্থায় সেটি আর নাড়াচাড়া না করে অন্য কাজ এগোনো হয়েছে।
+
+নতুন test coverage:
+- PDF to JPG: PDF Page Extractor-এর PDFLib দিয়ে তৈরি দুই-পৃষ্ঠার fixture upload করে শুধু page 2 convert করা।
+- 72 DPI output-এ page size 200 × 200 points হওয়ায় downloaded JPG-এর dimensions 200 × 200 pixels যাচাই।
+- Downloaded file-এর JPEG signature `FFD8FF` যাচাই এবং status-এ ১টি image তৈরি হয়েছে কি না যাচাই।
+- PDF to JPG এবং PDF Page Extractor—দুটিতেই out-of-range page selection দিলে conversion/extraction control disabled থাকে এবং validation message আসে কি না যাচাই।
+
+সংরক্ষিত পরিবর্তন:
+- Test commit: `a78962d066e7300d081e25747784e7cf6b0fbfd2`
+- QA README update commit: `fa3671958ad775c4f7344c6126549873f9eb0436`
+- Branch: `qa/all-tools-functional-coverage-2026-12-10`
+- Draft PR #423: https://github.com/barsulkhan/InfoJano/pull/423
+
+সর্বশেষ head-এর CI:
+- Browser regression: https://github.com/barsulkhan/InfoJano/actions/runs/48605569239 — in progress
+- APK build: https://github.com/barsulkhan/InfoJano/actions/runs/48605569193 — in progress
+- Global Footer QA: https://github.com/barsulkhan/InfoJano/actions/runs/48605569122 — success
+
+**পরবর্তী নিয়ম:** Document Studio PDF print-flow-এর বর্তমান CI শেষ না হওয়া পর্যন্ত তার assertion/product code-এ আর পরিবর্তন নয়। অন্য টুলের test coverage চালানো যাবে; শেষ পর্যায়ে পুরো CI একবারে যাচাই করতে হবে।
