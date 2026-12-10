@@ -578,3 +578,14 @@ Reviewed the page title, meta description, canonical, H1–H3 outline and visibl
 - APK build: **IN PROGRESS** (run 48611255251).
 - Overall validation is not complete until the two in-progress workflows finish. No PASS claim made for them.
 - PR #423 remains open, draft and unmerged. No deployment and no Google indexing request.
+
+
+## ২৪. Browser regression follow-up — image preview visibility and async test timing
+
+- Reviewed failed run 48610733935 logs: 104 tests passed; six failed across desktop/mobile.
+- Confirmed one real UI defect in `image-compressor.html`: the stylesheet set `#preview{display:block}`, overriding the browser's native `hidden` attribute after an invalid/corrupt image. Added `#preview[hidden]{display:none!important}` so the preview is genuinely hidden when the image cannot be opened.
+- Corrected one Playwright expectation for `image-to-pdf.html`: the implementation reports `All 2 image(s) added. Preview ready.` after FileReader/image decoding, not `2 image(s) selected`. The test now waits for the actual completed preview state before clicking Create PDF.
+- Commits: UI fix `64f23618a6253fde8725cdac992fb3ebdca9b475`; test correction `c8b05f8108b475cefa4a14e475684c18e18af376`.
+- Remaining PDF-to-JPG out-of-range test failure is under investigation; no source change made until the selector/runtime cause is confirmed.
+- Latest CI for these two commits has not completed at report time. Do not mark browser regression PASS yet.
+- PR #423 remains draft/open/unmerged; no production deploy and no Google indexing request.
