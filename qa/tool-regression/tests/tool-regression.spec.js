@@ -300,7 +300,7 @@ test.describe('Savings Calculator', () => {
     await page.locator('#months').fill('12');
     await page.locator('button[onclick="calculate()"]').click();
     await expect(page.locator('#result')).toContainText('₹1,700.00');
-    await expect(page.locator('#result')).toContainText('₹1,700.00');
+    await expect(page.locator('#result')).toContainText('₹0.00');
   });
 
   test('rejects a duration outside the supported whole-month range', async ({ page }) => {
