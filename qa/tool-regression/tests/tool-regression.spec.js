@@ -680,6 +680,57 @@ test.describe('PDF and document conversion tools', () => {
     await expect(page.locator('#convert')).toBeDisabled();
     await expect(page.locator('#zip')).toBeDisabled();
   });
+
+  test('converts a selected PDF page into a valid JPG download', async ({ page }) => {
+    await page.goto('/extract-pdf-pages.html');
+    await page.waitForFunction(() => !!(window.PDFLib && window.PDFLib.PDFDocument));
+    const pdfBytes = await page.evaluate(async () => {
+      const pdf = await PDFLib.PDFDocument.create();
+      pdf.addPage([200, 200]);
+      pdf.addPage([200, 200]);
+      return Array.from(await pdf.save());
+    });
+    await page.goto('/pdf-to-jpg.html');
+    await page.locator('#file').setInputFiles({
+      name: 'two-pages.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from(pdfBytes)
+    });
+    await expect(page.locator('.page-card')).toHaveCount(2);
+    await page.locator('#range').fill('2');
+    await page.locator('#dpi').selectOption('72');
+    await page.locator('#format').selectOption('jpeg');
+    await page.locator('#convert').click();
+    await expect(page.locator('#downloads a')).toHaveCount(1);
+    await expect(page.locator('#downloads')).toContainText('InfoJano-page-002.jpg');
+    const downloadPromise = page.waitForEvent('download');
+    await page.locator('#downloads a').click();
+    const bytes = await downloadedBytes(await downloadPromise);
+    expect(bytes.subarray(0, 3).toString('hex')).toBe('ffd8ff');
+    const dimensions = await decodeImageDimensions(page, bytes);
+    expect(dimensions).toEqual({ width: 200, height: 200 });
+    await expect(page.locator('#status')).toContainText('Done. 1 image(s) created.');
+  });
+
+  test('rejects an out-of-range PDF page selection and disables conversion', async ({ page }) => {
+    await page.goto('/extract-pdf-pages.html');
+    await page.waitForFunction(() => !!(window.PDFLib && window.PDFLib.PDFDocument));
+    const pdfBytes = await page.evaluate(async () => {
+      const pdf = await PDFLib.PDFDocument.create();
+      pdf.addPage([200, 200]);
+      return Array.from(await pdf.save());
+    });
+    await page.locator('#file').setInputFiles({
+      name: 'one-page.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from(pdfBytes)
+    });
+    await expect(page.locator('.page-card')).toHaveCount(1);
+    await page.locator('#range').fill('2');
+    await page.locator('#range').dispatchEvent('input');
+    await expect(page.locator('#convert')).toBeDisabled();
+    await expect(page.locator('#status')).toContainText('Page range must be between 1 and 1.');
+  });
 });
 
 
