@@ -335,3 +335,11 @@ Section 10-এর প্রথম সংশোধনের পর targeted struc
 - Pending: run GitHub Actions, inspect failures and job logs, correct flaky/incorrect tests, then extend QA to remaining tools in batches. Only confirmed product defects will be fixed.
 - Important coverage boundary: the added PDF Extractor test is an initial-state smoke test, not a complete PDF extraction/download test; QR Scanner test covers image preview and pre-decode controls, not camera decode; Barcode Scanner page is a landing-page route/limitations test, not a full barcode decoder test; Document Studio tests do not validate PDF/JPG/PNG export yet.
 - Protected homepage header/hero/navigation and print/crop workflows have not been edited.
+
+
+### Follow-up finding — Document Studio runtime defect
+- First expanded browser run: 56 passed, 4 failed. All four failures were the two Document Studio interaction tests on desktop and mobile.
+- Root cause confirmed by source inspection: the inline JavaScript embedded the literal `</script>` in the string used to generate an editable HTML export. The HTML parser treated it as the end of the live script block, so the rest of the Document Studio initialization code was not parsed/executed. This disabled page creation, zoom and later controls.
+- Fixed the embedded closing tag as `<\/script>` in the source string so the browser parses the whole application script while the downloaded HTML still contains a normal `</script>` tag.
+- Added an end-to-end download assertion for the editable HTML export.
+- Pending rerun of the full desktop/mobile regression suite. This is a confirmed runtime defect fix, not a test-only workaround.
