@@ -364,3 +364,5 @@ Section 10-এর প্রথম সংশোধনের পর targeted struc
 
 - The first full route-smoke run revealed that `google4a4795e5c7c03eae.html` is a Search Console verification file, not a website page, and correctly has no title. Excluded that verification file from the 117-page website route check.
 - The same run showed the Unit Converter's numeric input correctly rejects non-numeric text at the browser control level; updated the validation test to use an empty numeric field instead of attempting an impossible text entry.
+
+- A follow-up test run caught an invalidly escaped regular-expression literal in the HTTP route smoke test's HTML-title parser (test-code syntax only; product files were unaffected). Corrected the expression and committed the fix; rerun is pending.
