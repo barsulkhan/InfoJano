@@ -357,3 +357,16 @@ Audit `number-to-words.html` and `words-to-number-converter.html` as a two-page 
 
 ### Automatic Cloudflare preview notice
 Cloudflare's GitHub integration automatically created a PR preview for the separate `infojano-shortlink-api` Worker on commit `aab5fd8` (preview URL: `https://6584a515-infojano-shortlink-api.barik8420.workers.dev`). This was an automatic PR preview, not a production Worker deployment and not a merge. No manual Cloudflare deployment was requested or performed. Continue to distinguish this preview from production.
+
+
+## 12. Latest QA continuation checkpoint — 11 December 2026
+
+- Latest application-source/test commit: `36a50b245123a59a5dce2e396288af141b701cbb`.
+- The QR currency artwork now contains only the supported India/US flags and INR/USD symbols; the desktop/mobile regression test checks the two flags and two symbols.
+- The regression test file was reconstructed from the clean pre-number-conversion baseline after a malformed test insertion caused a syntax failure. The current file is 1,290 lines and the inline-JavaScript syntax step passed on run #140.
+- Tool Regression Browser Tests run **#140**: still running at this checkpoint; do not claim pass until the run completes.
+- Social QR Browser Tests run **#89**: passed.
+- Global Footer QA run **#720**: passed.
+- APK build run **#1407**: still running; automatic CI only.
+- Main Number to Words remains blocked from full-ready/indexing status by the verified INR “paises” pluralization defect and the generic Indian “group” fallback above named scale “ant”. Calculator logic remains unchanged.
+- PR #426 remains open, Draft and mergeable at last check. No merge or production deployment. Cloudflare's Worker PR-preview behavior is recorded in section 11.
