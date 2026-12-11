@@ -375,3 +375,35 @@ Cloudflare's GitHub integration automatically created a PR preview for the separ
 ## 13. Next page batch
 
 After the current Tool Regression run #140 completes, continue with `number-to-words-indian.html`, `number-to-words-international.html` and `bulk-number-to-words.html`. These are noindex satellite pages: preserve their `noindex,follow` directives and keep them out of XML/text sitemaps. Verify that each has distinct, accurate grouping or bulk behavior rather than duplicating the main Number to Words hub. The Hindi page remains a separate later language-specific audit. Do not change calculator logic without approval.
+
+
+## 14. Percentage, Discount and GST batch — 11 December 2026
+
+**Application/test commit:** `43fa5cc0f3bc9a9c1bf5e11f86aaf2f50cde2bd2`.
+
+### Source audit findings
+- `percentage.html`: audited the 21-mode percentage calculator, input labels/mode switching, precision selector, result/formula output, calculation history, copy/share actions, FAQ examples and related links. Current title and meta description accurately describe the primary calculator purpose. No content correction or calculation-code edit was justified in this pass.
+- `discount.html`: audited percentage-to-sale-price and sale-price-to-discount-rate modes, invalid input handling, browser-local calculation disclosure, two-offer comparison, coupon order and tax calculation, result copy/share and examples. The comparison applies the store discount, then coupon, then tax; the page's current explanation matches this sequence. No calculator code or page content changed.
+- `gst-calculator.html`: audited exclusive/inclusive price modes, selectable rates, non-negative price validation, formula, examples, FAQs and disclaimers. The page correctly states that the tool uses the selected rate and does not determine the legally applicable GST rate or tax treatment. No calculator code or page content changed.
+
+### Regression tests added
+Added five Playwright tests in `qa/tool-regression/tests/tool-regression.spec.js`:
+1. Percentage-of, part/whole, increase and zero-whole validation.
+2. Discount amount/sale price and discount-rate reverse calculation.
+3. Two-offer comparison with sequential store discount, coupon and tax.
+4. GST addition and extraction from a tax-inclusive price.
+5. Negative GST price validation.
+
+These tests are awaiting the exact-head Tool Regression run #144. Do not mark this batch functionally passed until that run completes successfully.
+
+### Current exact-head CI checkpoint
+- Tool Regression Browser Tests **#143** on prior source commit `7360b25aa4846b5360da0235086cb35c9638810d`: **158 passed, 0 failed**, including desktop/mobile Chromium projects; inline JavaScript syntax check passed for 132 blocks across 118 HTML pages. This run does not include the five newly added percentage/discount/GST tests.
+- Tool Regression Browser Tests **#144** on `43fa5cc0f3bc9a9c1bf5e11f86aaf2f50cde2bd2`: in progress at documentation time.
+- Global Footer QA **#724** on the current commit: passed.
+- Social QR Browser Tests **#93**: in progress at documentation time.
+- APK Build **#1411**: in progress; automatic CI only, not a request to resume APK development.
+
+### Classification
+- The three pages are indexable by current source metadata (no explicit noindex directive found), but do not add them to the indexing-candidate list until the exact-head regression run and remaining manual mobile/accessibility review pass.
+- No CSS, calculator logic, robots, sitemap, Worker, configuration, homepage Header/Hero, shared navigation or protected print/crop workflow was changed.
+- PR #426 remains open and Draft. No merge, production deployment, or Search Console indexing request was made.
