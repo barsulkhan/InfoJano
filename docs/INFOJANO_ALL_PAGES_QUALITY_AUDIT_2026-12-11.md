@@ -257,7 +257,7 @@ Research references:
 - [x] Rechecked the 33-page noindex register against current `main`: 30 pages already had the expected directive; three were missing it (`number-to-words-indian.html`, `hindi-number-to-words.html`, `percentage-pt-br.html`). Restored `noindex,follow` on all three in this working branch.
 - [x] First implementation batch prepared: Tip Calculator worked example and rounding-difference visibility, Indian/Hindi number page title corrections, and two additional Playwright regression tests.
 - [x] Draft PR opened: https://github.com/barsulkhan/InfoJano/pull/426 (open, draft, mergeable; not merged).
-- [ ] Sitemap consistency for `percentage-pt-br.html` remains a follow-up requiring separate approval; no sitemap changes were made.
+- [ ] Sitemap conflict: all three restored noindex pages (`number-to-words-indian.html`, `hindi-number-to-words.html`, `percentage-pt-br.html`) are still listed in `sitemap.xml` on this branch. The previous 29 Nov register says all 33 satellite pages must be omitted from XML/text sitemaps. Do not edit sitemap until the owner explicitly approves sitemap changes; resolve this mismatch before calling the SEO/indexing work complete.
 - [ ] Full page-by-page content and runtime audit for all 112 tool pages.
 - [ ] Detailed defect register with evidence, severity and exact proposed file changes.
 - [ ] Implementation batches, 2–3 pages at a time.
