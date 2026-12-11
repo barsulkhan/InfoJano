@@ -7,6 +7,12 @@
 **Working PR:** https://github.com/barsulkhan/InfoJano/pull/426  
 **PR status:** Open, Draft, not merged, not deployed. Latest observed head at handoff preparation: `c71448b9a1db64822e67da7d4b51c9bbae9c05db`.
 
+## Word Converter blocker and revised next batch
+
+A focused source audit found that final Word Converter exports require an explicit third-party upload consent and a configured HTTPS Worker URL; there is no browser-only final-export path despite the current page copy. The backend Worker allows only the GitHub Pages Origin, not `https://infojano.com`, and the Worker README requires Cloudflare rate limiting on `POST /convert` before public use. No backend/configuration change was made. Keep Word Converter blocked pending separate approval, correct privacy copy and real custom-domain integration QA.
+
+Revised next batch: `number-to-words.html` and `words-to-number-converter.html`. Keep `words-to-number-converter.html` noindex. Verify actual number/decimal/currency/grouping boundaries and reverse parsing. The documentation update is separate from the previously tested application-source head; no application logic was changed by this note.
+
 ## Latest continuation update — 11 December 2026
 
 This section supersedes earlier head/CI status notes below.
