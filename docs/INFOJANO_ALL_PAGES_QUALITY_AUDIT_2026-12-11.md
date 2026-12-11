@@ -333,3 +333,27 @@ A focused source review of `word-converter.html`, `word-converter.js`, `backend/
 ### Revised next implementation batch
 
 Audit `number-to-words.html` and `words-to-number-converter.html` as a two-page batch. Preserve the latter's documented `noindex,follow` status. Verify Indian/International grouping, currency and decimal limits, Roman/ordinal limits, reverse parsing and error states. Do not change the noindex register or sitemap.
+
+
+## 11. Number-to-Words batch findings — 11 December 2026
+
+**Latest application-source head under QA:** `8ec3c32ea96a4cc89173b8fe2c79baa7288f92fb`.
+
+### Changes in this batch
+- `number-to-words.html`: refined search/social descriptions, removed the inaccurate claim that reverse conversion is part of the same tool, linked the separate reverse converter, documented Indian/International examples, two-decimal input, INR/USD, ordinal/Roman limits, bulk error behavior and local calculation. Corrected the hero art's currency description to INR/USD, matching the actual selector.
+- `words-to-number-converter.html`: improved input examples, supported scale words, negative/decimal and currency guidance, unsupported-word handling and structured metadata. Preserved `noindex,follow`; verified the page is listed in the 29-Nov noindex register and absent from `sitemap.xml`.
+- Added Playwright coverage for Indian/International grouping, USD cheque formatting and decimal validation, Roman numeral range, bulk-row errors, reverse Indian grouping, negative decimals, currency/cheque parsing and unsupported words. The test for the general cheque/decimal flow uses USD because the current INR paise pluralization has a product defect.
+
+### Known calculator defect — owner approval required
+- INR cheque wording currently appends an extra `s` to the already plural unit “paise” (observed output: “paises”). This is a real output defect, not a failed test expectation.
+- The Indian grouping implementation accepts up to 36 digits but its named scale array ends at “ant”; values beyond the named scale range can display a generic “group” label.
+- The current project restriction forbids calculator-logic changes. No calculation code was changed. Keep Number to Words off the “fully ready” and indexing-candidate lists until the owner explicitly approves a narrow logic fix and boundary tests pass.
+
+### Current QA state at documentation update
+- Tool Regression Browser Tests run **#135**: in progress at the time this note was written; do not claim the current head has passed until the run concludes.
+- Social QR Browser Tests run **#84**: in progress at the time of this note.
+- Global Footer QA run **#715**: passed.
+- APK build run **#1402**: in progress; automatically triggered CI only.
+
+### Automatic Cloudflare preview notice
+Cloudflare's GitHub integration automatically created a PR preview for the separate `infojano-shortlink-api` Worker on commit `aab5fd8` (preview URL: `https://6584a515-infojano-shortlink-api.barik8420.workers.dev`). This was an automatic PR preview, not a production Worker deployment and not a merge. No manual Cloudflare deployment was requested or performed. Continue to distinguish this preview from production.
