@@ -7,11 +7,11 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tip Calculator – Restaurant Tip, Tax &amp; Bill Split | InfoJano</title>
+<title>Tip Calculator | Tax, Service Charge &amp; Bill Split | InfoJano</title>
 <meta name="description" content="Free online tip calculator for restaurant bills. Calculate tip percentages, tax and service charges, find a 15% or 20% tip, and split the bill between people.">
 <link rel="canonical" href="https://infojano.com/tip-calculator.html">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Tip Calculator – Restaurant Tip, Tax & Bill Split | InfoJano">
+<meta property="og:title" content="Tip Calculator | Tax, Service Charge & Bill Split | InfoJano">
 <meta property="og:description" content="Calculate restaurant tips, tip percentages, tax and service charges, then split the total bill fairly between people with this free online tip calculator.">
 <meta property="og:url" content="https://infojano.com/tip-calculator.html">
 <meta property="og:image" content="https://infojano.com/icon-512.png">
@@ -350,22 +350,7 @@ main{padding:16px 18px 40px!important}
   <p class="ij-tip-guide-note">Tax and service charge are optional. Add only charges that are not already included in the bill.</p>
 </section>
 </div>
-<section class="ij-tip-guide" aria-labelledby="tip-guide-title">
-<h2 id="tip-guide-title">How to Calculate a Tip and Split a Restaurant Bill</h2>
-<div class="ij-tip-guide-grid">
-<div class="ij-tip-guide-panel">
-<h3>1. Calculate the Tip</h3>
-<p>Multiply the bill amount by the tip percentage, then divide by 100.</p>
-<p class="ij-tip-formula"><strong>Tip</strong> = Bill Amount × Tip Percentage ÷ 100</p>
-</div>
-<div class="ij-tip-guide-panel">
-<h3>2. Find the Total Bill</h3>
-<p>Add the tip amount to the original bill to get the total payment.</p>
-<p class="ij-tip-formula"><strong>Total</strong> = Bill Amount + Tip</p>
-</div>
-</div>
-<p class="ij-tip-guide-note">This calculator estimates the tip you enter. Local tipping customs and service charges vary.</p>
-</section>
+<section class="ij-tip-guide" aria-labelledby="tip-guide-title"> <h2 id="tip-guide-title">How to Calculate a Tip and Split a Restaurant Bill</h2> <div class="ij-tip-guide-grid"> <div class="ij-tip-guide-panel"> <h3>1. Add tax and service charge</h3> <p>Enter only charges that are not already included in the bill. Each percentage is calculated from the bill amount entered.</p> <p class="ij-tip-formula"><strong>Tax</strong> = Bill × Tax rate ÷ 100; <strong>Service</strong> = Bill × Service rate ÷ 100</p> </div> <div class="ij-tip-guide-panel"> <h3>2. Choose the tip base</h3> <p>Choose whether the tip uses the bill before charges, the bill plus tax, or the bill plus tax and service charge.</p> <p class="ij-tip-formula"><strong>Tip</strong> = Selected tip base × Tip rate ÷ 100</p> </div> <div class="ij-tip-guide-panel"> <h3>3. Split the final amount</h3> <p>The calculator divides the total by equal shares or by the custom weight entered for each person.</p> <p class="ij-tip-formula"><strong>Person share</strong> = Total bill × Person weight ÷ Sum of all weights</p> </div> </div> <h3>Worked example</h3> <p>For a ₹1,000 bill with 5% tax, no service charge and a 10% tip on the bill plus tax: tax is ₹50, the tip is ₹105 and the total is ₹1,155. Three equal shares are ₹385 each. With custom weights of 2:1, the shares are ₹770 and ₹385.</p> <p class="ij-tip-guide-note">Amounts are displayed in Indian rupees (INR). Rounding is applied to each person's share separately. Rounded shares can add up to more or less than the exact bill; the result shows the difference. Choose No rounding when the shares must match the exact total. Tipping customs vary by country and venue.</p> </section>
 
 <section class="ij-tip-guide ij-tip-faq" aria-labelledby="tip-faq-title">
 <h2 id="tip-faq-title">Free Tip Calculator: Common Questions</h2>
@@ -453,16 +438,17 @@ function calculateTip(){
   if(rounding.startsWith('up-')){const step=Number(rounding.split('-')[1]);return Math.ceil((value-1e-10)/step)*step;}
   const step=Number(rounding);return Math.round(value/step)*step;
  };
- const shares=weights.map(w=>roundShare(total*w/weightTotal));
+ const shares=weights.map(w=>roundShare(total*w/weightTotal)); const roundedTotal=shares.reduce((sum,value)=>sum+value,0); const roundingDifference=roundedTotal-total;
  const fmt=tipMoney;
  const rows=[
   ['Bill amount',fmt(bill)],['Tax ('+taxRate+'%)',fmt(tax)],['Service charge ('+serviceRate+'%)',fmt(service)],
   ['Tip ('+tipRate+'%)',fmt(tip)],['Total bill',fmt(total)]
  ];
+ if(rounding!=='none'){rows.push(['Total of rounded shares',fmt(roundedTotal)]);rows.push(['Rounding difference',(roundingDifference>0?'+':'')+fmt(roundingDifference)]);}
  const peopleHtml=shares.map((amount,i)=>'<li>Person '+(i+1)+' ('+weights[i]+' share'+(weights[i]===1?'':'s')+'): <strong>'+fmt(amount)+'</strong></li>').join('');
  const out=document.getElementById('result');
- out.innerHTML='<div class="ij-tip-breakdown">'+rows.map((r,i)=>'<div class="ij-tip-breakdown-row'+(i===4?' ij-tip-breakdown-total':'')+'"><span>'+r[0]+'</span><strong>'+r[1]+'</strong></div>').join('')+'</div><p><strong>Split summary</strong></p><ul class="ij-tip-person-list">'+peopleHtml+'</ul>'+(rounding!=='none'?'<p class="ij-tip-guide-note">Per-person amounts are rounded individually. Their sum may differ slightly from the exact total.</p>':'');
- lastTipSummary=['InfoJano Tip Calculator','Bill amount: '+fmt(bill),'Tax: '+fmt(tax),'Service charge: '+fmt(service),'Tip: '+fmt(tip),'Total bill: '+fmt(total),'Split: '+shares.map((v,i)=>'Person '+(i+1)+': '+fmt(v)).join('; ')].join('\n');
+ out.innerHTML='<div class="ij-tip-breakdown">'+rows.map((r,i)=>'<div class="ij-tip-breakdown-row'+(i===4?' ij-tip-breakdown-total':'')+'"><span>'+r[0]+'</span><strong>'+r[1]+'</strong></div>').join('')+'</div><p><strong>Split summary</strong></p><ul class="ij-tip-person-list">'+peopleHtml+'</ul>'+(rounding!=='none'?'<p class="ij-tip-guide-note">Rounding difference = total of rounded shares minus the exact bill total. A positive value means the group pays extra; a negative value means the rounded shares fall short. Choose No rounding for an exact split.</p>':'');
+ const summaryLines=['InfoJano Tip Calculator','Bill amount: '+fmt(bill),'Tax: '+fmt(tax),'Service charge: '+fmt(service),'Tip: '+fmt(tip),'Total bill: '+fmt(total),'Split: '+shares.map((v,i)=>'Person '+(i+1)+': '+fmt(v)).join('; ')]; if(rounding!=='none'){summaryLines.push('Total of rounded shares: '+fmt(roundedTotal),'Rounding difference: '+(roundingDifference>0?'+':'')+fmt(roundingDifference));} lastTipSummary=summaryLines.join('\\n');
  document.getElementById('copyTipResult').disabled=false;document.getElementById('shareTipResult').disabled=false;
 }
 document.getElementById('splitMode').addEventListener('change',e=>{document.getElementById('customShares').hidden=e.target.value!=='custom';if(e.target.value==='custom')renderCustomShares();});
