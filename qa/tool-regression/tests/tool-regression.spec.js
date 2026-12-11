@@ -1316,3 +1316,83 @@ test.describe('Image Compressor successful output', () => {
     expect(image.height).toBe(4);
   });
 });
+
+
+test.describe('Percentage, Discount and GST calculator regression', () => {
+  test('calculates common percentage modes and rejects a zero whole', async ({ page }) => {
+    await page.goto('/percentage.html');
+    await page.locator('#calcMode').selectOption('percentOf');
+    await page.locator('#percent').fill('20');
+    await page.locator('#number').fill('150');
+    await page.locator('button[onclick="calculate()"]').click();
+    await expect(page.locator('#result')).toContainText('20% of 150 = 30');
+
+    await page.locator('#calcMode').selectOption('whatPercent');
+    await page.locator('#percent').fill('25');
+    await page.locator('#number').fill('200');
+    await page.locator('button[onclick="calculate()"]').click();
+    await expect(page.locator('#result')).toContainText('25 is 12.5% of 200');
+
+    await page.locator('#calcMode').selectOption('increase');
+    await page.locator('#percent').fill('100');
+    await page.locator('#number').fill('120');
+    await page.locator('button[onclick="calculate()"]').click();
+    await expect(page.locator('#result')).toContainText('20%');
+
+    await page.locator('#calcMode').selectOption('whatPercent');
+    await page.locator('#percent').fill('25');
+    await page.locator('#number').fill('0');
+    await page.locator('button[onclick="calculate()"]').click();
+    await expect(page.locator('#result')).toContainText('whole cannot be zero');
+  });
+
+  test('calculates discount from a rate and from a sale price', async ({ page }) => {
+    await page.goto('/discount.html');
+    await page.locator('#price').fill('1000');
+    await page.locator('#discount').fill('20');
+    await page.locator('.ij-discount-calculate').click();
+    await expect(page.locator('#result')).toContainText('₹200.00');
+    await expect(page.locator('#result')).toContainText('₹800.00');
+
+    await page.locator('#discountMode').selectOption('rate');
+    await page.locator('#discount').fill('800');
+    await page.locator('.ij-discount-calculate').click();
+    await expect(page.locator('#result')).toContainText('20%');
+  });
+
+  test('compares two shopping offers after coupon and tax', async ({ page }) => {
+    await page.goto('/discount.html');
+    await page.locator('#ijSmartOriginal').fill('2000');
+    await page.locator('#ijSmartOfferA').fill('20');
+    await page.locator('#ijSmartOfferB').fill('15');
+    await page.locator('#ijSmartCoupon').fill('5');
+    await page.locator('#ijSmartTax').fill('18');
+    await page.locator('#ijSmartCalculate').click();
+    await expect(page.locator('#ijSmartResults')).toContainText('₹1,793.60');
+    await expect(page.locator('#ijSmartResults')).toContainText('₹1,905.70');
+    await expect(page.locator('#ijSmartResults')).toContainText('Offer A is cheaper');
+  });
+
+  test('adds GST and separates GST from an inclusive price', async ({ page }) => {
+    await page.goto('/gst-calculator.html');
+    await page.locator('#price').fill('1000');
+    await page.locator('#rate').selectOption('18');
+    await page.locator('#gstMode').selectOption('exclusive');
+    await page.locator('button[onclick="calculateGST()"]').click();
+    await expect(page.locator('#result')).toContainText('₹180');
+    await expect(page.locator('#result')).toContainText('₹1,180');
+
+    await page.locator('#price').fill('1180');
+    await page.locator('#gstMode').selectOption('inclusive');
+    await page.locator('button[onclick="calculateGST()"]').click();
+    await expect(page.locator('#result')).toContainText('₹1,000');
+    await expect(page.locator('#result')).toContainText('₹180');
+  });
+
+  test('rejects a negative GST price', async ({ page }) => {
+    await page.goto('/gst-calculator.html');
+    await page.locator('#price').fill('-1');
+    await page.locator('button[onclick="calculateGST()"]').click();
+    await expect(page.locator('#result')).toContainText('valid non-negative price');
+  });
+});
