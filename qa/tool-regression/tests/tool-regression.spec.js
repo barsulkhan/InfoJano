@@ -808,6 +808,35 @@ test.describe('Everyday utility calculators', () => {
     await expect(page.locator('#out')).toHaveText('Unsupported word: bazillion');
   });
 
+  test('Indian number-to-words satellite converts lakh and crore examples and remains noindex', async ({ page }) => {
+    await page.goto('/number-to-words-indian.html');
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,follow');
+    await expect(page.locator('#sys')).toHaveValue('indian');
+    await page.locator('#n').fill('125000');
+    await expect(page.locator('#out')).toHaveText('One lakh twenty-five thousand');
+    await page.locator('#n').fill('10000000');
+    await expect(page.locator('#out')).toHaveText('One crore');
+  });
+
+  test('International number-to-words satellite converts million and billion examples and remains noindex', async ({ page }) => {
+    await page.goto('/number-to-words-international.html');
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,follow');
+    await expect(page.locator('#sys')).toHaveValue('international');
+    await page.locator('#n').fill('1250000000');
+    await expect(page.locator('#out')).toHaveText('One billion two hundred fifty million');
+    await page.locator('#n').fill('123.45');
+    await expect(page.locator('#out')).toHaveText('One hundred twenty-three point four five');
+  });
+
+  test('bulk number-to-words landing page clearly routes list conversion to the main tool', async ({ page }) => {
+    await page.goto('/bulk-number-to-words.html');
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,follow');
+    await expect(page.getByRole('link', { name: 'Open Bulk Converter' })).toHaveAttribute('href', 'https://infojano.com/number-to-words.html?focus=bulk');
+    await expect(page.getByText(/This small form converts one value at a time/)).toBeVisible();
+    await page.locator('#n').fill('1000');
+    await expect(page.locator('#out')).toHaveText('One thousand');
+  });
+
   test('calculates date difference for a known date pair', async ({ page }) => {
     await page.goto('/date-difference.html');
     await page.locator('#startText').fill('01-01-2026');
