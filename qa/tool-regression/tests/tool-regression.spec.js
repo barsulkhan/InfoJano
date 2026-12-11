@@ -740,6 +740,70 @@ test.describe('Everyday utility calculators', () => {
     await expect(page.locator('#nw-output')).toContainText(/one hundred|one hundred and twenty five/i);
   });
 
+  test('uses the selected Indian or International number grouping', async ({ page }) => {
+    await page.goto('/number-to-words.html');
+    await page.locator('#nw-mode').selectOption('plain');
+    await page.locator('#nw-system').selectOption('indian');
+    await page.locator('#nw-num').fill('1234567');
+    await expect(page.locator('#nw-output')).toHaveText('Twelve lakh thirty-four thousand five hundred sixty-seven');
+    await page.locator('#nw-system').selectOption('international');
+    await expect(page.locator('#nw-output')).toHaveText('One million two hundred thirty-four thousand five hundred sixty-seven');
+  });
+
+  test('formats INR cheque amounts and rejects more than two decimal places', async ({ page }) => {
+    await page.goto('/number-to-words.html');
+    await page.locator('#nw-system').selectOption('indian');
+    await page.locator('#nw-mode').selectOption('cheque');
+    await page.locator('#nw-currency').selectOption('INR');
+    await page.locator('#nw-num').fill('1234.50');
+    await expect(page.locator('#nw-output')).toHaveText('One thousand two hundred thirty-four rupees and fifty paise only');
+    await page.locator('#nw-num').fill('123.456');
+    await expect(page.locator('#nw-output')).toContainText('up to 2 decimal places');
+  });
+
+  test('enforces the Roman numeral range', async ({ page }) => {
+    await page.goto('/number-to-words.html');
+    await page.locator('#nw-mode').selectOption('roman');
+    await page.locator('#nw-num').fill('3999');
+    await expect(page.locator('#nw-output')).toHaveText('MMMCMXCIX');
+    await page.locator('#nw-num').fill('4000');
+    await expect(page.locator('#nw-output')).toHaveText('Roman numerals support 1–3999');
+  });
+
+  test('converts a bulk list and reports invalid rows without stopping the list', async ({ page }) => {
+    await page.goto('/number-to-words.html');
+    await page.locator('#nw-mode').selectOption('plain');
+    await page.locator('#nw-bulk').fill('125\\n1000\\ninvalid');
+    await page.locator('#nw-bulkgo').click();
+    await expect(page.locator('#nw-bulkresult output')).toContainText('125 — One hundred twenty-five');
+    await expect(page.locator('#nw-bulkresult output')).toContainText('1000 — One thousand');
+    await expect(page.locator('#nw-bulkresult output')).toContainText('invalid — Error:');
+  });
+
+  test('converts English number phrases to Indian digits', async ({ page }) => {
+    await page.goto('/words-to-number-converter.html');
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,follow');
+    await page.locator('#sys').selectOption('indian');
+    await page.locator('#n').fill('twelve lakh thirty-four thousand five hundred sixty-seven');
+    await expect(page.locator('#out')).toHaveText('12,34,567');
+  });
+
+  test('converts negative decimals and currency cheque wording back to digits', async ({ page }) => {
+    await page.goto('/words-to-number-converter.html');
+    await page.locator('#n').fill('minus twelve point five');
+    await expect(page.locator('#out')).toHaveText('-12.5');
+    await page.locator('#mode').selectOption('cheque');
+    await page.locator('#cur').selectOption('INR');
+    await page.locator('#n').fill('one thousand two hundred rupees and fifty paise');
+    await expect(page.locator('#out')).toHaveText('₹1,200.50 only');
+  });
+
+  test('shows a clear error for unsupported number words', async ({ page }) => {
+    await page.goto('/words-to-number-converter.html');
+    await page.locator('#n').fill('one bazillion');
+    await expect(page.locator('#out')).toHaveText('Unsupported word: bazillion');
+  });
+
   test('calculates date difference for a known date pair', async ({ page }) => {
     await page.goto('/date-difference.html');
     await page.locator('#startText').fill('01-01-2026');
