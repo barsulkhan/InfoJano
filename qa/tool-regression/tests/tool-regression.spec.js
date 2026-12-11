@@ -743,7 +743,9 @@ test.describe('Everyday utility calculators', () => {
   test('uses the selected Indian or International number grouping and matches supported currency art', async ({ page }) => {
     await page.goto('/number-to-words.html');
     await expect(page.locator('.ij-currency-flags [role="img"]')).toHaveCount(2);
-    await expect(page.locator('.ij-currency-symbols')).toHaveText('₹
+    await expect(page.locator('.ij-currency-symbols b')).toHaveCount(2);
+    await expect(page.locator('.ij-currency-symbols b').nth(0)).toHaveText('₹');
+    await expect(page.locator('.ij-currency-symbols b').nth(1)).toHaveText(String.fromCharCode(36));
     await page.locator('#nw-system').selectOption('indian');
     await page.locator('#nw-num').fill('1234567');
     await expect(page.locator('#nw-output')).toHaveText('Twelve lakh thirty-four thousand five hundred sixty-seven');
