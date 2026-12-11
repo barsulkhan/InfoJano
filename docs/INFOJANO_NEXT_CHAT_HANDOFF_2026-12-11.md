@@ -1,0 +1,73 @@
+# InfoJano — Next Chat Handoff
+**Updated:** 11 December 2026, late evening IST  
+**Live site:** https://infojano.com  
+**Repository:** https://github.com/barsulkhan/InfoJano  
+**Main baseline:** `a172382d3825705c710ce77b2a6ce1d53dd355c7`  
+**Working branch:** `quality/all-pages-audit-and-fixes-2026-12-11`  
+**Working PR:** https://github.com/barsulkhan/InfoJano/pull/426  
+**PR status:** Open, Draft, not merged, not deployed. Latest observed head at handoff preparation: `a7bd7efb3de63b7e391691722bf54577bfc6f449`.
+
+## User's current goal
+Complete a careful quality audit and remediation of all InfoJano pages before the owner deploys them. Create and maintain one master checklist. Work in batches of 2–3 pages, verify each batch, and keep a record of completed, pending, blocked and manual-owner actions. The owner will handle Google Search Console indexing requests. Do not rush or claim all pages are fixed until evidence supports it.
+
+## Verified page inventory
+- 117 root-level HTML files total.
+- 112 user-facing tools/calculators/converters/guides.
+- 4 core site/support pages: homepage, 404, Contact, Privacy Policy.
+- 1 Google Search Console verification HTML file (not a content page).
+- 1 historical backup under `backups/` (excluded from live-page scope).
+- Current inventory and work register: `docs/INFOJANO_ALL_PAGES_QUALITY_AUDIT_2026-12-11.md`.
+
+## Work completed in this session
+1. Created the full all-pages audit register with the 112-page checklist, work priorities, per-page QA criteria, protected boundaries and source-scan observations.
+2. Rechecked the existing 33-page noindex register from `docs/NOINDEX_PAGE_REGISTER_2026-11-29.md` against current `main`.
+3. Found that 30 of the 33 registered satellite pages already had `noindex,follow`; three did not:
+   - `number-to-words-indian.html`
+   - `hindi-number-to-words.html`
+   - `percentage-pt-br.html`
+4. Restored `noindex,follow` for those three pages on the working branch.
+5. Improved `tip-calculator.html` explanatory content: tax/service charge calculations, tip basis, weighted splits, worked example and clear rounding-difference explanation. Added rounded-share total and difference to the result and copy summary.
+6. Clarified titles for `number-to-words-indian.html` and `hindi-number-to-words.html`.
+7. Added two Playwright regression tests for tax-inclusive custom weighted shares and rounded-up split differences. Updated the QA README.
+8. Updated the audit register with these findings and opened Draft PR #426.
+
+## Critical unresolved sitemap conflict
+The working branch's `sitemap.xml` still contains exactly these three pages which are now marked `noindex,follow`:
+- `number-to-words-indian.html`
+- `hindi-number-to-words.html`
+- `percentage-pt-br.html`
+
+The other 30 registered noindex satellite pages are absent from the sitemap. The older register says all 33 satellite pages should be omitted from XML and text sitemaps. This mismatch is documented in the audit register. **Do not edit `sitemap.xml` until the user explicitly approves sitemap changes.** Ask for that approval before resolving it. Do not request indexing for these noindex pages.
+
+## CI status at handoff preparation
+- Static inline-JavaScript syntax check passed on commit `63cff293a19f4112d53655eda056ed77baaf923d`.
+- Global footer QA passed on that same commit.
+- Tool Regression Browser Tests was still in progress on commit `63cff293a19f4112d53655eda056ed77baaf923d`.
+- New runs were queued/in progress for latest commit `a7bd7efb3de63b7e391691722bf54577bfc6f449`: Tool Regression Browser Tests, Global footer QA, and automatic APK build. Check their final outcomes before reporting. APK workflow is automatic; do not resume APK/app development.
+- No visual screenshot QA or Lighthouse result has been established yet.
+- Do not claim browser tests passed until the exact latest PR head has a successful run.
+
+## Protected project boundaries
+- Do not change homepage `index.html` Header/Hero/banner or shared navigation/header.
+- Do not change ID Card Studio / Voter ID / Aadhaar / Ayushman / Digital Ration Card crop, print, size, or PDF workflows.
+- Preserve Voter ID 85 × 55 mm at 300 DPI.
+- Do not change unrelated calculator logic, CSS/JS, sitemap, robots, service worker, manifest, configuration, DNS, Cloudflare or deployment without explicit scope approval.
+- No production deploy; owner will deploy after reviewing and approving the finished work.
+- Do not merge PR #426 without explicit approval.
+- Do not request Google indexing; owner does that manually.
+- AdSense review was already submitted; do not resubmit.
+- Work only on the website; APK/desktop app work is paused.
+- Be exact and transparent about evidence and QA. No claims of complete remediation or guaranteed AdSense approval.
+
+## Next actions
+1. Check the latest PR #426 head and all GitHub Actions runs; inspect failed logs if any.
+2. Fix any first-batch defects exposed by tests; rerun checks on the exact new head.
+3. Resolve the sitemap conflict only after explicit owner approval.
+4. Continue the page-by-page audit for all 112 user-facing pages. Prioritize by actual usefulness, distinct search intent, tool correctness, duplicate/thin content, privacy/trust, mobile UX and SEO—not by word count.
+5. Research competitors and Google guidance for each tool family before changing pages. Do not pad pages with generic FAQs.
+6. Work in batches of 2–3 pages. Add exact file diffs and test evidence to the register and work log.
+7. Build a final list separating: fixed and tested; fixed but tests pending; noindex/redirect pages; intentionally protected; owner manual actions; still blocked.
+8. Only after the entire approved scope is complete and QA evidence is recorded, prepare a final report and ask the owner to review before deployment.
+
+## Suggested first message in the next chat
+“InfoJano-এর all-pages quality audit ও remediation কাজ চালিয়ে যাও। প্রথমে PR #426-এর latest head, pending/finished GitHub Actions এবং audit register আবার পড়ে বর্তমান অবস্থা যাচাই করো। একই নির্দেশনা পুনরায় জিজ্ঞেস কোরো না। Sitemap পরিবর্তনের জন্য আলাদা অনুমতি না পাওয়া পর্যন্ত সেটি বদলাবে না। Website-only scope বজায় রেখে ২–৩টি পেজের ব্যাচে কাজ করো; প্রতিটি ব্যাচে source audit, tool correctness, mobile UX, SEO/content uniqueness এবং browser QA প্রমাণসহ ঠিক করো। Homepage Header/Hero, shared navigation এবং protected print/crop workflows স্পর্শ করবে না। সব কাজ শেষে completed/pending/blocked/manual indexing তালিকা ও final handoff দেবে।”
