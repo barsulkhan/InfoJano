@@ -370,3 +370,8 @@ Cloudflare's GitHub integration automatically created a PR preview for the separ
 - APK build run **#1407**: still running; automatic CI only.
 - Main Number to Words remains blocked from full-ready/indexing status by the verified INR “paises” pluralization defect and the generic Indian “group” fallback above named scale “ant”. Calculator logic remains unchanged.
 - PR #426 remains open, Draft and mergeable at last check. No merge or production deployment. Cloudflare's Worker PR-preview behavior is recorded in section 11.
+
+
+## 13. Next page batch
+
+After the current Tool Regression run #140 completes, continue with `number-to-words-indian.html`, `number-to-words-international.html` and `bulk-number-to-words.html`. These are noindex satellite pages: preserve their `noindex,follow` directives and keep them out of XML/text sitemaps. Verify that each has distinct, accurate grouping or bulk behavior rather than duplicating the main Number to Words hub. The Hindi page remains a separate later language-specific audit. Do not change calculator logic without approval.
