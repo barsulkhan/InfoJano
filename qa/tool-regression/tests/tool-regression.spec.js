@@ -1044,6 +1044,8 @@ test.describe('PDF Page Extractor additional edge cases', () => {
       mimeType: 'application/pdf',
       buffer: Buffer.from(pdfBytes)
     });
+    // Wait for the asynchronous PDF parsing/rendering handler to finish before testing range validation.
+    await expect(page.locator('#status')).toContainText('PDF ready. Select the pages you want to extract.');
     await page.locator('#range').fill('1-x');
     await page.locator('#range').press('Tab');
     await expect(page.locator('#status')).toContainText('Enter pages like 1-3, 6, 9-11');
