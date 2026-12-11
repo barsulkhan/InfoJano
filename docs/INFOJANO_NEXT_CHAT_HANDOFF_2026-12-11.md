@@ -7,6 +7,21 @@
 **Working PR:** https://github.com/barsulkhan/InfoJano/pull/426  
 **PR status:** Open, Draft, not merged, not deployed. Latest observed head at handoff preparation: `c71448b9a1db64822e67da7d4b51c9bbae9c05db`.
 
+## Latest continuation update — 11 December 2026
+
+This section supersedes earlier head/CI status notes below.
+
+- Latest verified source head: `72248092e76ce8b3fbc8279113496ee6cfb027e4`.
+- PR #426 remains Open, Draft, mergeable, not merged and not production-deployed.
+- Completed source and automated browser QA batches: Tip Calculator, Image Resizer, Image Compressor, Image-to-PDF, PDF-to-JPG, PDF Page Extractor, QR Maker, QR Scanner and Social QR Maker.
+- Robots/title-only corrections: `number-to-words-indian.html`, `hindi-number-to-words.html`, `percentage-pt-br.html`; all remain noindex and are not indexing candidates.
+- Tool Regression Browser Tests #130: 138 passed, 0 failed, Chromium desktop/mobile. Social QR Browser Tests #79: 47 passed, 1 skipped, 0 failed. Global Footer QA #710: passed. APK build #1397 was still in progress at the last check.
+- The QR batch tests include UPI payload generation, QR Maker PNG decoding through QR Scanner, and Link-in-Bio page data validation.
+- Manual visual/device, full accessibility and Lighthouse review are still pending; do not call the pages fully audited solely from automated tests.
+- Potential owner-side GSC review candidates after manual review: `tip-calculator.html`, `image-resizer.html`, `image-compressor.html`, `image-to-pdf.html`, `pdf-to-jpg.html`, `extract-pdf-pages.html`, `qr-maker.html`, `qr-scanner.html`, `social-qr-maker.html`. No indexing request was submitted.
+- Sitemap conflict remains blocked pending explicit owner permission. No sitemap changes, merge or production deployment were made.
+- Next batch: `number-to-words.html` and `word-converter.html`. Preserve Word Converter's third-party iLoveAPI consent/data-transfer behavior; do not modify its conversion workflow.
+
 ## User's current goal
 Complete a careful quality audit and remediation of all InfoJano pages before the owner deploys them. Create and maintain one master checklist. Work in batches of 2–3 pages, verify each batch, and keep a record of completed, pending, blocked and manual-owner actions. The owner will handle Google Search Console indexing requests. Do not rush or claim all pages are fixed until evidence supports it.
 
