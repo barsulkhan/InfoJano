@@ -7,6 +7,10 @@
 **Working PR:** https://github.com/barsulkhan/InfoJano/pull/426  
 **PR status:** Open, Draft, not merged, not deployed. Latest observed head at handoff preparation: `c71448b9a1db64822e67da7d4b51c9bbae9c05db`.
 
+## Next batch after current QA
+
+Proceed with `number-to-words-indian.html`, `number-to-words-international.html` and `bulk-number-to-words.html`. Preserve each page's documented `noindex,follow` directive and sitemap exclusion. Check distinct Indian/International/bulk behavior, avoid duplicate padding, and do not change calculator logic without explicit approval. Hindi Number-to-Words is a separate later language-specific batch.
+
 ## Latest checkpoint — 11 December 2026
 
 Application-source/test commit: `36a50b245123a59a5dce2e396288af141b701cbb`. Number-to-Words currency art now shows only India/US and INR/USD, and the regression test asserts that. The test file was rebuilt from the clean pre-number-conversion baseline after an earlier malformed insertion; the inline syntax check passed on run #140. Tool Regression #140 is still running, Social QR #89 passed, Global Footer QA #720 passed, and APK build #1407 remains in progress. Do not report Tool Regression as passed until its run concludes. PR #426 is still Draft; no merge or production deployment.
