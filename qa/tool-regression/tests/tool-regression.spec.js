@@ -773,7 +773,7 @@ test.describe('Everyday utility calculators', () => {
   test('converts a bulk list and reports invalid rows without stopping the list', async ({ page }) => {
     await page.goto('/number-to-words.html');
     await page.locator('#nw-mode').selectOption('plain');
-    await page.locator('#nw-bulk').fill('125\\n1000\\ninvalid');
+    await page.locator('#nw-bulk').fill('125\n1000\ninvalid');
     await page.locator('#nw-bulkgo').click();
     await expect(page.locator('#nw-bulkresult output')).toContainText('125 — One hundred twenty-five');
     await expect(page.locator('#nw-bulkresult output')).toContainText('1000 — One thousand');
