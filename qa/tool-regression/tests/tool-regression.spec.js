@@ -614,6 +614,35 @@ test.describe('Everyday utility calculators', () => {
     await expect(page.locator('#result')).toContainText('₹550');
   });
 
+  test('splits a taxed bill by custom weighted shares', async ({ page }) => {
+    await page.goto('/tip-calculator.html');
+    await page.locator('#bill').fill('1000');
+    await page.locator('#tip').fill('10');
+    await page.locator('#people').fill('2');
+    await page.locator('#taxRate').fill('5');
+    await page.locator('#tipBasis').selectOption('after-tax');
+    await page.locator('#splitMode').selectOption('custom');
+    await page.locator('#customShares input').nth(0).fill('2');
+    await page.locator('#customShares input').nth(1).fill('1');
+    await page.getByRole('button', { name: 'Calculate Tip' }).click();
+    await expect(page.locator('#result')).toContainText('₹1,155');
+    await expect(page.locator('#result')).toContainText('Person 1 (2 shares): ₹770');
+    await expect(page.locator('#result')).toContainText('Person 2 (1 share): ₹385');
+  });
+
+  test('shows the amount collected above the bill when shares are rounded up', async ({ page }) => {
+    await page.goto('/tip-calculator.html');
+    await page.locator('#bill').fill('100');
+    await page.locator('#tip').fill('0');
+    await page.locator('#people').fill('3');
+    await page.locator('#rounding').selectOption('up-5');
+    await page.getByRole('button', { name: 'Calculate Tip' }).click();
+    await expect(page.locator('#result')).toContainText('Total of rounded shares');
+    await expect(page.locator('#result')).toContainText('₹105');
+    await expect(page.locator('#result')).toContainText('Rounding difference');
+    await expect(page.locator('#result')).toContainText('+₹5');
+  });
+
   test('counts words, characters and paragraphs from entered text', async ({ page }) => {
     await page.goto('/text-counter.html');
     await page.locator('#text').fill('Hello world.\n\nInfoJano tools!');
