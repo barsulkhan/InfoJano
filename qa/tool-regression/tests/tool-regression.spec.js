@@ -334,6 +334,23 @@ test.describe('Image Compressor', () => {
     expect(dimensions).toEqual({ width: 20, height: 10 });
   });
 
+
+  test('Smart Mode reaches a feasible target size and reports the actual output', async ({ page }) => {
+    await page.goto('/image-compressor.html');
+    await page.locator('#file').setInputFiles({ name: 'qa-small.png', mimeType: 'image/png', buffer: tinyPng() });
+    await expect(page.locator('#preview')).toBeVisible();
+    await page.locator('#target').fill('1');
+    await page.locator('#compress').click();
+    await expect(page.locator('#status')).toContainText('Target reached');
+    await expect(page.locator('#download')).toBeVisible();
+    const downloadPromise = page.waitForEvent('download');
+    await page.locator('#download').click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toMatch(/\.(webp|jpg)$/);
+    const bytes = await downloadedBytes(download);
+    expect(bytes.length).toBeGreaterThan(0);
+  });
+
   test('rejects non-image and corrupt image files with clear feedback', async ({ page }) => {
     await page.goto('/image-compressor.html');
     await page.locator('#file').setInputFiles({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('not an image') });
@@ -1023,6 +1040,40 @@ test.describe('PDF Page Extractor additional edge cases', () => {
     await expect(page.locator('#status')).toContainText('Could not read this PDF');
     await expect(page.locator('#extract')).toBeDisabled();
     await expect(page.locator('.page-card')).toHaveCount(0);
+  });
+
+
+  test('labels page checkboxes and keeps extracted pages in original document order', async ({ page }) => {
+    await page.goto('/extract-pdf-pages.html');
+    await page.waitForFunction(() => !!(window.PDFLib && window.PDFLib.PDFDocument));
+    const pdfBytes = await page.evaluate(async () => {
+      const pdf = await PDFLib.PDFDocument.create();
+      pdf.addPage([200, 200]);
+      pdf.addPage([300, 300]);
+      pdf.addPage([400, 400]);
+      return Array.from(await pdf.save());
+    });
+    await page.locator('#file').setInputFiles({
+      name: 'three-page-order.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from(pdfBytes)
+    });
+    await expect(page.locator('.page-card')).toHaveCount(3);
+    await expect(page.getByRole('checkbox', { name: 'Select page 1' })).toBeVisible();
+    await page.locator('#range').fill('3, 1');
+    await page.locator('#range').press('Tab');
+    await expect(page.locator('#extract')).toBeEnabled();
+    await page.locator('#extract').click();
+    const downloadPromise = page.waitForEvent('download');
+    await page.locator('#downloads a').click();
+    const bytes = await downloadedBytes(await downloadPromise);
+    const pageSizes = await page.evaluate(async base64 => {
+      const raw = atob(base64);
+      const data = Uint8Array.from(raw, c => c.charCodeAt(0));
+      const pdf = await PDFLib.PDFDocument.load(data);
+      return pdf.getPages().map(p => p.getSize());
+    }, bytes.toString('base64'));
+    expect(pageSizes.map(s => Math.round(s.width))).toEqual([200, 400]);
   });
 
   test('extracts a multi-page range and validates the resulting page count', async ({ page }) => {
