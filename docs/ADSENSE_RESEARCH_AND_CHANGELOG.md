@@ -396,3 +396,13 @@ A web retrieval of `https://infojano.com/` and `https://infojano.com/text-counte
 - The previous follow-up PR #403 was merged after all three checks passed: browser regression, APK build and global footer QA.
 - This batch is prepared on the branch above; browser regression and build checks must pass before merge and the Pages deployment workflow must succeed afterward.
 - No AdSense review request was submitted. AdSense account status, live CMP configuration, real-user consent display, and live `ads.txt` delivery remain account/live-environment checks, not source-code facts.
+
+
+
+## 2026-12-11 — Tool-family documentation reconciled
+
+- The 29 November static comparison and consolidation recommendations have been preserved in the dedicated documents `docs/TOOL_FAMILY_CONSOLIDATION_PLAN_2026-11-29.md` and `docs/TOOL_FAMILY_PAGE_COMPARISON_2026-11-29.md`.
+- This is historical research, not a fresh crawl, current indexing verification, browser QA, or an AdSense policy determination. Re-check live page state before acting on any recommendation.
+- The original AdSense research history in this file is retained; this entry only adds cross-references and clarifies the evidence limits.
+- No AdSense review was resubmitted. No website source, sitemap, canonical, robots, DNS, redirect, Header, Hero Banner, or deployment setting was changed.
+- Any future consolidation implementation still requires exact file-specific owner approval under `PROJECT_RULES.md` and `docs/APPROVED_SITE_BASELINE.md`.
