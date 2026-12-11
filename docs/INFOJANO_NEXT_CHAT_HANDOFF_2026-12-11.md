@@ -7,6 +7,10 @@
 **Working PR:** https://github.com/barsulkhan/InfoJano/pull/426  
 **PR status:** Open, Draft, not merged, not deployed. Latest observed head at handoff preparation: `c71448b9a1db64822e67da7d4b51c9bbae9c05db`.
 
+## Latest checkpoint — 11 December 2026
+
+Application-source/test commit: `36a50b245123a59a5dce2e396288af141b701cbb`. Number-to-Words currency art now shows only India/US and INR/USD, and the regression test asserts that. The test file was rebuilt from the clean pre-number-conversion baseline after an earlier malformed insertion; the inline syntax check passed on run #140. Tool Regression #140 is still running, Social QR #89 passed, Global Footer QA #720 passed, and APK build #1407 remains in progress. Do not report Tool Regression as passed until its run concludes. PR #426 is still Draft; no merge or production deployment.
+
 ## Number-to-Words findings and current QA
 
 The Number to Words page has two known logic defects that were not changed because calculator logic is protected: INR cheque output pluralizes “paise” as “paises”, and Indian scale labels beyond “ant” can fall back to a generic “group” label. Keep the main Number to Words page off the fully-ready/indexing list pending explicit approval for a narrow logic fix. The reverse Words-to-Number satellite remains `noindex,follow` and is absent from the sitemap.
