@@ -254,10 +254,16 @@ Research references:
 - [x] Word alias behavior confirmed by source inspection.
 - [x] Date calculator sibling purposes compared at source level.
 - [x] Google guidance and selected competitor feature patterns researched.
+- [x] Rechecked the 33-page noindex register against current `main`: 30 pages already had the expected directive; three were missing it (`number-to-words-indian.html`, `hindi-number-to-words.html`, `percentage-pt-br.html`). Restored `noindex,follow` on all three in this working branch.
+- [x] First implementation batch prepared: Tip Calculator worked example and rounding-difference visibility, Indian/Hindi number page title corrections, and two additional Playwright regression tests.
+- [x] Draft PR opened: https://github.com/barsulkhan/InfoJano/pull/426 (open, draft, mergeable; not merged).
+- [ ] Sitemap consistency for `percentage-pt-br.html` remains a follow-up requiring separate approval; no sitemap changes were made.
 - [ ] Full page-by-page content and runtime audit for all 112 tool pages.
 - [ ] Detailed defect register with evidence, severity and exact proposed file changes.
 - [ ] Implementation batches, 2–3 pages at a time.
-- [ ] Full QA on the final proposed branch.
+- [ ] Full QA on the final proposed branch; Global footer QA is queued as of 11 Dec 2026.
 - [ ] Owner review before live deployment.
+
+**Important:** A page is not marked fixed because its text was expanded. It is fixed only after its purpose, working tool, accuracy, usability, metadata and relevant tests are all checked.
 
 **Important:** A page is not marked fixed because its text was expanded. It is fixed only after its purpose, working tool, accuracy, usability, metadata and relevant tests are all checked.
