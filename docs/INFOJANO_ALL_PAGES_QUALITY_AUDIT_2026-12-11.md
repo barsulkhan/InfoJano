@@ -267,3 +267,52 @@ Research references:
 **Important:** A page is not marked fixed because its text was expanded. It is fixed only after its purpose, working tool, accuracy, usability, metadata and relevant tests are all checked.
 
 **Important:** A page is not marked fixed because its text was expanded. It is fixed only after its purpose, working tool, accuracy, usability, metadata and relevant tests are all checked.
+
+
+## 9. Latest continuation update — 11 December 2026
+
+**Verified source head:** `72248092e76ce8b3fbc8279113496ee6cfb027e4`  
+**Working PR:** #426 — open, Draft, mergeable; not merged or production-deployed.
+
+### Batch source work recorded
+
+- `tip-calculator.html`: expanded the worked example and made tax/service-charge bases, weighted splits and per-person rounding differences explicit; added result and copy-summary rounding reconciliation.
+- `number-to-words-indian.html`, `hindi-number-to-words.html`: restored the documented `noindex,follow` directive and clarified titles.
+- `percentage-pt-br.html`: restored the documented `noindex,follow` directive.
+- `image-resizer.html`: clarified that resizing changes pixel dimensions and does not itself write a requested print DPI value.
+- `image-compressor.html`: clarified Smart Mode's Auto format behavior and that a target size is not guaranteed for every format/input.
+- `image-to-pdf.html`: disclosed rasterization/output limits rather than promising original-quality preservation.
+- `pdf-to-jpg.html`: renamed the black-and-white option to high-contrast grayscale to match the actual filter.
+- `extract-pdf-pages.html`: clarified that extracted pages remain in original document order and added accessible names to generated page-selection checkboxes.
+- `qr-maker.html`: clarified supported content types, static-code limits, local generation behavior and print checks.
+- `qr-scanner.html`: clarified that decoding does not certify destination safety and that links are not automatically opened.
+- `social-qr-maker.html`: clarified profile, bundle and Link-in-Bio behavior and the limits of static QR codes.
+
+### Exact-head QA evidence
+
+On the source head above:
+- Tool Regression Browser Tests run **#130**: **138 passed, 0 failed**, Chromium desktop and mobile projects. This includes the UPI QR payload test, QR Maker-to-Scanner decode test, Link-in-Bio payload test, PDF/image workflows and the existing regression suite.
+- Social QR Browser Tests run **#79**: **47 passed, 1 skipped, 0 failed** across desktop and mobile.
+- Global Footer QA run **#710**: passed.
+- APK build run **#1397** was still running at the last status check; this is an automatically triggered CI workflow, not renewed APK product development.
+- Inline JavaScript syntax check passed in Tool Regression run #130.
+
+### Status classification — do not overstate completion
+
+**Source changes plus automated browser QA passed:** Tip Calculator, Image Resizer, Image Compressor, Image-to-PDF, PDF-to-JPG, PDF Page Extractor, QR Maker, QR Scanner and Social QR Maker.
+
+**Robots/title corrections only; full page functionality review still pending:** Indian Number to Words, Hindi Number to Words and Percentage PT-BR. These remain intentional noindex pages under the existing register and are not indexing candidates.
+
+**Manual review still pending for every changed indexable page:** visual screenshot review on real devices, full keyboard/screen-reader review, final content/privacy review and Lighthouse/PageSpeed where available. Automated mobile emulation is not a physical-device or full accessibility audit. Therefore the main 112-page checklist remains unchecked until the complete scorecard is satisfied.
+
+### Indexing and release lists
+
+**Potential manual Search Console review after owner review:** `tip-calculator.html`, `image-resizer.html`, `image-compressor.html`, `image-to-pdf.html`, `pdf-to-jpg.html`, `extract-pdf-pages.html`, `qr-maker.html`, `qr-scanner.html`, `social-qr-maker.html`. These are candidates only, not an instruction that they are ready or already indexed. The owner performs all indexing requests.
+
+**Do not index:** `number-to-words-indian.html`, `hindi-number-to-words.html`, `percentage-pt-br.html` while their documented noindex policy remains.
+
+**Blocked SEO item:** the sitemap conflict recorded in section 8 remains unresolved. No sitemap edit has been made; explicit owner approval is required before changing sitemap files.
+
+### Next implementation batch
+
+Audit `number-to-words.html` and `word-converter.html` as a two-page batch. Verify exact numeric/decimal/currency limits in the Number-to-Words code. For Word Converter, keep the explicit third-party iLoveAPI consent and data-transfer disclosure accurate; do not change its conversion workflow or service configuration. Do not edit the sitemap.
