@@ -109,3 +109,17 @@ The other 30 registered noindex satellite pages are absent from the sitemap. The
 
 ## Suggested first message in the next chat
 “InfoJano-এর all-pages quality audit ও remediation কাজ চালিয়ে যাও। প্রথমে PR #426-এর latest head, pending/finished GitHub Actions এবং audit register আবার পড়ে বর্তমান অবস্থা যাচাই করো। একই নির্দেশনা পুনরায় জিজ্ঞেস কোরো না। Sitemap পরিবর্তনের জন্য আলাদা অনুমতি না পাওয়া পর্যন্ত সেটি বদলাবে না। Website-only scope বজায় রেখে ২–৩টি পেজের ব্যাচে কাজ করো; প্রতিটি ব্যাচে source audit, tool correctness, mobile UX, SEO/content uniqueness এবং browser QA প্রমাণসহ ঠিক করো। Homepage Header/Hero, shared navigation এবং protected print/crop workflows স্পর্শ করবে না। সব কাজ শেষে completed/pending/blocked/manual indexing তালিকা ও final handoff দেবে।”
+
+
+## Latest continuation — 11 December 2026
+
+- Current PR head at handoff update: `43fa5cc0f3bc9a9c1bf5e11f86aaf2f50cde2bd2`.
+- Audited `percentage.html`, `discount.html` and `gst-calculator.html`. Existing descriptions, examples and disclaimers were broadly consistent with the actual modes; no page or calculator code was changed in this pass.
+- Added five Playwright tests for percentage modes and zero-denominator validation, discount/reverse-rate calculations, two-offer comparison with coupon/tax order, GST inclusive/exclusive calculations and negative-price validation.
+- Tool Regression #143 on the previous source commit `7360b25aa4846b5360da0235086cb35c9638810d` completed successfully: **158 passed, 0 failed**. This does not include the five tests added afterwards.
+- Exact-head Tool Regression #144 on `43fa5cc0f3bc9a9c1bf5e11f86aaf2f50cde2bd2` was in progress at handoff update; check it before marking this batch passed.
+- Global Footer QA #724 passed on the current commit. Social QR #93 and APK Build #1411 were still running; APK workflow is automatic CI only.
+- Percentage, Discount and GST pages are not currently marked indexing candidates; wait for exact-head tests and manual mobile/accessibility review.
+- Continue next with 2–3 pages from the percentage/finance group after checking #144. Preserve the noindex register and do not change sitemap without separate approval.
+- Known blockers remain: Number-to-Words INR “paises” pluralization and Indian grouping generic “group” fallback need explicit approval before logic changes; Word Converter remains blocked on consent/CORS/rate-limit/provider-retention review; sitemap/noindex mismatch remains pending explicit approval.
+- PR #426 stays open, Draft and not merged/deployed. No Search Console indexing request or AdSense resubmission.
