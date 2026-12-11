@@ -316,3 +316,20 @@ On the source head above:
 ### Next implementation batch
 
 Audit `number-to-words.html` and `word-converter.html` as a two-page batch. Verify exact numeric/decimal/currency limits in the Number-to-Words code. For Word Converter, keep the explicit third-party iLoveAPI consent and data-transfer disclosure accurate; do not change its conversion workflow or service configuration. Do not edit the sitemap.
+
+
+## 10. Word Converter — blocked pending backend approval
+
+A focused source review of `word-converter.html`, `word-converter.js`, `backend/word-converter/README.md` and `backend/word-converter/src/index.js` found a mismatch that prevents this page being marked ready:
+
+- The page currently says conversion happens in the browser and that, without the consent checkbox, conversion remains in the browser.
+- The actual Convert handler rejects every final export unless `remoteConsent` is checked and a valid HTTPS Worker URL is supplied. The DOCX is then sent to the InfoJano Worker, which proxies iLoveAPI's Office-to-PDF service. The browser preview is not a local final-export path.
+- The Worker source currently allows only `https://barsulkhan.github.io` as its browser Origin. It rejects OPTIONS/preflight requests from `https://infojano.com`, so the custom-domain experience is not configured to work.
+- The Worker README requires Cloudflare rate limiting on `POST /convert` before public use. That configuration was not verified in this audit.
+- The provider's file-retention terms must be reviewed before any claim about a guaranteed deletion time.
+
+**Decision:** do not change Worker source, Cloudflare configuration, secrets, rate limiting, provider account or conversion logic without separate explicit approval. Keep `word-converter.html` in the blocked list. Before it can be marked ready, obtain approval for the backend/CORS/rate-limit work, correct the page and privacy-policy descriptions to match the verified flow, and test a real DOCX conversion from `https://infojano.com` with explicit consent. Do not use confidential documents for the integration test.
+
+### Revised next implementation batch
+
+Audit `number-to-words.html` and `words-to-number-converter.html` as a two-page batch. Preserve the latter's documented `noindex,follow` status. Verify Indian/International grouping, currency and decimal limits, Roman/ordinal limits, reverse parsing and error states. Do not change the noindex register or sitemap.
