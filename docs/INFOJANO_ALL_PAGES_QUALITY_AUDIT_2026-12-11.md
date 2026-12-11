@@ -1,0 +1,263 @@
+# InfoJano — All Pages Quality Audit & Fix Register
+
+**Audit date:** 11 December 2026  
+**Baseline branch:** `main`  
+**Baseline commit:** `a172382d3825705c710ce77b2a6ce1d53dd355c7`  
+**Live domain:** https://infojano.com  
+**Working branch:** `quality/all-pages-audit-and-fixes-2026-12-11`
+
+## 1. Scope and verified inventory
+
+The current Git tree contains **117 root-level HTML files** and one historical HTML backup under `backups/`.
+
+- **112 user-facing tool, calculator, converter and guide pages** — listed below.
+- **4 core site/support pages** — homepage, 404, Contact and Privacy Policy.
+- **1 Google Search Console verification file** — excluded from content-quality scoring.
+- **1 archived backup HTML file** — excluded from live-page inventory and must not be edited.
+
+This is a source-tree inventory, not proof that every URL is live, indexed, useful, or functioning. URL status, rendered output, search indexing and actual user experience require separate checks.
+
+### Core site/support pages
+- [ ] `index.html`
+- [ ] `404.html`
+- [ ] `contact.html`
+- [ ] `privacy-policy.html`
+
+### Search Console verification file (not a content page)
+- [ ] `google4a4795e5c7c03eae.html`
+
+### Historical backup (do not edit)
+- `backups/InfoJano-Ayushman-VoterID-FINAL-LOCKED-2026-10-19.html`
+
+### All 112 user-facing pages — working checklist
+- [ ] `aadhaar-card-print.html`
+- [ ] `add-subtract-date-calculator.html`
+- [ ] `age-in-days-calculator.html`
+- [ ] `age.html`
+- [ ] `ayushman-card-print.html`
+- [ ] `barcode-scanner-online.html`
+- [ ] `bengali-number-to-words.html`
+- [ ] `birthday-countdown-calculator.html`
+- [ ] `bmi-calculation-guide.html`
+- [ ] `bmi-health-guide.html`
+- [ ] `bmi-healthy-weight-range.html`
+- [ ] `bmi-weight-categories.html`
+- [ ] `bmi.html`
+- [ ] `bmr-calculator.html`
+- [ ] `bulk-number-to-words.html`
+- [ ] `bulk-qr-generator.html`
+- [ ] `business-days-calculator.html`
+- [ ] `cheque-amount-in-words.html`
+- [ ] `contact-qr-code-generator.html`
+- [ ] `countdown-studio.html`
+- [ ] `countdown-timer-bangladesh.html`
+- [ ] `countdown-timer-india.html`
+- [ ] `countdown-timer-usa.html`
+- [ ] `currency-converter.html`
+- [ ] `custom-qr-code-generator.html`
+- [ ] `date-difference.html`
+- [ ] `date-duration-calculator.html`
+- [ ] `day-of-week-born-calculator.html`
+- [ ] `days-between-dates-calculator.html`
+- [ ] `decimal-number-to-words.html`
+- [ ] `digital-ration-card-print.html`
+- [ ] `discount-pt-br.html`
+- [ ] `discount.html`
+- [ ] `document-studio.html`
+- [ ] `dollars-in-words.html`
+- [ ] `elapsed-time-calculator-guide.html`
+- [ ] `email-qr-code-generator.html`
+- [ ] `emi.html`
+- [ ] `exam-marks-percentage-calculator.html`
+- [ ] `extract-pdf-pages.html`
+- [ ] `google-maps-location-qr-code-generator.html`
+- [ ] `gst-calculator.html`
+- [ ] `hindi-number-to-words.html`
+- [ ] `id-card-print-studio.html`
+- [ ] `image-compressor.html`
+- [ ] `image-resizer.html`
+- [ ] `image-to-pdf.html`
+- [ ] `increase-decrease-by-percentage-calculator.html`
+- [ ] `lakh-crore-converter.html`
+- [ ] `loan-eligibility.html`
+- [ ] `loan-interest.html`
+- [ ] `million-billion-converter.html`
+- [ ] `number-to-words-for-cheque.html`
+- [ ] `number-to-words-indian.html`
+- [ ] `number-to-words-international.html`
+- [ ] `number-to-words-uppercase.html`
+- [ ] `number-to-words.html`
+- [ ] `ordinal-number-converter.html`
+- [ ] `original-price-before-discount-calculator.html`
+- [ ] `passport-id-photo-resizer.html`
+- [ ] `password-generator.html`
+- [ ] `pdf-to-jpg.html`
+- [ ] `percent-of-number-calculator.html`
+- [ ] `percentage-change.html`
+- [ ] `percentage-decrease-calculator.html`
+- [ ] `percentage-difference-calculator.html`
+- [ ] `percentage-increase-calculator.html`
+- [ ] `percentage-of-percentage-calculator.html`
+- [ ] `percentage-pt-br.html`
+- [ ] `percentage-to-decimal-converter.html`
+- [ ] `percentage-to-fraction-converter.html`
+- [ ] `percentage.html`
+- [ ] `phone-number-qr-code-generator.html`
+- [ ] `photo-print-studio.html`
+- [ ] `print-document-image-resizer.html`
+- [ ] `profit-loss-percentage-calculator.html`
+- [ ] `qr-choice.html`
+- [ ] `qr-maker.html`
+- [ ] `qr-scanner.html`
+- [ ] `remove-gst-from-total-calculator.html`
+- [ ] `repeated-percentage-change-calculator.html`
+- [ ] `resize-image-by-percentage.html`
+- [ ] `resize-image-for-website.html`
+- [ ] `resize-image-to-pixels.html`
+- [ ] `reverse-percentage-calculator.html`
+- [ ] `rupees-in-words.html`
+- [ ] `savings.html`
+- [ ] `sms-qr-code-generator.html`
+- [ ] `social-media-image-resizer.html`
+- [ ] `social-qr-maker.html`
+- [ ] `successive-percentage-change-calculator.html`
+- [ ] `target-marks-calculator.html`
+- [ ] `text-counter.html`
+- [ ] `text-qr-code-generator.html`
+- [ ] `time-calculator.html`
+- [ ] `tip-calculator.html`
+- [ ] `unit-converter.html`
+- [ ] `upi-payment-qr-code-generator.html`
+- [ ] `url-qr-code-generator.html`
+- [ ] `url-toolkit.html`
+- [ ] `vcard-qr-code-generator.html`
+- [ ] `voter-id-card-print.html`
+- [ ] `what-happened-on-my-birthday.html`
+- [ ] `what-percent-calculator.html`
+- [ ] `whatsapp-qr-code-generator.html`
+- [ ] `wifi-qr-code-generator.html`
+- [ ] `word-converter.html`
+- [ ] `word-to-jpg.html`
+- [ ] `word-to-pdf.html`
+- [ ] `word-to-png.html`
+- [ ] `words-to-number-converter.html`
+- [ ] `work-hours-calculator.html`
+
+## 2. First static source-scan findings
+
+These are preliminary flags, not automatic edit instructions.
+
+1. **Word converter aliases:** `word-to-jpg.html`, `word-to-pdf.html` and `word-to-png.html` are intentionally lightweight noindex routes that redirect to `word-converter.html` with a format query. They declare the main converter as canonical. Do not pad them with duplicate text; verify redirect, selected format and fallback behavior instead.
+2. **Title review candidates:** a first-pass source scan found several titles longer than roughly 60 characters, including `hindi-number-to-words.html`, `number-to-words-indian.html`, `increase-decrease-by-percentage-calculator.html`, `original-price-before-discount-calculator.html`, `percentage-difference-calculator.html`, `percentage-increase-calculator.html`, `percentage-of-percentage-calculator.html`, `percentage-to-decimal-converter.html`, `profit-loss-percentage-calculator.html`, `remove-gst-from-total-calculator.html`, `repeated-percentage-change-calculator.html`, `reverse-percentage-calculator.html`, `successive-percentage-change-calculator.html`, `target-marks-calculator.html` and `tip-calculator.html`. Review clarity and uniqueness; do not mechanically shorten titles based on a fixed character target.
+3. **Short satellite-page candidates:** some number/percentage specialist pages have comparatively little visible explanatory text. Many are intentionally `noindex,follow` satellites under the existing site policy. Preserve their current index directives until each page's unique purpose, overlap and policy status have been checked.
+4. **Date calculator family:** `date-difference.html`, `days-between-dates-calculator.html`, `date-duration-calculator.html`, `business-days-calculator.html` and `add-subtract-date-calculator.html` have related subject matter but different core jobs. Their copy, examples and internal links must make those differences obvious; avoid duplicating the same generic FAQ block.
+5. **Number-to-words family:** Indian/international, Bengali/Hindi, cheque, currency, bulk and reverse-conversion pages need a clear, accurate feature matrix. A page must not claim support for languages, ranges, decimals, currency or export formats that its actual code does not provide.
+6. **Image resizing family:** exact-pixel resizing, percentage resizing, web image sizing, social-media presets, passport/ID photo sizing and print resizing must each explain their own distinct output requirements. Do not conflate pixels, physical dimensions and DPI.
+7. **Metadata/canonical baseline:** most content pages in the first pass have a canonical element. The 404 page is intentionally noindex and does not need a self-canonical. The three Word aliases canonicalize to the universal converter. Google-selected canonical history for the old GitHub Pages host is a separate Search Console issue and cannot be called fixed from source inspection alone.
+8. **Heading baseline:** most substantive pages have one H1; the three Word aliases are redirects and do not have a normal content heading. Confirm heading order and accessible names in browser QA rather than relying only on tag counts.
+
+## 3. Page-by-page audit scorecard
+
+Every substantive page will be reviewed against the following checks. Mark a page complete only when the relevant source and runtime evidence exists.
+
+- [ ] Search intent and user task are specific; page has a distinct purpose from sibling URLs.
+- [ ] Tool works for normal inputs, boundary values, invalid inputs, empty states and error recovery.
+- [ ] Results are explained; worked examples are mathematically or technically verified.
+- [ ] Limits, unsupported cases, browser/device requirements and output formats are honest.
+- [ ] Privacy statement matches the actual data flow (local-only vs external/server processing).
+- [ ] Content is original and useful: practical steps, examples, limitations and decisions—not word-count padding.
+- [ ] Internal links are relevant, crawlable and not repetitive.
+- [ ] Title, meta description, H1, canonical, robots and social metadata match the actual page purpose.
+- [ ] Mobile layout, keyboard access, labels, focus states, contrast and reduced-motion behavior are usable.
+- [ ] Inline JavaScript parses; page route loads; tool-specific Playwright coverage passes.
+- [ ] Protected workflows, shared navigation and unrelated features remain unchanged.
+
+## 4. Work priority and batches
+
+### P0 — Site-wide correctness and trust
+- [ ] Confirm all 116 real root pages return the expected HTTP status and title; exclude the Search Console verification file from content checks.
+- [ ] Confirm canonical host behavior and inspect the historical GitHub Pages canonical mismatch separately in Search Console.
+- [ ] Verify privacy statements against the actual JavaScript, analytics, third-party libraries, network requests and storage behavior.
+- [ ] Confirm the 404 page is a real 404 and the verification file remains untouched.
+- [ ] Confirm all noindex directives against the documented satellite-page policy; do not mass-index or mass-noindex pages.
+
+### P1 — High-value tool pages (2–3 pages per implementation batch)
+- [ ] Image Resizer / Image Compressor / Image-to-PDF / PDF-to-JPG / PDF Page Extractor.
+- [ ] QR Maker / QR Scanner / Social QR Maker / QR choice.
+- [ ] Number to Words core / Indian Number to Words / Word Converter.
+- [ ] Percentage Calculator / Discount Calculator / GST Calculator.
+- [ ] EMI / Loan Interest / Loan Eligibility / Savings.
+- [ ] Age Calculator / Date Difference / Business Days / Time Calculator.
+- [ ] Document Studio and non-protected document workflows.
+
+### P2 — Specialist and satellite pages
+- [ ] Review each percentage specialist for genuinely distinct intent, formula, examples and result explanation.
+- [ ] Review each number-to-words satellite for distinct language, numbering system or cheque/currency behavior.
+- [ ] Review each date/time/age satellite for unique calculation behavior and examples.
+- [ ] Keep redirect aliases as redirects; do not turn aliases into duplicate content pages.
+- [ ] Consolidate or redirect only where evidence supports it and only after checking links, sitemap, canonical and existing policy.
+
+### P3 — Site/support and final QA
+- [ ] Review About/homepage supporting content without changing the protected homepage Header/Hero or shared navigation.
+- [ ] Verify Contact and Privacy Policy against actual site operations.
+- [ ] Check 404, sitemap references, internal links and page metadata.
+- [ ] Run full inline-script syntax checks, all-page route smoke tests and tool-specific desktop/mobile browser tests.
+- [ ] Run Lighthouse/PageSpeed when valid credits/data are available; record unavailable scores honestly.
+- [ ] Prepare final page checklist with completed, blocked and manual-owner actions.
+
+## 5. Research principles and competitor benchmark
+
+Google's guidance does **not** prescribe a preferred word count. Main content can include the actual interactive tool; quality depends on whether the page satisfies its purpose, demonstrates effort/originality/accuracy, and gives a good overall page experience.
+
+- Google people-first content: https://developers.google.com/search/docs/fundamentals/creating-helpful-content
+- Google SEO Starter Guide (useful content, titles and duplicate content): https://developers.google.com/search/docs/fundamentals/seo-starter-guide
+- Google page experience: https://developers.google.com/search/docs/appearance/page-experience
+
+Competitor/product patterns to evaluate—not copy blindly:
+- PDF extraction tools commonly explain single pages vs ranges, preview/selection, whether the original is changed, file handling and download outcomes (Adobe Acrobat, Smallpdf).
+- QR tools make content type, customization, static vs dynamic behavior and output format clear (QRCode Monkey, Canva). InfoJano must not imply dynamic destination editing or scan analytics unless implemented.
+- Number-to-words competitors surface Indian vs international grouping, decimals/paise, cheque wording, examples, limits, bulk handling and local processing. InfoJano should clearly state only the capabilities that pass tests.
+- Image tools should make exact dimensions, aspect-ratio behavior, format/quality, file-size constraints, local processing and output dimensions visible before download.
+
+Research references:
+- Adobe PDF page extraction: https://www.adobe.com/acrobat/online/extract-pdf-pages.html
+- Smallpdf PDF extraction: https://smallpdf.com/extract-pdf-pages
+- QRCode Monkey: https://www.qrcode-monkey.com/en/
+- Canva QR generator: https://www.canva.com/qr-code-generator/
+- PraxTools number-to-words: https://praxtools.in/numbertoword/
+- ToolPlex number-to-words: https://www.toolplex.in/numbers-to-words-converter.html
+
+## 6. QA and release gates
+
+- No PR is considered ready solely because static HTML checks pass.
+- Each batch must have source review, syntax checks, relevant functional tests, mobile/desktop browser tests and a documented diff.
+- A test is reported as passed only from an observed successful run on the exact head commit.
+- Lighthouse scores are reported only when a real report is available; insufficient credits are not a pass.
+- No Google Search Console indexing request will be submitted by this work; the site owner handles those manually.
+- No AdSense review will be resubmitted by this work.
+- No merge, production deployment, DNS, Cloudflare, sitemap or robots changes without separate explicit approval.
+
+## 7. Protected boundaries
+
+- Do not change the homepage Header/Hero/banner or shared navigation.
+- Do not change ID Card Studio's protected header/hero, two-column workflow, crop/print logic or dimensions.
+- Preserve Voter ID 85 × 55 mm at 300 DPI.
+- Preserve Digital Ration Card dimensions, crop/inset and PDF quality.
+- Preserve Aadhaar/Ayushman current workflows unless a separate exact approval is given.
+- Do not alter the historical backup file.
+- Do not change unrelated CSS/JS, calculator logic, service worker, configuration or deployment settings outside the page batch's verified defect scope.
+
+## 8. Current progress
+
+- [x] Current Git tree and root HTML inventory verified at `a172382d3825705c710ce77b2a6ce1d53dd355c7`.
+- [x] Initial static source scan completed for 116 real root HTML files (title, description, H1/H2 count, canonical presence, approximate visible text length).
+- [x] Word alias behavior confirmed by source inspection.
+- [x] Date calculator sibling purposes compared at source level.
+- [x] Google guidance and selected competitor feature patterns researched.
+- [ ] Full page-by-page content and runtime audit for all 112 tool pages.
+- [ ] Detailed defect register with evidence, severity and exact proposed file changes.
+- [ ] Implementation batches, 2–3 pages at a time.
+- [ ] Full QA on the final proposed branch.
+- [ ] Owner review before live deployment.
+
+**Important:** A page is not marked fixed because its text was expanded. It is fixed only after its purpose, working tool, accuracy, usability, metadata and relevant tests are all checked.
