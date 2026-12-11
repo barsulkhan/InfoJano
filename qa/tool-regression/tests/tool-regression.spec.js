@@ -47,7 +47,26 @@ test.describe('Normal QR Maker', () => {
     await expect(page.locator('#ij-qr-input-label')).toContainText('WiFi');
     await page.locator('[data-qrtype="upi"]').click();
     await expect(page.locator('#ij-qr-structured')).toContainText('UPI Payment');
-  await expect(page.locator('#ij-qr-pa')).toBeVisible();
+    await expect(page.locator('#ij-qr-pa')).toBeVisible();
+  });
+
+  test('generates a UPI payment QR with the entered payee, ID and amount', async ({ page }) => {
+    await page.goto('/qr-maker.html');
+    await page.locator('[data-qrtype="upi"]').click();
+    await page.locator('#ij-qr-pa').fill('merchant@bank');
+    await page.locator('#ij-qr-pn').fill('InfoJano Store');
+    await page.locator('#ij-qr-am').fill('125.50');
+    await page.locator('#generate-button').click();
+    await expect(page.locator('#qr img[alt="Generated QR code preview"]')).toBeVisible();
+    const downloadPromise = page.waitForEvent('download');
+    await page.locator('#qr a.qr-download[download$=".png"]').click();
+    const decoded = await decodeQrDownload(await downloadPromise);
+    expect(decoded.decoded).toMatch(/^upi:\/\/pay\?/);
+    const params = new URLSearchParams(decoded.decoded.split('?')[1]);
+    expect(params.get('pa')).toBe('merchant@bank');
+    expect(params.get('pn')).toBe('InfoJano Store');
+    expect(params.get('am')).toBe('125.50');
+    expect(params.get('cu')).toBe('INR');
   });
 });
 
@@ -398,6 +417,25 @@ test.describe('Document Studio', () => {
 });
 
 test.describe('QR Scanner', () => {
+  test('decodes a QR PNG created by the Normal QR Maker and enables result actions', async ({ page }) => {
+    const payload = 'https://example.com/scanner-qa?source=infojano';
+    await page.goto('/qr-maker.html');
+    await page.locator('#content').fill(payload);
+    await page.locator('#generate-button').click();
+    const downloadPromise = page.waitForEvent('download');
+    await page.locator('#qr a.qr-download[download$=".png"]').click();
+    const bytes = await downloadedBytes(await downloadPromise);
+
+    await page.goto('/qr-scanner.html');
+    await page.locator('#file').setInputFiles({ name: 'infojano-qr.png', mimeType: 'image/png', buffer: bytes });
+    await expect(page.locator('#preview')).toBeVisible();
+    await page.locator('#read').click();
+    await expect(page.locator('#image-status')).toContainText('QR code read');
+    await expect(page.locator('#result')).toHaveValue(payload);
+    await expect(page.locator('#copy')).toBeEnabled();
+    await expect(page.locator('#make')).toBeEnabled();
+  });
+
   test('previews an uploaded image and keeps the result actions disabled until a code is read', async ({ page }) => {
     await page.goto('/qr-scanner.html');
     await page.locator('#file').setInputFiles({ name: 'qa-image.png', mimeType: 'image/png', buffer: tinyPng() });
@@ -427,6 +465,25 @@ test.describe('Social QR Maker', () => {
     await page.locator('#social-platform').selectOption('instagram');
     await page.locator('#social-build-button').click();
     await expect(page.locator('#social-status')).toContainText('Enter a username, phone number or profile link');
+  });
+
+  test('builds a Link-in-Bio page URL with the supplied public profile data', async ({ page }) => {
+    await page.goto('/social-qr-maker.html');
+    await page.locator('#ij-qr-mode').selectOption('linkbio');
+    await page.locator('#ij-hub-name').fill('InfoJano QA');
+    await page.locator('#ij-hub-bio').fill('Helpful online tools');
+    await page.locator('#ij-hub-instagram').fill('https://www.instagram.com/infojano');
+    await page.locator('#social-build-button').click();
+    await expect(page.locator('#social-status')).toContainText('Social Media QR Code is ready');
+    const generated = new URL(await page.locator('#content').inputValue());
+    expect(generated.pathname).toContain('social-qr-maker.html');
+    const encoded = generated.searchParams.get('hub');
+    expect(encoded).toBeTruthy();
+    const normalized = encoded.replace(/-/g, '+').replace(/_/g, '/');
+    const data = JSON.parse(Buffer.from(normalized, 'base64').toString('utf8'));
+    expect(data.n).toBe('InfoJano QA');
+    expect(data.b).toBe('Helpful online tools');
+    expect(data.l).toEqual([['Instagram', 'https://www.instagram.com/infojano']]);
   });
 
   test('builds a Social Link Hub QR payload with validated platform links', async ({ page }) => {
