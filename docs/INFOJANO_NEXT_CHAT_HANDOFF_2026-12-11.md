@@ -7,6 +7,14 @@
 **Working PR:** https://github.com/barsulkhan/InfoJano/pull/426  
 **PR status:** Open, Draft, not merged, not deployed. Latest observed head at handoff preparation: `c71448b9a1db64822e67da7d4b51c9bbae9c05db`.
 
+## Number-to-Words findings and current QA
+
+The Number to Words page has two known logic defects that were not changed because calculator logic is protected: INR cheque output pluralizes “paise” as “paises”, and Indian scale labels beyond “ant” can fall back to a generic “group” label. Keep the main Number to Words page off the fully-ready/indexing list pending explicit approval for a narrow logic fix. The reverse Words-to-Number satellite remains `noindex,follow` and is absent from the sitemap.
+
+Latest app source head: `8ec3c32ea96a4cc89173b8fe2c79baa7288f92fb`. Tool Regression run #135 and Social QR run #84 were still in progress at the time of this handoff update; Global Footer QA #715 passed; APK build #1402 was in progress. Do not claim current-head QA success until confirmed.
+
+Cloudflare automatically created a PR preview for the separate `infojano-shortlink-api` Worker on earlier commit `aab5fd8` (preview URL `https://6584a515-infojano-shortlink-api.barik8420.workers.dev`). This is a PR preview, not a production deployment or merge. No manual Cloudflare deployment was performed.
+
 ## Word Converter blocker and revised next batch
 
 A focused source audit found that final Word Converter exports require an explicit third-party upload consent and a configured HTTPS Worker URL; there is no browser-only final-export path despite the current page copy. The backend Worker allows only the GitHub Pages Origin, not `https://infojano.com`, and the Worker README requires Cloudflare rate limiting on `POST /convert` before public use. No backend/configuration change was made. Keep Word Converter blocked pending separate approval, correct privacy copy and real custom-domain integration QA.
