@@ -57,7 +57,8 @@ The suite serves the repository root on port 4174 and runs on Chromium desktop a
 - Tip Calculator: basic tip split, tax-inclusive tip basis, custom weighted shares and per-person rounding difference.
 - Text Counter: words, characters and paragraphs.
 - Time Calculator: overnight time difference with a break.
-- Number to Words: numeric input conversion.
+- Number to Words: numeric input conversion, Indian/International grouping, INR cheque decimals, Roman numeral bounds and bulk error handling.
+- Words to Number: reverse English phrase parsing, Indian digit grouping, negative/decimal input, INR cheque formatting and unsupported-word feedback; the satellite page's noindex directive is asserted.
 - Date Difference: known date-pair calculation.
 - Work Hours: default shift and unpaid-break summary.
 
