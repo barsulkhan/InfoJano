@@ -750,13 +750,13 @@ test.describe('Everyday utility calculators', () => {
     await expect(page.locator('#nw-output')).toHaveText('One million two hundred thirty-four thousand five hundred sixty-seven');
   });
 
-  test('formats INR cheque amounts and rejects more than two decimal places', async ({ page }) => {
+  test('formats USD cheque amounts and rejects more than two decimal places', async ({ page }) => {
     await page.goto('/number-to-words.html');
     await page.locator('#nw-system').selectOption('indian');
     await page.locator('#nw-mode').selectOption('cheque');
-    await page.locator('#nw-currency').selectOption('INR');
+    await page.locator('#nw-currency').selectOption('USD');
     await page.locator('#nw-num').fill('1234.50');
-    await expect(page.locator('#nw-output')).toHaveText('One thousand two hundred thirty-four rupees and fifty paise only');
+    await expect(page.locator('#nw-output')).toHaveText('One thousand two hundred thirty-four dollars and fifty cents only');
     await page.locator('#nw-num').fill('123.456');
     await expect(page.locator('#nw-output')).toContainText('up to 2 decimal places');
   });
