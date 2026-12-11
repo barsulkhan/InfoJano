@@ -411,3 +411,13 @@ No website code, design, navigation, DNS, redirect, AdSense, deployment, or host
 - Static source verification: 26 tool cards; 26 distinct tool destinations; no duplicate IDs; required homepage sections and search/tool-panel hooks remain. This is source-level validation only; no real-browser desktop/mobile visual QA has been completed.
 - No deployment, DNS, Cloudflare, GitHub Pages settings or non-homepage tool pages were changed. The new branch is not live.
 - Next: review the PR diff, run available CI/static checks and arrange a real-browser preview. Obtain final owner approval before merge/deployment if the owner requests another visual review.
+
+
+
+## 2026-12-11 — Tool-family documentation handoff
+
+- Reconciled the earlier PR #392 documentation on a fresh branch based on current `main`, rather than merging its stale branch history.
+- The historical plan and 33-page static comparison are retained as standalone documents: `docs/TOOL_FAMILY_CONSOLIDATION_PLAN_2026-11-29.md` and `docs/TOOL_FAMILY_PAGE_COMPARISON_2026-11-29.md`.
+- The 29 November findings are source-review snapshots only. They do not establish today's live noindex directives, Google indexing state, runtime parity, or AdSense outcome; verify those independently before any implementation decision.
+- This handoff updates documentation only. No website HTML/CSS/JavaScript, calculator logic, assets, sitemap, navigation, Header, Hero Banner, configuration, or deployment settings were changed.
+- Preserve all satellite pages and their direct URLs unless the owner separately approves exact page-level changes. Any future code work must name the exact files and behavior and pass relevant browser regression tests.
