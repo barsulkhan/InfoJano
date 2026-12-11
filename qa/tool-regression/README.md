@@ -54,7 +54,7 @@ The suite serves the repository root on port 4174 and runs on Chromium desktop a
 
 ### Additional calculator coverage
 - Unit Converter: length conversion and invalid numeric input.
-- Tip Calculator: per-person split for a basic bill and tip.
+- Tip Calculator: basic tip split, tax-inclusive tip basis, custom weighted shares and per-person rounding difference.
 - Text Counter: words, characters and paragraphs.
 - Time Calculator: overnight time difference with a break.
 - Number to Words: numeric input conversion.
