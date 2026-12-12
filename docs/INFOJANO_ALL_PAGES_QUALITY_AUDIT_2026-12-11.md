@@ -440,3 +440,31 @@ Six Playwright tests were added for:
 - Social QR Browser Tests **#101**: passed.
 - APK Build **#1419**: passed; automatic CI only.
 - PR #426 remains open, Draft, and unmerged. No production deployment, Search Console indexing request or AdSense resubmission was made.
+
+
+## 16. Savings, Unit Converter and Barcode Scanner batch — 12 December 2026
+
+**Application/content and test commit:** `01aa615aec4b853d6e262b55c095db01992aa728`.
+
+### Audit findings and content corrections
+- `savings.html`: verified the projection formula. The calculator converts the assumed effective annual return to an equivalent monthly rate, compounds the balance monthly, and adds each monthly contribution at the end of the month. Recalculated worked example: ₹10,000 starting balance, ₹1,000 monthly contribution, 6% effective annual return and 12 months produces ₹22,926.53 projected balance, ₹22,000.00 contributed and ₹926.53 illustrative growth. Removed a duplicate adjacent H2, clarified the input as an effective annual return and made the monthly timing/model explicit in the page and FAQ. Existing non-guarantee and product-comparison cautions retained.
+- `unit-converter.html`: the live selector offers only Length, Weight and Temperature. The page also had an Area and Volume example section, which could be mistaken for supported converter categories. Clarified that area and volume examples are reference information only and are not selectable in this tool. Conversion factors reviewed against NIST SI guidance; no conversion logic or category list changed.
+- `barcode-scanner-online.html`: this is an information/entry page that opens the shared scanner, rather than a standalone camera tool. Updated its CTA to land directly at the shared scanner controls and clarified that the shared camera/image scanner uses the ZXing multi-format decoder, with support depending on browser, decoder and image quality. The scanner's safety-first result review remains unchanged.
+
+### Regression coverage added
+Five Playwright tests cover:
+1. Savings projection arithmetic and the effective-annual-rate label.
+2. Savings rate and duration boundary validation.
+3. Length, mass/weight and temperature conversions, including 0°C = 32°F.
+4. Blank unit-conversion input validation and polite live-result region.
+5. Barcode landing-page navigation to the shared scanner controls.
+
+### Research references
+- Google Search Central: people-first, useful, accurate content and descriptive page titles — https://developers.google.com/search/docs/fundamentals/creating-helpful-content and https://developers.google.com/search/docs/fundamentals/seo-starter-guide
+- NIST Guide to the SI, Appendix B conversion factors and rounding guidance — https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors
+- ZXing browser library documents multi-format 1D/2D decoding from images and video — https://github.com/zxing-js/browser
+
+### Scope and QA
+- Changes limited to page content/FAQ wording and internal navigation in three pages from the previously approved 13-page HTML scope, plus Playwright tests and this documentation. No CSS, JavaScript calculator/scanner logic, configuration, sitemap, robots, homepage Header/Hero, shared navigation or protected print/crop workflow was changed.
+- Exact-head Tool Regression, Social QR, Global Footer QA and automatic APK build must be checked before marking this batch complete. Do not claim this batch has passed until the exact-head browser run succeeds.
+- These pages are not final indexing candidates until manual mobile/accessibility review is complete. No Search Console request, merge, production deployment or AdSense resubmission was made.
