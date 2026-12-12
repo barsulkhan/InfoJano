@@ -153,3 +153,25 @@ The other 30 registered noindex satellite pages are absent from the sitemap. The
 - Exact-head CI for `01aa615aec4b853d6e262b55c095db01992aa728` is pending. Do not mark this batch passed until Tool Regression and related exact-head checks conclude.
 - No CSS, JS calculator/scanner logic, configuration, sitemap, robots, homepage Header/Hero, shared navigation or protected print/crop workflow changed. No merge, production deployment, Search Console indexing request or AdSense resubmission.
 - Keep manual mobile/accessibility review pending before any indexing-candidate decision.
+
+
+## Latest continuation — 12 December 2026, batches 16–17
+
+### Batch 16 — Savings / Unit Converter / Barcode Scanner
+- Content changes: `savings.html`, `unit-converter.html`, `barcode-scanner-online.html`.
+- Added five tests. Initial Tool Regression #158 on `c7385407` had 188 passed and 2 failed: both failures were the stale Barcode Scanner href expectation (`qr-scanner.html` versus the updated `qr-scanner.html#scanner-tools`). The actual landing-page link and scanner target were correct.
+- Fixed the stale test assertion in commit `c285e2922d517561d38e0f013f9f91d5c4e66efb`.
+- Exact-head Tool Regression #159 on c285 is running; check result before marking Batch 16 passed. Social QR #108, Footer QA #739 and APK Build #1426 were also started for c285; Footer QA #739 passed, others were pending at last check.
+
+### Batch 17 — Portuguese Discount / Document Studio / QR Choice
+- `discount-pt-br.html`: corrected currency-input wording and clarified no currency conversion; results are pt-BR formatted.
+- `document-studio.html`: replaced inaccurate “Add Images” hero chip with “Live Page Preview”; no editor/export code changed.
+- `qr-choice.html`: audited; no change justified.
+- Added three Playwright tests for pt-BR discount arithmetic/validation and Document Studio feature-claim accuracy.
+- Commits: `27d9f37d5dccdf1ae9dad405ea09705b768e5779`, `b5e9f6c40b8bd9cdc9934a8d3a9fe8cb82c7e843`, `4b27a3b154d11580fc903deb6185db80f30a0304`.
+- Latest PR head: `4b27a3b154d11580fc903deb6185db80f30a0304`. Check exact-head CI before claiming success.
+
+### Fixed project rules
+- Only work within the 13 HTML files explicitly approved in PR #400, and keep changes to content/meta/FAQ/internal links/accessibility markup plus tests/docs. No CSS/JS/calculator/editor/scanner logic, config, sitemap, robots, protected print/crop workflows, shared navigation or homepage Header/Hero edits.
+- Keep batches at 2–3 pages; test every batch. Separate corrected/pending/indexing-candidate lists. Do not make Search Console indexing requests, merge, deploy, or resubmit AdSense.
+- Do not call the entire 112-page audit complete; many pages remain.
