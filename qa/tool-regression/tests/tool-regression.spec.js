@@ -1396,3 +1396,92 @@ test.describe('Percentage, Discount and GST calculator regression', () => {
     await expect(page.locator('#result')).toContainText('valid non-negative price');
   });
 });
+
+
+test.describe('Loan planning calculators — EMI, interest and affordability', () => {
+  test('distinguishes flat-rate and reducing-balance EMI calculations', async ({ page }) => {
+    await page.goto('/emi.html');
+    await page.locator('#amount').fill('100000');
+    await page.locator('#rate').fill('12');
+    await page.locator('#tenure').fill('12');
+    await page.locator('#tenureUnit').selectOption('months');
+    await page.locator('#interestMethod').selectOption('reducing');
+    await page.locator('#calculateBtn').click();
+    await expect(page.locator('#emiValue')).toContainText('8,885');
+    await expect(page.locator('#interestValue')).toContainText('6,619');
+    await expect(page.locator('#totalValue')).toContainText('1,06,619');
+
+    await page.locator('#interestMethod').selectOption('flat');
+    await page.locator('#calculateBtn').click();
+    await expect(page.locator('#emiValue')).toContainText('9,333');
+    await expect(page.locator('#interestValue')).toContainText('12,000');
+    await expect(page.locator('#totalValue')).toContainText('1,12,000');
+  });
+
+  test('explains that floating-rate selection is a label, not a rate-change forecast', async ({ page }) => {
+    await page.goto('/emi.html');
+    await page.locator('#amount').fill('100000');
+    await page.locator('#rate').fill('12');
+    await page.locator('#tenure').fill('12');
+    await page.locator('#tenureUnit').selectOption('months');
+    await page.locator('#interestMethod').selectOption('reducing');
+    await page.locator('#rateMode').selectOption('fixed');
+    await page.locator('#calculateBtn').click();
+    const fixedEmi = await page.locator('#emiValue').innerText();
+
+    await page.locator('#rateMode').selectOption('floating');
+    await page.locator('#calculateBtn').click();
+    await expect(page.locator('#emiValue')).toHaveText(fixedEmi);
+    await expect(page.locator('text=The entered annual rate is held constant for the full calculation.')).toBeVisible();
+    await expect(page.locator('text=Selecting Floating labels your scenario only')).toBeVisible();
+  });
+
+  test('calculates simple interest and the separate reducing-balance schedule', async ({ page }) => {
+    await page.goto('/loan-interest.html');
+    await page.locator('#principal').fill('100000');
+    await page.locator('#rate').fill('12');
+    await page.locator('#years').fill('12');
+    await page.locator('#tenure-unit').selectOption('months');
+    await page.locator('#calculate-button').click();
+    await expect(page.locator('#interest-result')).toContainText('12,000');
+    await expect(page.locator('#total-result')).toContainText('1,12,000');
+    await expect(page.locator('#rb-emi')).toContainText('8,884.88');
+    await expect(page.locator('#rb-interest')).toContainText('6,618.55');
+    await expect(page.locator('#rb-months')).toHaveText('12');
+    await expect(page.locator('#rb-schedule tr')).toHaveCount(12);
+  });
+
+  test('annualises a monthly quoted rate without calling it APR', async ({ page }) => {
+    await page.goto('/loan-interest.html');
+    await page.locator('#monthly-rate').fill('2');
+    await expect(page.locator('#annual-rate-result')).toContainText('24% per year');
+    await expect(page.locator('#ij-rate-check-note')).toContainText('not an APR');
+  });
+
+  test('calculates the affordable EMI using the lower of FOIR room and cash budget', async ({ page }) => {
+    await page.goto('/loan-eligibility.html');
+    await page.locator('#income').fill('60000');
+    await page.locator('#expenses').fill('30000');
+    await page.locator('#existingEmi').fill('8000');
+    await page.locator('#share').fill('40');
+    await page.locator('#calculate-button').click();
+    await expect(page.locator('#result')).toContainText('₹16,000');
+    await expect(page.locator('#result')).toContainText('₹6,000');
+    await expect(page.locator('#result')).toContainText('not a loan approval');
+  });
+
+  test('rejects invalid income and FOIR limits', async ({ page }) => {
+    await page.goto('/loan-eligibility.html');
+    await page.locator('#income').fill('-1');
+    await page.locator('#expenses').fill('1000');
+    await page.locator('#existingEmi').fill('0');
+    await page.locator('#share').fill('40');
+    await page.locator('#calculate-button').click();
+    await expect(page.locator('#result')).toContainText('Please enter a positive monthly income');
+
+    await page.locator('#income').fill('60000');
+    await page.locator('#share').fill('81');
+    await page.locator('#calculate-button').click();
+    await expect(page.locator('#result')).toContainText('from 1% to 80%');
+  });
+});
