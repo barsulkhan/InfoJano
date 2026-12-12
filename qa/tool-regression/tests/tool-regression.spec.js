@@ -1486,3 +1486,77 @@ test.describe('Loan planning calculators — EMI, interest and affordability', (
     await expect(page.locator('#result')).toContainText('from 1% to 80%');
   });
 });
+
+
+test.describe('Savings, unit conversion and barcode discovery', () => {
+  test('projects savings using the effective annual rate and end-of-month contributions', async ({ page }) => {
+    await page.goto('/savings.html');
+    await page.locator('#start').fill('10000');
+    await page.locator('#monthly').fill('1000');
+    await page.locator('#rate').fill('6');
+    await page.locator('#months').fill('12');
+    await page.getByRole('button', { name: 'Calculate Savings' }).click();
+    await expect(page.locator('#result')).toContainText('₹22,926.53');
+    await expect(page.locator('#result')).toContainText('₹22,000.00');
+    await expect(page.locator('#result')).toContainText('₹926.53');
+    await expect(page.locator('label[for="rate"]')).toContainText('effective annual return');
+  });
+
+  test('rejects savings inputs outside the stated rate and duration limits', async ({ page }) => {
+    await page.goto('/savings.html');
+    await page.locator('#start').fill('10000');
+    await page.locator('#monthly').fill('1000');
+    await page.locator('#rate').fill('101');
+    await page.locator('#months').fill('12');
+    await page.getByRole('button', { name: 'Calculate Savings' }).click();
+    await expect(page.locator('#result')).toContainText('return from 0 to 100%');
+
+    await page.locator('#rate').fill('6');
+    await page.locator('#months').fill('1201');
+    await page.getByRole('button', { name: 'Calculate Savings' }).click();
+    await expect(page.locator('#result')).toContainText('duration of 1–1200 whole months');
+  });
+
+  test('converts length, mass and temperature using the selected unit labels', async ({ page }) => {
+    await page.goto('/unit-converter.html');
+    await page.locator('#category').selectOption('length');
+    await page.locator('#from').selectOption('Kilometre (km)');
+    await page.locator('#to').selectOption('Metre (m)');
+    await page.locator('#value').fill('1');
+    await page.getByRole('button', { name: 'Convert' }).click();
+    await expect(page.locator('#result')).toContainText('1,000 Metre (m)');
+
+    await page.locator('#category').selectOption('weight');
+    await page.locator('#from').selectOption('Kilogram (kg)');
+    await page.locator('#to').selectOption('Gram (g)');
+    await page.locator('#value').fill('1');
+    await page.getByRole('button', { name: 'Convert' }).click();
+    await expect(page.locator('#result')).toContainText('1,000 Gram (g)');
+
+    await page.locator('#category').selectOption('temperature');
+    await page.locator('#from').selectOption('Celsius (°C)');
+    await page.locator('#to').selectOption('Fahrenheit (°F)');
+    await page.locator('#value').fill('0');
+    await page.getByRole('button', { name: 'Convert' }).click();
+    await expect(page.locator('#result')).toContainText('32 Fahrenheit (°F)');
+    await expect(page.locator('#result')).toHaveAttribute('aria-live', 'polite');
+  });
+
+  test('shows a clear validation message when the unit value is blank', async ({ page }) => {
+    await page.goto('/unit-converter.html');
+    await page.locator('#value').fill('');
+    await page.getByRole('button', { name: 'Convert' }).click();
+    await expect(page.locator('#result')).toHaveText('Please enter a valid number.');
+  });
+
+  test('barcode landing page opens the shared scanner at its controls', async ({ page }) => {
+    await page.goto('/barcode-scanner-online.html');
+    const scannerLink = page.locator('a[href="qr-scanner.html#scanner-tools"]');
+    await expect(scannerLink).toBeVisible();
+    await scannerLink.click();
+    await expect(page).toHaveURL(/qr-scanner\.html#scanner-tools$/);
+    await expect(page.locator('#start')).toBeVisible();
+    await expect(page.locator('#file')).toBeVisible();
+    await expect(page.locator('#result')).toBeVisible();
+  });
+});
