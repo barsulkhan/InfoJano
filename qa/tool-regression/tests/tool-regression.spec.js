@@ -1585,6 +1585,7 @@ test.describe('Localized Discount Calculator and Document Studio feature labels'
   test('Document Studio feature chips describe available preview and export actions', async ({ page }) => {
     await page.goto('/document-studio.html');
     await expect(page.locator('.hero-chip')).toContainText(['Edit Document', 'Live Page Preview', 'Export PDF / JPG / PNG']);
-    await expect(page.locator('.hero-chip')).not.toContainText('Add Images');
+    await expect(page.locator('.hero-chip')).toHaveCount(3);
+    await expect(page.locator('.hero-chip').nth(1)).toHaveText(/Live Page Preview/);
   });
 });
