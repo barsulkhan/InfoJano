@@ -175,3 +175,33 @@ The other 30 registered noindex satellite pages are absent from the sitemap. The
 - Only work within the 13 HTML files explicitly approved in PR #400, and keep changes to content/meta/FAQ/internal links/accessibility markup plus tests/docs. No CSS/JS/calculator/editor/scanner logic, config, sitemap, robots, protected print/crop workflows, shared navigation or homepage Header/Hero edits.
 - Keep batches at 2–3 pages; test every batch. Separate corrected/pending/indexing-candidate lists. Do not make Search Console indexing requests, merge, deploy, or resubmit AdSense.
 - Do not call the entire 112-page audit complete; many pages remain.
+
+
+## Latest verified handoff — 12 December 2026
+
+### Current PR state
+- PR #426: https://github.com/barsulkhan/InfoJano/pull/426
+- Working branch: `quality/all-pages-audit-and-fixes-2026-12-11`
+- Latest application/test head before this documentation update: `25ae972d8d992753377d70692e0db704c85f35ac`.
+- PR remains open and Draft; not merged or deployed. User will publish/live themselves.
+
+### Latest completed source batches
+1. Savings / Unit Converter / Barcode Scanner: corrected page content and navigation, five regression tests. Exact Tool Regression #159 passed **190/190** on desktop/mobile; Social QR #108, Footer QA #739 and APK Build #1426 passed.
+2. Portuguese Discount / Document Studio / QR Choice: corrected Brazilian currency wording and removed inaccurate Add Images chip; QR Choice audited with no edit. Three tests added. An initial Playwright assertion failed due strict-mode on a multi-element locator; fixed by targeting the second chip directly. Exact Tool Regression #163 passed **196/196** on desktop/mobile; Social QR #112, Footer QA #743 and APK Build #1430 passed.
+3. Full exact-head syntax check: **132 inline JS blocks across 118 HTML pages passed**.
+
+### Approved 13-file scope
+- Source/audit scope from PR #400: `barcode-scanner-online.html`, `discount-pt-br.html`, `document-studio.html`, `extract-pdf-pages.html`, `gst-calculator.html`, `image-compressor.html`, `image-resizer.html`, `image-to-pdf.html`, `qr-choice.html`, `qr-scanner.html`, `savings.html`, `social-qr-maker.html`, `unit-converter.html`.
+- All 13 have been source-audited; changes were limited to content/meta/FAQ/accessible markup/internal navigation and Playwright tests/docs. Some pages were correctly left unchanged where no content defect was found.
+- This is **not** completion of the full 112-page audit.
+
+### Pending work
+- Manual real-device visual review, keyboard navigation, screen-reader review, content/privacy review and Lighthouse/PageSpeed where practical.
+- Keep sitemap/noindex conflict blocked pending explicit owner approval.
+- Keep Number-to-Words logic defects blocked pending explicit approval.
+- Keep Word Converter Worker/API review blocked pending CORS/consent/rate-limit/provider-retention review.
+- AdSense Low Value Content issue remains; do not resubmit review.
+- No Search Console indexing requests, merge, production deployment or protected workflow changes.
+
+### Instructions for next chat
+Continue InfoJano from this handoff, not from scratch. First verify the current PR head and exact-head CI after this documentation commit. Then continue manual QA of the approved 13 pages and the wider 112-page audit in 2–3 page batches. Keep corrected, pending and provisional indexing-candidate lists separate. Never claim all 112 pages are complete. User will handle indexing requests and live deployment.
