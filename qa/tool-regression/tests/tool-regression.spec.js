@@ -1455,7 +1455,7 @@ test.describe('Loan planning calculators — EMI, interest and affordability', (
     await page.goto('/loan-interest.html');
     await page.locator('#monthly-rate').fill('2');
     await expect(page.locator('#annual-rate-result')).toContainText('24% per year');
-    await expect(page.locator('#ij-rate-check-note')).toContainText('not an APR');
+    await expect(page.locator('.ij-rate-check')).toContainText('not an APR');
   });
 
   test('calculates the affordable EMI using the lower of FOIR room and cash budget', async ({ page }) => {
