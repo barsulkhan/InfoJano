@@ -1407,6 +1407,7 @@ test.describe('Loan planning calculators — EMI, interest and affordability', (
     await page.locator('#tenureUnit').selectOption('months');
     await page.locator('#interestMethod').selectOption('reducing');
     await page.locator('#calculateBtn').click();
+    await expect(page.locator('.metrics')).toHaveAttribute('aria-live', 'polite');
     await expect(page.locator('#emiValue')).toContainText('8,885');
     await expect(page.locator('#interestValue')).toContainText('6,619');
     await expect(page.locator('#totalValue')).toContainText('1,06,619');
