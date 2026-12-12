@@ -468,3 +468,31 @@ Five Playwright tests cover:
 - Changes limited to page content/FAQ wording and internal navigation in three pages from the previously approved 13-page HTML scope, plus Playwright tests and this documentation. No CSS, JavaScript calculator/scanner logic, configuration, sitemap, robots, homepage Header/Hero, shared navigation or protected print/crop workflow was changed.
 - Exact-head Tool Regression, Social QR, Global Footer QA and automatic APK build must be checked before marking this batch complete. Do not claim this batch has passed until the exact-head browser run succeeds.
 - These pages are not final indexing candidates until manual mobile/accessibility review is complete. No Search Console request, merge, production deployment or AdSense resubmission was made.
+
+
+## 17. Portuguese Discount, Document Studio and QR Choice batch — 12 December 2026
+
+**Page/test commits:** `27d9f37d5dccdf1ae9dad405ea09705b768e5779`, `b5e9f6c40b8bd9cdc9934a8d3a9fe8cb82c7e843`, `4b27a3b154d11580fc903deb6185db80f30a0304`.
+
+### Audited pages and changes
+- `discount-pt-br.html`: audited the calculator's input validation and formatting. It accepts a numeric price and 0–100% discount, computes savings and final price, and formats decimals with `pt-BR`; it does not perform currency conversion or add a currency symbol. Changed the original-price label from “R$ or other currency” to “R$” and clarified that the user should enter reais, that no currency conversion occurs, and that output uses Brazilian separators and two decimal places. The example calculation (R$200 at 15% = R$30 saved, R$170 final) remains correct.
+- `document-studio.html`: compared the hero feature chips against the actual controls and export workflows. The page has editing, live preview, multi-page support and PDF/JPG/PNG export, but no image insertion control. Replaced the misleading “Add Images” chip with “Live Page Preview”. Existing accurate explanation that PDF uses the browser print dialog and image exports are page pictures was retained. No editor/export code, CSS or workflow was changed.
+- `qr-choice.html`: audited the two routes, guidance, FAQs, static-code limitations, destination checks and QR safety notes. Existing copy accurately distinguishes the single-destination QR Maker from the multi-profile Social QR Maker and advises users to inspect decoded destinations. No page change was justified.
+
+### Regression coverage
+Added three Playwright tests:
+1. Brazilian-real discount arithmetic and pt-BR decimal formatting.
+2. Localized discount validation for values above 100%.
+3. Document Studio feature chips match the available preview/export features and do not claim image insertion.
+
+Existing Document Studio regression tests already cover adding pages, page count/preview, editable HTML download, page settings/zoom, PDF print workflow, image exports and dependency-failure handling.
+
+### Research and standards reviewed
+- Google Search Central recommends unique, accurate, useful content and page titles that describe actual page content: https://developers.google.com/search/docs/fundamentals/creating-helpful-content and https://developers.google.com/search/docs/fundamentals/seo-starter-guide
+- Government of India cybersecurity awareness material warns about QR-code phishing and advises verifying sources and destinations before acting: https://www.mohfw.gov.in/sites/default/files/National%20Cyber%20Security%20Awareness%20Month.pdf
+
+### Scope and QA status
+- Changes are limited to page copy in two of the 13 explicitly approved HTML files and Playwright tests; `qr-choice.html` was audited with no edit. No CSS, JavaScript logic, configuration, sitemap, robots, shared navigation, homepage Header/Hero or protected print/crop workflow was changed.
+- The preceding Savings/Unit Converter/Barcode batch had Tool Regression #158 fail only because an older barcode-route assertion expected the previous URL. Corrected the test to expect `qr-scanner.html#scanner-tools`. New exact-head Tool Regression #159 on `c285e2922d517561d38e0f013f9f91d5c4e66efb` was started; its result must be checked separately.
+- This batch's current head is `4b27a3b154d11580fc903deb6185db80f30a0304`; its exact-head browser and related CI runs must pass before either batch is marked fully QA-complete.
+- Manual mobile/accessibility review and final indexing-candidate status remain pending. No Search Console request, merge, production deployment or AdSense resubmission was made.
