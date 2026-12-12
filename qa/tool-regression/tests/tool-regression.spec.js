@@ -47,7 +47,26 @@ test.describe('Normal QR Maker', () => {
     await expect(page.locator('#ij-qr-input-label')).toContainText('WiFi');
     await page.locator('[data-qrtype="upi"]').click();
     await expect(page.locator('#ij-qr-structured')).toContainText('UPI Payment');
-  await expect(page.locator('#ij-qr-pa')).toBeVisible();
+    await expect(page.locator('#ij-qr-pa')).toBeVisible();
+  });
+
+  test('generates a UPI payment QR with the entered payee, ID and amount', async ({ page }) => {
+    await page.goto('/qr-maker.html');
+    await page.locator('[data-qrtype="upi"]').click();
+    await page.locator('#ij-qr-pa').fill('merchant@bank');
+    await page.locator('#ij-qr-pn').fill('InfoJano Store');
+    await page.locator('#ij-qr-am').fill('125.50');
+    await page.locator('#generate-button').click();
+    await expect(page.locator('#qr img[alt="Generated QR code preview"]')).toBeVisible();
+    const downloadPromise = page.waitForEvent('download');
+    await page.locator('#qr a.qr-download[download$=".png"]').click();
+    const decoded = await decodeQrDownload(await downloadPromise);
+    expect(decoded.decoded).toMatch(/^upi:\/\/pay\?/);
+    const params = new URLSearchParams(decoded.decoded.split('?')[1]);
+    expect(params.get('pa')).toBe('merchant@bank');
+    expect(params.get('pn')).toBe('InfoJano Store');
+    expect(params.get('am')).toBe('125.50');
+    expect(params.get('cu')).toBe('INR');
   });
 });
 
@@ -334,6 +353,23 @@ test.describe('Image Compressor', () => {
     expect(dimensions).toEqual({ width: 20, height: 10 });
   });
 
+
+  test('Smart Mode reaches a feasible target size and reports the actual output', async ({ page }) => {
+    await page.goto('/image-compressor.html');
+    await page.locator('#file').setInputFiles({ name: 'qa-small.png', mimeType: 'image/png', buffer: tinyPng() });
+    await expect(page.locator('#preview')).toBeVisible();
+    await page.locator('#target').fill('1');
+    await page.locator('#compress').click();
+    await expect(page.locator('#status')).toContainText('Target reached');
+    await expect(page.locator('#download')).toBeVisible();
+    const downloadPromise = page.waitForEvent('download');
+    await page.locator('#download').click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toMatch(/\.(webp|jpg)$/);
+    const bytes = await downloadedBytes(download);
+    expect(bytes.length).toBeGreaterThan(0);
+  });
+
   test('rejects non-image and corrupt image files with clear feedback', async ({ page }) => {
     await page.goto('/image-compressor.html');
     await page.locator('#file').setInputFiles({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('not an image') });
@@ -381,6 +417,25 @@ test.describe('Document Studio', () => {
 });
 
 test.describe('QR Scanner', () => {
+  test('decodes a QR PNG created by the Normal QR Maker and enables result actions', async ({ page }) => {
+    const payload = 'https://example.com/scanner-qa?source=infojano';
+    await page.goto('/qr-maker.html');
+    await page.locator('#content').fill(payload);
+    await page.locator('#generate-button').click();
+    const downloadPromise = page.waitForEvent('download');
+    await page.locator('#qr a.qr-download[download$=".png"]').click();
+    const bytes = await downloadedBytes(await downloadPromise);
+
+    await page.goto('/qr-scanner.html');
+    await page.locator('#file').setInputFiles({ name: 'infojano-qr.png', mimeType: 'image/png', buffer: bytes });
+    await expect(page.locator('#preview')).toBeVisible();
+    await page.locator('#read').click();
+    await expect(page.locator('#image-status')).toContainText('QR code read');
+    await expect(page.locator('#result')).toHaveValue(payload);
+    await expect(page.locator('#copy')).toBeEnabled();
+    await expect(page.locator('#make')).toBeEnabled();
+  });
+
   test('previews an uploaded image and keeps the result actions disabled until a code is read', async ({ page }) => {
     await page.goto('/qr-scanner.html');
     await page.locator('#file').setInputFiles({ name: 'qa-image.png', mimeType: 'image/png', buffer: tinyPng() });
@@ -410,6 +465,25 @@ test.describe('Social QR Maker', () => {
     await page.locator('#social-platform').selectOption('instagram');
     await page.locator('#social-build-button').click();
     await expect(page.locator('#social-status')).toContainText('Enter a username, phone number or profile link');
+  });
+
+  test('builds a Link-in-Bio page URL with the supplied public profile data', async ({ page }) => {
+    await page.goto('/social-qr-maker.html');
+    await page.locator('#ij-qr-mode').selectOption('linkbio');
+    await page.locator('#ij-hub-name').fill('InfoJano QA');
+    await page.locator('#ij-hub-bio').fill('Helpful online tools');
+    await page.locator('#ij-hub-instagram').fill('https://www.instagram.com/infojano');
+    await page.locator('#social-build-button').click();
+    await expect(page.locator('#social-status')).toContainText('Social Media QR Code is ready');
+    const generated = new URL(await page.locator('#content').inputValue());
+    expect(generated.pathname).toContain('social-qr-maker.html');
+    const encoded = generated.searchParams.get('hub');
+    expect(encoded).toBeTruthy();
+    const normalized = encoded.replace(/-/g, '+').replace(/_/g, '/');
+    const data = JSON.parse(Buffer.from(normalized, 'base64').toString('utf8'));
+    expect(data.n).toBe('InfoJano QA');
+    expect(data.b).toBe('Helpful online tools');
+    expect(data.l).toEqual([['Instagram', 'https://www.instagram.com/infojano']]);
   });
 
   test('builds a Social Link Hub QR payload with validated platform links', async ({ page }) => {
@@ -447,7 +521,7 @@ test.describe('Barcode Scanner landing page', () => {
   test('explains scan limitations and exposes scanner and QR tool routes', async ({ page }) => {
     await page.goto('/barcode-scanner-online.html');
     await expect(page.getByRole('heading', { name: /Free Online Barcode Scanner/i })).toBeVisible();
-    await expect(page.getByRole('link', { name: /Open Barcode Scanner/i })).toHaveAttribute('href', 'qr-scanner.html');
+    await expect(page.getByRole('link', { name: /Open Barcode Scanner/i })).toHaveAttribute('href', 'qr-scanner.html#scanner-tools');
     await expect(page.locator('main')).toContainText('Support also depends on the browser');
   });
 });
@@ -614,6 +688,35 @@ test.describe('Everyday utility calculators', () => {
     await expect(page.locator('#result')).toContainText('₹550');
   });
 
+  test('splits a taxed bill by custom weighted shares', async ({ page }) => {
+    await page.goto('/tip-calculator.html');
+    await page.locator('#bill').fill('1000');
+    await page.locator('#tip').fill('10');
+    await page.locator('#people').fill('2');
+    await page.locator('#taxRate').fill('5');
+    await page.locator('#tipBasis').selectOption('after-tax');
+    await page.locator('#splitMode').selectOption('custom');
+    await page.locator('#customShares input').nth(0).fill('2');
+    await page.locator('#customShares input').nth(1).fill('1');
+    await page.getByRole('button', { name: 'Calculate Tip' }).click();
+    await expect(page.locator('#result')).toContainText('₹1,155');
+    await expect(page.locator('#result')).toContainText('Person 1 (2 shares): ₹770');
+    await expect(page.locator('#result')).toContainText('Person 2 (1 share): ₹385');
+  });
+
+  test('shows the amount collected above the bill when shares are rounded up', async ({ page }) => {
+    await page.goto('/tip-calculator.html');
+    await page.locator('#bill').fill('100');
+    await page.locator('#tip').fill('0');
+    await page.locator('#people').fill('3');
+    await page.locator('#rounding').selectOption('up-5');
+    await page.getByRole('button', { name: 'Calculate Tip' }).click();
+    await expect(page.locator('#result')).toContainText('Total of rounded shares');
+    await expect(page.locator('#result')).toContainText('₹105');
+    await expect(page.locator('#result')).toContainText('Rounding difference');
+    await expect(page.locator('#result')).toContainText('+₹5');
+  });
+
   test('counts words, characters and paragraphs from entered text', async ({ page }) => {
     await page.goto('/text-counter.html');
     await page.locator('#text').fill('Hello world.\n\nInfoJano tools!');
@@ -635,6 +738,103 @@ test.describe('Everyday utility calculators', () => {
     await page.goto('/number-to-words.html');
     await page.locator('#nw-num').fill('125');
     await expect(page.locator('#nw-output')).toContainText(/one hundred|one hundred and twenty five/i);
+  });
+
+  test('uses the selected Indian or International number grouping and matches supported currency art', async ({ page }) => {
+    await page.goto('/number-to-words.html');
+    await expect(page.locator('.ij-currency-flags [role="img"]')).toHaveCount(2);
+    await expect(page.locator('.ij-currency-symbols b')).toHaveCount(2);
+    await expect(page.locator('.ij-currency-symbols b').nth(0)).toHaveText('₹');
+    await expect(page.locator('.ij-currency-symbols b').nth(1)).toHaveText(String.fromCharCode(36));
+    await page.locator('#nw-mode').selectOption('plain');
+    await page.locator('#nw-system').selectOption('indian');
+    await page.locator('#nw-num').fill('1234567');
+    await expect(page.locator('#nw-output')).toHaveText('Twelve lakh thirty-four thousand five hundred sixty-seven');
+    await page.locator('#nw-system').selectOption('international');
+    await expect(page.locator('#nw-output')).toHaveText('One million two hundred thirty-four thousand five hundred sixty-seven');
+  });
+
+  test('formats USD cheque amounts and rejects more than two decimal places', async ({ page }) => {
+    await page.goto('/number-to-words.html');
+    await page.locator('#nw-system').selectOption('indian');
+    await page.locator('#nw-mode').selectOption('cheque');
+    await page.locator('#nw-currency').selectOption('USD');
+    await page.locator('#nw-num').fill('1234.50');
+    await expect(page.locator('#nw-output')).toHaveText('One thousand two hundred thirty-four dollars and fifty cents only');
+    await page.locator('#nw-num').fill('123.456');
+    await expect(page.locator('#nw-output')).toContainText('up to 2 decimal places');
+  });
+
+  test('enforces the Roman numeral range', async ({ page }) => {
+    await page.goto('/number-to-words.html');
+    await page.locator('#nw-mode').selectOption('roman');
+    await page.locator('#nw-num').fill('3999');
+    await expect(page.locator('#nw-output')).toHaveText('MMMCMXCIX');
+    await page.locator('#nw-num').fill('4000');
+    await expect(page.locator('#nw-output')).toHaveText('Roman numerals support 1–3999');
+  });
+
+  test('converts a bulk list and reports invalid rows without stopping the list', async ({ page }) => {
+    await page.goto('/number-to-words.html');
+    await page.locator('#nw-mode').selectOption('plain');
+    await page.locator('#nw-bulk').fill(['125', '1000', 'invalid'].join(String.fromCharCode(10)));
+    await page.locator('#nw-bulkgo').click();
+    await expect(page.locator('#nw-bulkresult output')).toContainText('125 — One hundred twenty-five');
+    await expect(page.locator('#nw-bulkresult output')).toContainText('1000 — One thousand');
+    await expect(page.locator('#nw-bulkresult output')).toContainText('invalid — Error:');
+  });
+
+  test('converts English number phrases to Indian digits', async ({ page }) => {
+    await page.goto('/words-to-number-converter.html');
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,follow');
+    await page.locator('#sys').selectOption('indian');
+    await page.locator('#n').fill('twelve lakh thirty-four thousand five hundred sixty-seven');
+    await expect(page.locator('#out')).toHaveText('12,34,567');
+  });
+
+  test('converts negative decimals and currency cheque wording back to digits', async ({ page }) => {
+    await page.goto('/words-to-number-converter.html');
+    await page.locator('#n').fill('minus twelve point five');
+    await expect(page.locator('#out')).toHaveText('-12.5');
+    await page.locator('#mode').selectOption('cheque');
+    await page.locator('#cur').selectOption('INR');
+    await page.locator('#n').fill('one thousand two hundred rupees and fifty paise');
+    await expect(page.locator('#out')).toHaveText('₹1,200.50 only');
+  });
+
+  test('shows a clear error for unsupported number words', async ({ page }) => {
+    await page.goto('/words-to-number-converter.html');
+    await page.locator('#n').fill('one bazillion');
+    await expect(page.locator('#out')).toHaveText('Unsupported word: bazillion');
+  });
+
+  test('Indian number-to-words satellite converts lakh and crore examples and remains noindex', async ({ page }) => {
+    await page.goto('/number-to-words-indian.html');
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,follow');
+    await expect(page.locator('#sys')).toHaveValue('indian');
+    await page.locator('#n').fill('125000');
+    await expect(page.locator('#out')).toHaveText('One lakh twenty-five thousand');
+    await page.locator('#n').fill('10000000');
+    await expect(page.locator('#out')).toHaveText('One crore');
+  });
+
+  test('International number-to-words satellite converts million and billion examples and remains noindex', async ({ page }) => {
+    await page.goto('/number-to-words-international.html');
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,follow');
+    await expect(page.locator('#sys')).toHaveValue('international');
+    await page.locator('#n').fill('1250000000');
+    await expect(page.locator('#out')).toHaveText('One billion two hundred fifty million');
+    await page.locator('#n').fill('123.45');
+    await expect(page.locator('#out')).toHaveText('One hundred twenty-three point four five');
+  });
+
+  test('bulk number-to-words landing page clearly routes list conversion to the main tool', async ({ page }) => {
+    await page.goto('/bulk-number-to-words.html');
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,follow');
+    await expect(page.getByRole('link', { name: 'Open Bulk Converter' })).toHaveAttribute('href', 'https://infojano.com/number-to-words.html?focus=bulk');
+    await expect(page.getByText(/This small form converts one value at a time/)).toBeVisible();
+    await page.locator('#n').fill('1000');
+    await expect(page.locator('#out')).toHaveText('One thousand');
   });
 
   test('calculates date difference for a known date pair', async ({ page }) => {
@@ -996,6 +1196,40 @@ test.describe('PDF Page Extractor additional edge cases', () => {
     await expect(page.locator('.page-card')).toHaveCount(0);
   });
 
+
+  test('labels page checkboxes and keeps extracted pages in original document order', async ({ page }) => {
+    await page.goto('/extract-pdf-pages.html');
+    await page.waitForFunction(() => !!(window.PDFLib && window.PDFLib.PDFDocument));
+    const pdfBytes = await page.evaluate(async () => {
+      const pdf = await PDFLib.PDFDocument.create();
+      pdf.addPage([200, 200]);
+      pdf.addPage([300, 300]);
+      pdf.addPage([400, 400]);
+      return Array.from(await pdf.save());
+    });
+    await page.locator('#file').setInputFiles({
+      name: 'three-page-order.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from(pdfBytes)
+    });
+    await expect(page.locator('.page-card')).toHaveCount(3);
+    await expect(page.getByRole('checkbox', { name: 'Select page 1' })).toBeVisible();
+    await page.locator('#range').fill('3, 1');
+    await page.locator('#range').press('Tab');
+    await expect(page.locator('#extract')).toBeEnabled();
+    await page.locator('#extract').click();
+    const downloadPromise = page.waitForEvent('download');
+    await page.locator('#downloads a').click();
+    const bytes = await downloadedBytes(await downloadPromise);
+    const pageSizes = await page.evaluate(async base64 => {
+      const raw = atob(base64);
+      const data = Uint8Array.from(raw, c => c.charCodeAt(0));
+      const pdf = await PDFLib.PDFDocument.load(data);
+      return pdf.getPages().map(p => p.getSize());
+    }, bytes.toString('base64'));
+    expect(pageSizes.map(s => Math.round(s.width))).toEqual([200, 400]);
+  });
+
   test('extracts a multi-page range and validates the resulting page count', async ({ page }) => {
     await page.goto('/extract-pdf-pages.html');
     await page.waitForFunction(() => !!(window.PDFLib && window.PDFLib.PDFDocument));
@@ -1080,5 +1314,278 @@ test.describe('Image Compressor successful output', () => {
     const image = PNG.sync.read(bytes);
     expect(image.width).toBe(3);
     expect(image.height).toBe(4);
+  });
+});
+
+
+test.describe('Percentage, Discount and GST calculator regression', () => {
+  test('calculates common percentage modes and rejects a zero whole', async ({ page }) => {
+    await page.goto('/percentage.html');
+    await page.locator('#calcMode').selectOption('percentOf');
+    await page.locator('#percent').fill('20');
+    await page.locator('#number').fill('150');
+    await page.locator('button[onclick="calculate()"]').click();
+    await expect(page.locator('#result')).toContainText('20% of 150 = 30');
+
+    await page.locator('#calcMode').selectOption('whatPercent');
+    await page.locator('#percent').fill('25');
+    await page.locator('#number').fill('200');
+    await page.locator('button[onclick="calculate()"]').click();
+    await expect(page.locator('#result')).toContainText('25 is 12.5% of 200');
+
+    await page.locator('#calcMode').selectOption('increase');
+    await page.locator('#percent').fill('100');
+    await page.locator('#number').fill('120');
+    await page.locator('button[onclick="calculate()"]').click();
+    await expect(page.locator('#result')).toContainText('20%');
+
+    await page.locator('#calcMode').selectOption('whatPercent');
+    await page.locator('#percent').fill('25');
+    await page.locator('#number').fill('0');
+    await page.locator('button[onclick="calculate()"]').click();
+    await expect(page.locator('#result')).toContainText('whole cannot be zero');
+  });
+
+  test('calculates discount from a rate and from a sale price', async ({ page }) => {
+    await page.goto('/discount.html');
+    await page.locator('#price').fill('1000');
+    await page.locator('#discount').fill('20');
+    await page.locator('.ij-discount-calculate').click();
+    await expect(page.locator('#result')).toContainText('₹200.00');
+    await expect(page.locator('#result')).toContainText('₹800.00');
+
+    await page.locator('#discountMode').selectOption('rate');
+    await page.locator('#discount').fill('800');
+    await page.locator('.ij-discount-calculate').click();
+    await expect(page.locator('#result')).toContainText('20%');
+  });
+
+  test('compares two shopping offers after coupon and tax', async ({ page }) => {
+    await page.goto('/discount.html');
+    await page.locator('#ijSmartOriginal').fill('2000');
+    await page.locator('#ijSmartOfferA').fill('20');
+    await page.locator('#ijSmartOfferB').fill('15');
+    await page.locator('#ijSmartCoupon').fill('5');
+    await page.locator('#ijSmartTax').fill('18');
+    await page.locator('#ijSmartCalculate').click();
+    await expect(page.locator('#ijSmartResults')).toContainText('₹1,793.60');
+    await expect(page.locator('#ijSmartResults')).toContainText('₹1,905.70');
+    await expect(page.locator('#ijSmartResults')).toContainText('Offer A is cheaper');
+  });
+
+  test('adds GST and separates GST from an inclusive price', async ({ page }) => {
+    await page.goto('/gst-calculator.html');
+    await page.locator('#price').fill('1000');
+    await page.locator('#rate').selectOption('18');
+    await page.locator('#gstMode').selectOption('exclusive');
+    await page.locator('button[onclick="calculateGST()"]').click();
+    await expect(page.locator('#result')).toContainText('₹180');
+    await expect(page.locator('#result')).toContainText('₹1,180');
+
+    await page.locator('#price').fill('1180');
+    await page.locator('#gstMode').selectOption('inclusive');
+    await page.locator('button[onclick="calculateGST()"]').click();
+    await expect(page.locator('#result')).toContainText('₹1,000');
+    await expect(page.locator('#result')).toContainText('₹180');
+  });
+
+  test('rejects a negative GST price', async ({ page }) => {
+    await page.goto('/gst-calculator.html');
+    await page.locator('#price').fill('-1');
+    await page.locator('button[onclick="calculateGST()"]').click();
+    await expect(page.locator('#result')).toContainText('valid non-negative price');
+  });
+});
+
+
+test.describe('Loan planning calculators — EMI, interest and affordability', () => {
+  test('distinguishes flat-rate and reducing-balance EMI calculations', async ({ page }) => {
+    await page.goto('/emi.html');
+    await page.locator('#amount').fill('100000');
+    await page.locator('#rate').fill('12');
+    await page.locator('#tenure').fill('12');
+    await page.locator('#tenureUnit').selectOption('months');
+    await page.locator('#interestMethod').selectOption('reducing');
+    await page.locator('#calculateBtn').click();
+    await expect(page.locator('.metrics')).toHaveAttribute('aria-live', 'polite');
+    await expect(page.locator('#emiValue')).toContainText('8,885');
+    await expect(page.locator('#interestValue')).toContainText('6,619');
+    await expect(page.locator('#totalValue')).toContainText('1,06,619');
+
+    await page.locator('#interestMethod').selectOption('flat');
+    await page.locator('#calculateBtn').click();
+    await expect(page.locator('#emiValue')).toContainText('9,333');
+    await expect(page.locator('#interestValue')).toContainText('12,000');
+    await expect(page.locator('#totalValue')).toContainText('1,12,000');
+  });
+
+  test('explains that floating-rate selection is a label, not a rate-change forecast', async ({ page }) => {
+    await page.goto('/emi.html');
+    await page.locator('#amount').fill('100000');
+    await page.locator('#rate').fill('12');
+    await page.locator('#tenure').fill('12');
+    await page.locator('#tenureUnit').selectOption('months');
+    await page.locator('#interestMethod').selectOption('reducing');
+    await page.locator('#rateMode').selectOption('fixed');
+    await page.locator('#calculateBtn').click();
+    const fixedEmi = await page.locator('#emiValue').innerText();
+
+    await page.locator('#rateMode').selectOption('floating');
+    await page.locator('#calculateBtn').click();
+    await expect(page.locator('#emiValue')).toHaveText(fixedEmi);
+    await expect(page.locator('text=The entered annual rate is held constant for the full calculation.')).toBeVisible();
+    await expect(page.locator('text=Selecting Floating labels your scenario only')).toBeVisible();
+  });
+
+  test('calculates simple interest and the separate reducing-balance schedule', async ({ page }) => {
+    await page.goto('/loan-interest.html');
+    await page.locator('#principal').fill('100000');
+    await page.locator('#rate').fill('12');
+    await page.locator('#years').fill('12');
+    await page.locator('#tenure-unit').selectOption('months');
+    await page.locator('#calculate-button').click();
+    await expect(page.locator('#interest-result')).toContainText('12,000');
+    await expect(page.locator('#total-result')).toContainText('1,12,000');
+    await expect(page.locator('#rb-emi')).toContainText('8,884.88');
+    await expect(page.locator('#rb-interest')).toContainText('6,618.55');
+    await expect(page.locator('#rb-months')).toHaveText('12');
+    await expect(page.locator('#rb-schedule tr')).toHaveCount(12);
+  });
+
+  test('annualises a monthly quoted rate without calling it APR', async ({ page }) => {
+    await page.goto('/loan-interest.html');
+    await page.locator('#monthly-rate').fill('2');
+    await expect(page.locator('#annual-rate-result')).toContainText('24% per year');
+    await expect(page.locator('.ij-rate-check')).toContainText('not an APR');
+  });
+
+  test('calculates the affordable EMI using the lower of FOIR room and cash budget', async ({ page }) => {
+    await page.goto('/loan-eligibility.html');
+    await page.locator('#income').fill('60000');
+    await page.locator('#expenses').fill('30000');
+    await page.locator('#existingEmi').fill('8000');
+    await page.locator('#share').fill('40');
+    await page.locator('#calculate-button').click();
+    await expect(page.locator('#result')).toContainText('₹16,000');
+    await expect(page.locator('#result')).toContainText('₹6,000');
+    await expect(page.locator('#result')).toContainText('not a loan approval');
+  });
+
+  test('rejects invalid income and FOIR limits', async ({ page }) => {
+    await page.goto('/loan-eligibility.html');
+    await page.locator('#income').fill('-1');
+    await page.locator('#expenses').fill('1000');
+    await page.locator('#existingEmi').fill('0');
+    await page.locator('#share').fill('40');
+    await page.locator('#calculate-button').click();
+    await expect(page.locator('#result')).toContainText('Please enter a positive monthly income');
+
+    await page.locator('#income').fill('60000');
+    await page.locator('#share').fill('81');
+    await page.locator('#calculate-button').click();
+    await expect(page.locator('#result')).toContainText('from 1% to 80%');
+  });
+});
+
+
+test.describe('Savings, unit conversion and barcode discovery', () => {
+  test('projects savings using the effective annual rate and end-of-month contributions', async ({ page }) => {
+    await page.goto('/savings.html');
+    await page.locator('#start').fill('10000');
+    await page.locator('#monthly').fill('1000');
+    await page.locator('#rate').fill('6');
+    await page.locator('#months').fill('12');
+    await page.getByRole('button', { name: 'Calculate Savings' }).click();
+    await expect(page.locator('#result')).toContainText('₹22,926.53');
+    await expect(page.locator('#result')).toContainText('₹22,000.00');
+    await expect(page.locator('#result')).toContainText('₹926.53');
+    await expect(page.locator('label[for="rate"]')).toContainText('effective annual return');
+  });
+
+  test('rejects savings inputs outside the stated rate and duration limits', async ({ page }) => {
+    await page.goto('/savings.html');
+    await page.locator('#start').fill('10000');
+    await page.locator('#monthly').fill('1000');
+    await page.locator('#rate').fill('101');
+    await page.locator('#months').fill('12');
+    await page.getByRole('button', { name: 'Calculate Savings' }).click();
+    await expect(page.locator('#result')).toContainText('return from 0 to 100%');
+
+    await page.locator('#rate').fill('6');
+    await page.locator('#months').fill('1201');
+    await page.getByRole('button', { name: 'Calculate Savings' }).click();
+    await expect(page.locator('#result')).toContainText('duration of 1–1200 whole months');
+  });
+
+  test('converts length, mass and temperature using the selected unit labels', async ({ page }) => {
+    await page.goto('/unit-converter.html');
+    await page.locator('#category').selectOption('length');
+    await page.locator('#from').selectOption('Kilometre (km)');
+    await page.locator('#to').selectOption('Metre (m)');
+    await page.locator('#value').fill('1');
+    await page.getByRole('button', { name: 'Convert' }).click();
+    await expect(page.locator('#result')).toContainText('1,000 Metre (m)');
+
+    await page.locator('#category').selectOption('weight');
+    await page.locator('#from').selectOption('Kilogram (kg)');
+    await page.locator('#to').selectOption('Gram (g)');
+    await page.locator('#value').fill('1');
+    await page.getByRole('button', { name: 'Convert' }).click();
+    await expect(page.locator('#result')).toContainText('1,000 Gram (g)');
+
+    await page.locator('#category').selectOption('temperature');
+    await page.locator('#from').selectOption('Celsius (°C)');
+    await page.locator('#to').selectOption('Fahrenheit (°F)');
+    await page.locator('#value').fill('0');
+    await page.getByRole('button', { name: 'Convert' }).click();
+    await expect(page.locator('#result')).toContainText('32 Fahrenheit (°F)');
+    await expect(page.locator('#result')).toHaveAttribute('aria-live', 'polite');
+  });
+
+  test('shows a clear validation message when the unit value is blank', async ({ page }) => {
+    await page.goto('/unit-converter.html');
+    await page.locator('#value').fill('');
+    await page.getByRole('button', { name: 'Convert' }).click();
+    await expect(page.locator('#result')).toHaveText('Please enter a valid number.');
+  });
+
+  test('barcode landing page opens the shared scanner at its controls', async ({ page }) => {
+    await page.goto('/barcode-scanner-online.html');
+    const scannerLink = page.locator('a[href="qr-scanner.html#scanner-tools"]');
+    await expect(scannerLink).toBeVisible();
+    await scannerLink.click();
+    await expect(page).toHaveURL(/qr-scanner\.html#scanner-tools$/);
+    await expect(page.locator('#start')).toBeVisible();
+    await expect(page.locator('#file')).toBeVisible();
+    await expect(page.locator('#result')).toBeVisible();
+  });
+});
+
+
+test.describe('Localized Discount Calculator and Document Studio feature labels', () => {
+  test('calculates Brazilian-real discounts with pt-BR decimal formatting', async ({ page }) => {
+    await page.goto('/discount-pt-br.html');
+    await expect(page.locator('label[for="price"]')).toContainText('(R$)');
+    await page.locator('#price').fill('200');
+    await page.locator('#discount').fill('15');
+    await page.locator('#calculate').click();
+    await expect(page.locator('#result')).toContainText('Você economiza: 30,00');
+    await expect(page.locator('#result')).toContainText('Preço final: 170,00');
+    await expect(page.locator('main')).toContainText('não converte moedas');
+  });
+
+  test('rejects invalid localized discount values and explains the allowed range', async ({ page }) => {
+    await page.goto('/discount-pt-br.html');
+    await page.locator('#price').fill('100');
+    await page.locator('#discount').fill('101');
+    await page.locator('#calculate').click();
+    await expect(page.locator('#result')).toHaveText('Informe um preço válido e um desconto entre 0 e 100%.');
+  });
+
+  test('Document Studio feature chips describe available preview and export actions', async ({ page }) => {
+    await page.goto('/document-studio.html');
+    await expect(page.locator('.hero-chip')).toContainText(['Edit Document', 'Live Page Preview', 'Export PDF / JPG / PNG']);
+    await expect(page.locator('.hero-chip')).toHaveCount(3);
+    await expect(page.locator('.hero-chip').nth(1)).toHaveText(/Live Page Preview/);
   });
 });

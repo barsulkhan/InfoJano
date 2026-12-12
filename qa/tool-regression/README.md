@@ -15,7 +15,7 @@ The suite serves the repository root on port 4174 and runs on Chromium desktop a
 
 ## Current coverage
 
-- Normal QR: generate a link QR, decode the downloaded PNG pixels, and verify the exact payload; exercise blank-input validation and selected content modes.
+- Normal QR: generate a link QR, decode the downloaded PNG pixels, and verify the exact payload; exercise blank-input validation, selected content modes and a structured UPI payment payload.
 - UPI landing page: verify the primary CTA opens Normal QR with the UPI mode selected. This is a routing/entry-flow test, not a payment transaction or bank-app test.
 - Image Resizer: upload a generated local PNG, resize to exact dimensions, download the output and verify PNG dimensions.
 - Percentage Calculator: verify percentage-of, percentage-change and decimal conversion calculations plus invalid zero-denominator handling.
@@ -24,8 +24,8 @@ The suite serves the repository root on port 4174 and runs on Chromium desktop a
 - Savings Calculator: verify zero-return contributions and duration validation.
 - Image Compressor: verify upload, advanced pixel resizing, compressed output and download dimensions.
 - Document Studio: verify page creation, page count, preview, page settings and zoom.
-- QR Scanner: verify image preview and disabled result actions before a successful decode.
-- Social QR Maker: verify profile URL normalization, cross-platform URL rejection, required-input validation and generated multi-platform Social Link Hub payload.
+- QR Scanner: pass a downloaded PNG from the Normal QR Maker into the image scanner, verify the exact decoded URL and confirm copy / QR-generator actions enable; also verify the empty-result state.
+- Social QR Maker: verify profile URL normalization, cross-platform URL rejection, required-input validation, multi-platform Social Link Hub payload and Link-in-Bio page data.
 - PDF Page Extractor: verify selected-page extraction, output page count, invalid out-of-range selection, and disabled export state.
 - PDF to JPG: create a two-page PDF fixture, convert only the selected page, validate the JPG signature and pixel dimensions, and reject out-of-range selections.
 - Barcode Scanner landing page: verify core routes and user-facing limitations.
@@ -54,10 +54,11 @@ The suite serves the repository root on port 4174 and runs on Chromium desktop a
 
 ### Additional calculator coverage
 - Unit Converter: length conversion and invalid numeric input.
-- Tip Calculator: per-person split for a basic bill and tip.
+- Tip Calculator: basic tip split, tax-inclusive tip basis, custom weighted shares and per-person rounding difference.
 - Text Counter: words, characters and paragraphs.
 - Time Calculator: overnight time difference with a break.
-- Number to Words: numeric input conversion.
+- Number to Words: numeric input conversion, Indian/International grouping, INR cheque decimals, Roman numeral bounds and bulk error handling.
+- Words to Number: reverse English phrase parsing, Indian digit grouping, negative/decimal input, INR cheque formatting and unsupported-word feedback; the satellite page's noindex directive is asserted.
 - Date Difference: known date-pair calculation.
 - Work Hours: default shift and unpaid-break summary.
 
