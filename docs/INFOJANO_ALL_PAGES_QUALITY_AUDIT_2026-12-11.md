@@ -372,9 +372,9 @@ Cloudflare's GitHub integration automatically created a PR preview for the separ
 - PR #426 remains open, Draft and mergeable at last check. No merge or production deployment. Cloudflare's Worker PR-preview behavior is recorded in section 11.
 
 
-## 13. Next page batch
+## 13. Number-to-Words satellite batch — completed
 
-After the current Tool Regression run #140 completes, continue with `number-to-words-indian.html`, `number-to-words-international.html` and `bulk-number-to-words.html`. These are noindex satellite pages: preserve their `noindex,follow` directives and keep them out of XML/text sitemaps. Verify that each has distinct, accurate grouping or bulk behavior rather than duplicating the main Number to Words hub. The Hindi page remains a separate later language-specific audit. Do not change calculator logic without approval.
+The planned batch of `number-to-words-indian.html`, `number-to-words-international.html` and `bulk-number-to-words.html` was completed and documented in Section 11. All three preserve `noindex,follow`; the Indian satellite's presence in `sitemap.xml` remains a documented conflict requiring explicit owner approval before any sitemap edit. The Hindi page remains a separate later language-specific audit. Do not change calculator logic without approval.
 
 
 ## 14. Percentage, Discount and GST batch — 11 December 2026
