@@ -139,3 +139,17 @@ The other 30 registered noindex satellite pages are absent from the sitemap. The
 - Continue in 2–3 page batches after verifying #152. Preserve all noindex directives and do not change the sitemap without explicit approval.
 - Outstanding blockers remain: Number-to-Words INR “paises” and generic “group” output need explicit logic-change approval; Word Converter remains blocked on consent/CORS/rate-limit/provider-retention review; three noindex pages still conflict with sitemap and need explicit sitemap approval.
 - No merge, production deployment, Search Console indexing request or AdSense review resubmission.
+
+
+## Latest continuation — 12 December 2026, next batch
+
+- PR #426 latest previous head `29fc81086eb4edf614451d83499b05614de66957`: Tool Regression #155 passed **180/180** on Chromium desktop and mobile; inline JS syntax check passed for 132 blocks across 118 HTML pages. Social QR #104, Global Footer QA #735 and automatic APK Build #1422 passed.
+- Started the next approved-scope batch using three files from the 13 HTML files previously authorized in PR #400: `savings.html`, `unit-converter.html` and `barcode-scanner-online.html`.
+- Savings copy now accurately explains effective annual return conversion, monthly compounding and end-of-month contributions; example arithmetic rechecked at ₹22,926.53 projected balance and ₹926.53 illustrative growth.
+- Unit Converter copy now states that Area and Volume are not selectable categories; supported categories remain Length, Weight and Temperature.
+- Barcode Scanner landing CTA now opens the shared QR/barcode scanner directly at its controls; the page clarifies the shared scanner's ZXing multi-format fallback and device/browser-dependent support.
+- Added five Playwright tests for savings projection and validation, unit conversions and blank input, and barcode CTA navigation.
+- Source/content commit sequence: `b39c7e85648b29715feed1cdd5bcdcd77fe30e98` (Savings), `ae022f52ca8ae431d2e2557cedf7f775e06e9fcf` (Unit Converter), `4ed2dd3d34686494284508c6c4d844f332fd41dd` (Barcode landing page), `01aa615aec4b853d6e262b55c095db01992aa728` (tests).
+- Exact-head CI for `01aa615aec4b853d6e262b55c095db01992aa728` is pending. Do not mark this batch passed until Tool Regression and related exact-head checks conclude.
+- No CSS, JS calculator/scanner logic, configuration, sitemap, robots, homepage Header/Hero, shared navigation or protected print/crop workflow changed. No merge, production deployment, Search Console indexing request or AdSense resubmission.
+- Keep manual mobile/accessibility review pending before any indexing-candidate decision.
