@@ -521,7 +521,7 @@ test.describe('Barcode Scanner landing page', () => {
   test('explains scan limitations and exposes scanner and QR tool routes', async ({ page }) => {
     await page.goto('/barcode-scanner-online.html');
     await expect(page.getByRole('heading', { name: /Free Online Barcode Scanner/i })).toBeVisible();
-    await expect(page.getByRole('link', { name: /Open Barcode Scanner/i })).toHaveAttribute('href', 'qr-scanner.html');
+    await expect(page.getByRole('link', { name: /Open Barcode Scanner/i })).toHaveAttribute('href', 'qr-scanner.html#scanner-tools');
     await expect(page.locator('main')).toContainText('Support also depends on the browser');
   });
 });
