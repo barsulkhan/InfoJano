@@ -435,8 +435,8 @@ Six Playwright tests were added for:
 - Changes were limited to HTML copy/metadata/FAQ/accessible result markup and Playwright tests. No CSS, JavaScript calculation logic, sitemap, robots, configuration, protected workflows, shared navigation or homepage Header/Hero was changed.
 
 ### Exact-head CI checkpoint
-- Tool Regression Browser Tests **#152** on `ab2caa4556471fd3e0385b4eb55ea89dff3c8485`: in progress at documentation time; do not mark this batch passed until it completes successfully.
+- Tool Regression Browser Tests **#152** on `ab2caa4556471fd3e0385b4eb55ea89dff3c8485`: **180 passed, 0 failed** across Chromium desktop and mobile; inline JavaScript syntax check passed for 132 blocks across 118 HTML pages. The six new loan-planning tests passed on both projects.
 - Global Footer QA **#732**: passed.
 - Social QR Browser Tests **#101**: passed.
-- APK Build **#1419**: in progress; automatic CI only.
+- APK Build **#1419**: passed; automatic CI only.
 - PR #426 remains open, Draft, and unmerged. No production deployment, Search Console indexing request or AdSense resubmission was made.
