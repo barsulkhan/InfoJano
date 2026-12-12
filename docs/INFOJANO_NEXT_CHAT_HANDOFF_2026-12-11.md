@@ -123,3 +123,19 @@ The other 30 registered noindex satellite pages are absent from the sitemap. The
 - Continue next with 2–3 pages from the percentage/finance group after checking #144. Preserve the noindex register and do not change sitemap without separate approval.
 - Known blockers remain: Number-to-Words INR “paises” pluralization and Indian grouping generic “group” fallback need explicit approval before logic changes; Word Converter remains blocked on consent/CORS/rate-limit/provider-retention review; sitemap/noindex mismatch remains pending explicit approval.
 - PR #426 stays open, Draft and not merged/deployed. No Search Console indexing request or AdSense resubmission.
+
+
+## Latest continuation — 12 December 2026
+
+- PR #426 remains open and Draft. Source/test commit for the latest loan-calculator batch: `ab2caa4556471fd3e0385b4eb55ea89dff3c8485`.
+- Audited and updated `emi.html`, `loan-interest.html`, and `loan-eligibility.html`; changes are limited to page copy, metadata, FAQ/structured FAQ, and accessibility markup. No CSS, calculator JavaScript, calculation logic, sitemap, robots or configuration changes.
+- EMI: disclosed that Fixed/Floating is a scenario label only and the entered rate remains constant; clarified flat-rate versus reducing-balance formulas; added polite atomic live announcements to result metrics.
+- Loan Interest: clarified the difference between the simple-interest illustration and the separate reducing-balance EMI schedule; linked RBI's FAME financial education booklet warning about simple-interest loan claims; retained the not-APR distinction for monthly-rate annualisation.
+- Loan Affordability: clarified the actual budget inputs and that this is not a lender eligibility decision; checked the worked example (₹16,000 estimated new EMI, ₹6,000 remaining cash).
+- Added six Playwright tests covering EMI methods, floating-rate disclosure, simple interest and reducing-balance schedule, annualised rate caveat, affordability arithmetic and invalid input boundaries.
+- Exact-head Tool Regression #152 on `ab2caa4556471fd3e0385b4eb55ea89dff3c8485` was still in progress at this handoff update. Global Footer QA #732 and Social QR #101 passed. APK Build #1419 was in progress (automatic CI only).
+- The three pages are currently indexable by source metadata and present in `sitemap.xml`; do not add to the final indexing-candidate list until the latest browser run and manual mobile/accessibility checks pass.
+- Previous exact-head QA #145 on `71e7f8919133152d941510dc1fbd888644341178` passed; Social QR #94 and Footer QA #725 also passed.
+- Continue in 2–3 page batches after verifying #152. Preserve all noindex directives and do not change the sitemap without explicit approval.
+- Outstanding blockers remain: Number-to-Words INR “paises” and generic “group” output need explicit logic-change approval; Word Converter remains blocked on consent/CORS/rate-limit/provider-retention review; three noindex pages still conflict with sitemap and need explicit sitemap approval.
+- No merge, production deployment, Search Console indexing request or AdSense review resubmission.
