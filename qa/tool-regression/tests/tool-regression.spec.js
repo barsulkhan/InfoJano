@@ -1560,3 +1560,31 @@ test.describe('Savings, unit conversion and barcode discovery', () => {
     await expect(page.locator('#result')).toBeVisible();
   });
 });
+
+
+test.describe('Localized Discount Calculator and Document Studio feature labels', () => {
+  test('calculates Brazilian-real discounts with pt-BR decimal formatting', async ({ page }) => {
+    await page.goto('/discount-pt-br.html');
+    await expect(page.locator('label[for="price"]')).toContainText('(R$)');
+    await page.locator('#price').fill('200');
+    await page.locator('#discount').fill('15');
+    await page.locator('#calculate').click();
+    await expect(page.locator('#result')).toContainText('Você economiza: 30,00');
+    await expect(page.locator('#result')).toContainText('Preço final: 170,00');
+    await expect(page.locator('main')).toContainText('não converte moedas');
+  });
+
+  test('rejects invalid localized discount values and explains the allowed range', async ({ page }) => {
+    await page.goto('/discount-pt-br.html');
+    await page.locator('#price').fill('100');
+    await page.locator('#discount').fill('101');
+    await page.locator('#calculate').click();
+    await expect(page.locator('#result')).toHaveText('Informe um preço válido e um desconto entre 0 e 100%.');
+  });
+
+  test('Document Studio feature chips describe available preview and export actions', async ({ page }) => {
+    await page.goto('/document-studio.html');
+    await expect(page.locator('.hero-chip')).toContainText(['Edit Document', 'Live Page Preview', 'Export PDF / JPG / PNG']);
+    await expect(page.locator('.hero-chip')).not.toContainText('Add Images');
+  });
+});
