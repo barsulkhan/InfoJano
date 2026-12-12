@@ -398,12 +398,45 @@ These tests are awaiting the exact-head Tool Regression run #144. Do not mark th
 
 ### Current exact-head CI checkpoint
 - Tool Regression Browser Tests **#143** on prior source commit `7360b25aa4846b5360da0235086cb35c9638810d`: **158 passed, 0 failed**, including desktop/mobile Chromium projects; inline JavaScript syntax check passed for 132 blocks across 118 HTML pages. This run does not include the five newly added percentage/discount/GST tests.
-- Tool Regression Browser Tests **#144** on `43fa5cc0f3bc9a9c1bf5e11f86aaf2f50cde2bd2`: in progress at documentation time.
+- Tool Regression Browser Tests **#144** on `43fa5cc0f3bc9a9c1bf5e11f86aaf2f50cde2bd2`: passed.
 - Global Footer QA **#724** on the current commit: passed.
-- Social QR Browser Tests **#93**: in progress at documentation time.
-- APK Build **#1411**: in progress; automatic CI only, not a request to resume APK development.
+- Social QR Browser Tests **#93**: passed.
+- APK Build **#1411**: passed; automatic CI only, not a request to resume APK development.
+- Follow-up exact-head Tool Regression **#145**, Social QR **#94**, Global Footer QA **#725** and APK Build **#1412** on `71e7f8919133152d941510dc1fbd888644341178`: all passed.
 
 ### Classification
 - The three pages are indexable by current source metadata (no explicit noindex directive found), but do not add them to the indexing-candidate list until the exact-head regression run and remaining manual mobile/accessibility review pass.
 - No CSS, calculator logic, robots, sitemap, Worker, configuration, homepage Header/Hero, shared navigation or protected print/crop workflow was changed.
 - PR #426 remains open and Draft. No merge, production deployment, or Search Console indexing request was made.
+
+
+## 15. EMI, Loan Interest and Loan Affordability batch — 12 December 2026
+
+**Source/test head:** `ab2caa4556471fd3e0385b4eb55ea89dff3c8485`.
+
+### Audit findings and corrections
+- `emi.html`: the Fixed/Floating selector only records a scenario label in the copied summary; the EMI calculation uses the entered annual rate unchanged for every instalment. The previous page wording could imply that future floating-rate changes were modelled. Updated the selector label/helper note, explanatory content, FAQ and FAQ structured data to disclose this limitation. Clarified the difference between flat-rate and reducing-balance formulas. Added a polite, atomic live region to the result metrics for screen-reader announcements.
+- `loan-interest.html`: the main calculator computes simple interest on the original principal, while a separate module computes a reducing-balance EMI and monthly repayment schedule. Updated metadata to describe both distinct functions and added a direct reference to the RBI FAME financial-education booklet, which warns that banks do not offer simple-interest-rate loans. The monthly-rate checker already distinguishes simple annualisation (monthly rate × 12) from APR/effective annual rate; this distinction was retained.
+- `loan-eligibility.html`: the tool estimates a household-budget EMI limit from take-home income, household expenses, existing EMIs/fixed obligations and an adjustable ratio; it does not calculate a lender-approved loan amount. The worked example was rechecked: ₹60,000 income, ₹30,000 expenses, ₹8,000 obligations and 40% planning limit yield ₹16,000 estimated new EMI and ₹6,000 remaining cash. Updated meta/social descriptions and WebApplication description to match the actual inputs and limitation.
+
+### Regression coverage added
+Six Playwright tests were added for:
+1. Flat-rate versus reducing-balance EMI calculations.
+2. Clear disclosure that Floating selection does not forecast future rate changes.
+3. Simple-interest calculation alongside reducing-balance EMI and 12-month schedule.
+4. Monthly-rate annualisation and the explicit not-APR caveat.
+5. Loan affordability calculation using the lower of FOIR room and remaining cash.
+6. Invalid income and out-of-range planning ratio handling.
+
+### SEO, indexing and scope
+- All three pages have canonical URLs, one H1, no explicit noindex directive and are present in `sitemap.xml`. They remain provisional indexing candidates only after successful exact-head browser QA and manual mobile/accessibility review.
+- Google guidance reviewed: prioritize accurate, useful, people-first main content; financial stability topics require especially careful accuracy; titles and descriptions should accurately reflect each page. Sources: Google Search Central helpful-content guidance and SEO Starter Guide.
+- Competitor feature review: HDFC Bank's EMI calculator presents EMI, principal/interest and repayment information; BankBazaar describes amortisation schedules and prepayment scenarios. The current InfoJano features and claims were checked against those user expectations without copying competitor text.
+- Changes were limited to HTML copy/metadata/FAQ/accessible result markup and Playwright tests. No CSS, JavaScript calculation logic, sitemap, robots, configuration, protected workflows, shared navigation or homepage Header/Hero was changed.
+
+### Exact-head CI checkpoint
+- Tool Regression Browser Tests **#152** on `ab2caa4556471fd3e0385b4eb55ea89dff3c8485`: in progress at documentation time; do not mark this batch passed until it completes successfully.
+- Global Footer QA **#732**: passed.
+- Social QR Browser Tests **#101**: passed.
+- APK Build **#1419**: in progress; automatic CI only.
+- PR #426 remains open, Draft, and unmerged. No production deployment, Search Console indexing request or AdSense resubmission was made.
