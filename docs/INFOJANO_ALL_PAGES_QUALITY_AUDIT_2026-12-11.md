@@ -496,3 +496,44 @@ Existing Document Studio regression tests already cover adding pages, page count
 - The preceding Savings/Unit Converter/Barcode batch had Tool Regression #158 fail only because an older barcode-route assertion expected the previous URL. Corrected the test to expect `qr-scanner.html#scanner-tools`. New exact-head Tool Regression #159 on `c285e2922d517561d38e0f013f9f91d5c4e66efb` was started; its result must be checked separately.
 - This batch's current head is `4b27a3b154d11580fc903deb6185db80f30a0304`; its exact-head browser and related CI runs must pass before either batch is marked fully QA-complete.
 - Manual mobile/accessibility review and final indexing-candidate status remain pending. No Search Console request, merge, production deployment or AdSense resubmission was made.
+
+
+## 18. Approved 13-page scope — latest verified checkpoint, 12 December 2026
+
+**Verified application/test head:** `25ae972d8d992753377d70692e0db704c85f35ac`.
+
+### Automated QA on the latest application/test head
+- Tool Regression Browser Tests **#163**: **196 passed, 0 failed** across Chromium desktop and mobile. Inline JavaScript syntax validation passed for **132 blocks across 118 HTML pages**.
+- Social QR Browser Tests **#112**: passed.
+- Global Footer QA **#743**: passed.
+- Automatic APK Build **#1430**: passed (automatic CI only).
+- The preceding Savings / Unit Converter / Barcode batch also passed Tool Regression **#159: 190 passed, 0 failed**, Social QR **#108**, Footer QA **#739**, and APK Build **#1426**.
+- The Document Studio assertion issue in runs #161/#162 was a Playwright strict-mode issue caused by applying a negative text assertion to a locator matching three elements. It was corrected to check the second chip directly; exact-head run #163 passed.
+
+### Approved 13-page audit register
+**Content/metadata/accessible markup corrections or earlier approved source corrections, now covered by regression suite:** `barcode-scanner-online.html`, `discount-pt-br.html`, `document-studio.html`, `extract-pdf-pages.html`, `image-compressor.html`, `image-resizer.html`, `image-to-pdf.html`, `qr-scanner.html`, `savings.html`, `social-qr-maker.html`, `unit-converter.html`.
+
+**Audited; no new content or code edit was justified in the latest review:** `gst-calculator.html`, `qr-choice.html`. The earlier Percentage / Discount / GST review also found no justified source change for `gst-calculator.html`.
+
+### Corrected / verified list
+- Image/PDF: `image-resizer.html`, `image-compressor.html`, `image-to-pdf.html`, `extract-pdf-pages.html`.
+- QR: `qr-scanner.html`, `social-qr-maker.html`, `barcode-scanner-online.html`.
+- Finance/calculators: `savings.html`, `discount-pt-br.html`.
+- Document: `document-studio.html`.
+- Audited with no change: `gst-calculator.html`, `qr-choice.html`, plus previously reviewed `percentage.html`, `discount.html`, and `gst-calculator.html` as recorded in Section 14.
+
+### Pending / blocked list
+1. The main 112-page audit is **not complete**. Do not mark the 112-page checklist complete.
+2. Manual review remains for every changed indexable page: real Android/iOS device screenshots, keyboard-only navigation, screen-reader review, final content/privacy check, and Lighthouse/PageSpeed where practical. Chromium mobile emulation is not physical-device or complete accessibility QA.
+3. The 33-page noindex register versus sitemap mismatch remains unresolved; specifically, the Number-to-Words satellite sitemap conflict requires explicit owner approval before any sitemap edit.
+4. Number-to-Words logic issues remain blocked pending explicit approval: INR cheque wording's “paises” suffix and named scale coverage beyond the existing scale array.
+5. Word Converter Worker/API review remains blocked pending explicit CORS, consent, rate-limit and provider-retention review. Do not change its third-party conversion workflow or configuration without approval.
+6. AdSense Low Value Content review remains an owner/site-level issue; do not resubmit the review. No Search Console indexing request was made.
+
+### Indexing candidates — provisional only
+Retain the existing candidate list in Section 9 as provisional pending owner review and manual device/accessibility QA. Do not add the newly edited Savings, Unit Converter, Barcode, Portuguese Discount or Document Studio pages to the candidate list until those manual checks pass. The owner performs all Search Console requests.
+
+### Release status and next action
+- PR #426 remains open and Draft; no merge or live deployment.
+- No homepage Header/Hero, shared navigation, CSS, calculator/editor/scanner logic, configuration, sitemap, robots, or protected crop/print workflow was changed in these batches.
+- Next work should continue the wider audit only within the user's approved boundaries, in batches of 2–3 pages. First complete manual review of the approved 13-page scope and maintain the separate corrected, pending and provisional indexing lists. Do not claim the full 112-page audit is complete.
