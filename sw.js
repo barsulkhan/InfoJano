@@ -1,5 +1,5 @@
 /* InfoJano offline support: cache visited pages and provide a safer offline fallback. */
-const CACHE_NAME = "infojano-v337";
+const CACHE_NAME = "infojano-v338";
 const ROOT = new URL("./", self.location).pathname;
 const HOME = ROOT;
 const ASSET_PATHS = [
