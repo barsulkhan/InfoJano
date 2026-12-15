@@ -7,7 +7,7 @@ Status: **development scaffold; not production-ready and not connected to the we
 - pyHanko 0.38.0 for PDF embedded-signature parsing and preliminary validation.
 - Explicit CCA trust bundle. Operating-system/TLS roots are never used as document-signature trust.
 - No online certificate fetching in this initial scaffold. This prevents certificate-controlled outbound requests/SSRF while the network policy is being designed.
-- Upload limit: 20 MiB. PDF bytes are handled in request memory; no application-level persistence or document-content logging.
+- Upload limit: 20 MiB. The route reads a bounded byte buffer and does not deliberately save PDFs to an application data directory. Important: Starlette/FastAPI `UploadFile` uses a spooled temporary file and may spill to the OS temp directory. Strict ephemeral-only production processing therefore requires a dedicated size-limited tmpfs for `/tmp` (or a reviewed streaming implementation), cleanup verification, and proxy/container body-retention controls. Do not claim memory-only processing until this is tested.
 - Non-root container user; one Uvicorn worker by default. Production requires container CPU/memory/time limits and reverse-proxy request limits.
 
 ## Local development
@@ -45,6 +45,7 @@ The exact CCA certificate path policy, historical trust policy, timestamp valida
 - Keep the CCA bundle read-only; verify root fingerprints out-of-band.
 - Keep CORS restricted to the exact production origin.
 - Do not permit arbitrary AIA/CRL/OCSP URLs until an SSRF-safe egress design is implemented.
+- Mount a dedicated size-limited tmpfs for the multipart spool/temp directory; verify cleanup after success, parser error, timeout and process termination. Ensure proxy/container request-body buffering is not persistent.
 - Do not store uploaded PDFs or extracted signer identities; ensure infrastructure logs omit request bodies and filenames where feasible.
 - Add malware/resource exhaustion and concurrency tests.
 - Configure HTTPS, monitoring, patching and incident response before production.
