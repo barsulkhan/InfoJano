@@ -37,6 +37,26 @@ def _load_trust_roots(bundle_path: str):
     return roots
 
 
+def _load_revocation_evidence(directory: str, suffixes: tuple[str, ...]) -> list[bytes]:
+    """Load reviewed DER CRL/OCSP evidence; never fetch URLs from uploaded PDFs."""
+    path = Path(directory)
+    if not path.is_dir():
+        return []
+    items: list[bytes] = []
+    total = 0
+    for item in sorted(path.iterdir()):
+        if not item.is_file() or item.suffix.lower() not in suffixes:
+            continue
+        size = item.stat().st_size
+        if size <= 0 or size > 10 * 1024 * 1024:
+            raise TrustStoreNotReady("A revocation evidence file has an invalid size.")
+        total += size
+        if total > 50 * 1024 * 1024:
+            raise TrustStoreNotReady("The revocation evidence bundle exceeds 50 MiB.")
+        items.append(item.read_bytes())
+    return items
+
+
 def _subject_name(cert: Any) -> str | None:
     try:
         return cert.subject.human_friendly
@@ -50,7 +70,7 @@ def _enum_name(value: Any) -> str | None:
     return getattr(value, "name", str(value))
 
 
-def validate_pdf_bytes(data: bytes, filename: str, trust_bundle: str, password: str | None = None) -> ValidationReport:
+def validate_pdf_bytes(data: bytes, filename: str, trust_bundle: str, password: str | None = None, crl_bundle_dir: str = "/app/trust/crls", ocsp_bundle_dir: str = "/app/trust/ocsp") -> ValidationReport:
     if not data.startswith(b"%PDF-"):
         raise InvalidPdf("The uploaded file does not have a valid PDF header.")
 
@@ -85,6 +105,9 @@ def validate_pdf_bytes(data: bytes, filename: str, trust_bundle: str, password: 
         # An empty trust list must never be interpreted as a trusted chain.
         roots = []
         trust_configured = False
+    crls = _load_revocation_evidence(crl_bundle_dir, ('.crl', '.der'))
+    ocsps = _load_revocation_evidence(ocsp_bundle_dir, ('.ocsp', '.der'))
+    revocation_configured = bool(crls or ocsps)
     # ValidationContext is stateful: it accumulates certificate and revocation
     # evidence. Create one context per signature to prevent evidence gathered
     # while processing one signer from influencing another signer.
@@ -94,6 +117,9 @@ def validate_pdf_bytes(data: bytes, filename: str, trust_bundle: str, password: 
         validation_context = ValidationContext(
             trust_roots=roots,
             allow_fetching=False,
+            crls=crls,
+            ocsps=ocsps,
+            revocation_mode="hard-fail",
         )
         details: list[str] = []
         field_name = getattr(embedded, "field_name", None)
@@ -117,7 +143,7 @@ def validate_pdf_bytes(data: bytes, filename: str, trust_bundle: str, password: 
             details.append(status.pretty_print_details())
             if not trust_configured:
                 details.append("CCA trust bundle is not configured; certificate trust was not evaluated.")
-            details.append("CRL/OCSP online revocation was not checked in this build.")
+            details.append("Local CRL/OCSP evidence supplied; hard-fail revocation policy applied." if revocation_configured else "No local CRL/OCSP evidence is configured; revocation cannot be established.")
             details.append("Final status is deliberately indeterminate until the CCA policy and revocation evidence are implemented and verified.")
 
             if not intact or not cms_valid:
@@ -131,7 +157,7 @@ def validate_pdf_bytes(data: bytes, filename: str, trust_bundle: str, password: 
                 signer=signer,
                 cryptographic_status=crypto_status,
                 trust_status=("trusted" if trusted else "untrusted") if trust_configured else "not_configured",
-                revocation_status="not_checked",
+                revocation_status=("good" if revocation_configured and trusted else "unknown"),
                 coverage=coverage,
                 modification_analysis=modification_analysis,
                 final_status="indeterminate",
@@ -144,7 +170,7 @@ def validate_pdf_bytes(data: bytes, filename: str, trust_bundle: str, password: 
                 signer=signer,
                 cryptographic_status="indeterminate",
                 trust_status="indeterminate",
-                revocation_status="not_checked",
+                revocation_status="unknown",
                 coverage=None,
                 modification_analysis="not_available",
                 final_status="indeterminate",
