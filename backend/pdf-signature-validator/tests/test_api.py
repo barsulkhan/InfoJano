@@ -36,6 +36,14 @@ def test_rejects_wrong_pdf_magic():
     assert response.status_code == 422
 
 
+def test_rejects_malformed_pdf_with_pdf_header():
+    response = client.post(
+        "/api/validate",
+        files={"file": ("broken.pdf", b"%PDF-1.7\\nnot-a-structured-pdf", "application/pdf")},
+    )
+    assert response.status_code == 422
+
+
 def test_unsigned_pdf_is_reported_without_a_trust_store():
     response = client.post(
         "/api/validate",
