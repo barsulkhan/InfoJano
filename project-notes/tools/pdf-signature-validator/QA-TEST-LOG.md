@@ -33,9 +33,9 @@ Overall QA status: **Python API CI PASS (4 tests); frontend syntax check and bro
 | QA-014 | Frontend preview source added | Mobile-responsive isolated UI; API remains disconnected by default | Source created; browser QA NOT RUN | pdf-signature-validator.html and pdf-signature-validator.js |
 
 | QA-015 | First CI run import path | Resolve `ModuleNotFoundError: app` during pytest collection | FIXED | Added `pytest.ini` with `pythonpath = .`; rerun #49549239526 passed 4 tests |
-| QA-016 | Frontend JavaScript syntax check | `node --check pdf-signature-validator.js` | PENDING — newly added to workflow | Workflow update commit 3d81c29; awaiting run |
+| QA-016 | Frontend JavaScript syntax check | `node --check pdf-signature-validator.js` | PASS | GitHub Actions run #49549392712 |
 
 ## CI run detail
 - First run #49549109062 failed during pytest collection because the backend package path was not on pytest's import path. Python compile passed. Root cause fixed with `backend/pdf-signature-validator/pytest.ini` (`pythonpath = .`).
-- Follow-up run #49549239526: dependency installation PASS; Python compileall PASS; pytest PASS — 4 passed, 2 deprecation warnings (Starlette/httpx TestClient and pyHanko DSA dependency notice). The warnings are recorded, not hidden.
+- Follow-up run #49549239526: dependency installation PASS; Python compileall PASS; pytest PASS — 4 passed, 2 deprecation warnings (Starlette/httpx TestClient and pyHanko DSA dependency notice). The warnings are recorded, not hidden.\n- Latest run #49549392712: dependency installation PASS; Python compileall PASS; pytest 4 passed; `node --check pdf-signature-validator.js` PASS; overall workflow SUCCESS.
 - A Node JavaScript syntax check was added afterward; its workflow result is pending.
