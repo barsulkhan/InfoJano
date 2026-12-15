@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b3d91">
+<title>PDF Digital Signature Validator | InfoJano</title>
+<meta name="description" content="Check embedded digital signatures in PDF documents. Understand signature integrity, certificate trust and validation limitations.">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="./infojano-mark.svg" type="image/svg+xml">
+<style>
+:root{--ink:#10234b;--muted:#607394;--blue:#075de0;--line:#dce7f6;--soft:#f3f8ff;--green:#087f5b}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#edf4ff,#f8fbff 52%,#e9fbfa);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+main{width:min(1040px,100%);margin:auto;padding:20px 16px 50px}.crumb{font-size:13px;margin:3px 0 14px;color:var(--muted)}.crumb a{color:var(--blue);font-weight:700;text-decoration:none}
+.hero{display:flex;align-items:center;gap:22px;padding:26px 30px;border-radius:24px;background:linear-gradient(110deg,#08275d,#075de0 68%,#6826e8);color:white;box-shadow:0 12px 30px #124eb52a}
+.hero-art{width:104px;height:104px;flex:0 0 104px;border-radius:25px;background:linear-gradient(145deg,#fff,#dbeafe);display:grid;place-items:center;color:#075de0;font-size:48px}.kicker{font-size:11px;font-weight:850;letter-spacing:1.5px;color:#bfdbfe}.hero h1{font-size:clamp(26px,4vw,40px);line-height:1.12;margin:6px 0 8px;color:#fff}.hero p{margin:0;color:#fff;line-height:1.55;font-size:15px}
+.panel{margin-top:17px;padding:22px;border:1px solid var(--line);border-radius:22px;background:#ffffffed;box-shadow:0 9px 28px #16437c12}.panel h2{font-size:21px;margin:0 0 6px}.sub{font-size:13px;color:var(--muted);margin:0 0 16px;line-height:1.55}
+.upload{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:180px;padding:20px;border:2px dashed #3986ff;border-radius:18px;background:linear-gradient(145deg,#f7fbff,#eaf3ff);text-align:center}.upload strong{font-size:18px;margin:7px 0}.upload small{color:var(--muted)}.upload input{max-width:100%;margin-top:12px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}.btn{border:0;border-radius:12px;padding:12px 18px;background:linear-gradient(100deg,#0785fa,#1745e5);color:#fff;font-weight:800;cursor:pointer}.btn:disabled{opacity:.55;cursor:not-allowed}
+.status{margin-top:14px;padding:12px 14px;border-radius:12px;background:#f0f6ff;color:#31527e;font-size:13px;line-height:1.5;min-height:44px}.status.error{background:#fff1f2;color:#b42338}.status.success{background:#eafaf2;color:#087f5b}
+.notice{border-left:4px solid #d97706;background:#fff8e8;padding:13px 15px;border-radius:10px;color:#794b00;font-size:13px;line-height:1.6}.results{display:grid;gap:12px;margin-top:14px}.result{padding:16px;border:1px solid var(--line);border-radius:15px;background:#fff}.result h3{margin:0 0 10px;font-size:17px}.kv{display:grid;grid-template-columns:180px 1fr;gap:7px 12px;font-size:13px}.kv span:nth-child(odd){color:var(--muted)}.detail{white-space:pre-wrap;overflow-wrap:anywhere;background:#f6f8fc;padding:10px;border-radius:9px;font-size:12px;max-height:220px;overflow:auto}
+.info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.info-card{padding:16px;border:1px solid var(--line);border-radius:15px;background:#f9fbff}.info-card strong{display:block;margin-bottom:5px}.info-card p{font-size:13px;line-height:1.55;color:var(--muted);margin:0}
+.faq details{padding:13px 0;border-bottom:1px solid #e5edf8}.faq summary{font-weight:750;cursor:pointer}.faq p{color:var(--muted);font-size:14px;line-height:1.65;margin:9px 0 0}
+footer{text-align:center;padding:25px 12px 45px;color:#72819a;font-size:12px}
+@media(max-width:700px){main{padding:14px 12px 38px}.hero{padding:20px;gap:14px;align-items:flex-start}.hero-art{width:72px;height:72px;flex-basis:72px;border-radius:18px;font-size:34px}.hero h1{font-size:26px}.hero p{font-size:14px}.panel{padding:17px;border-radius:19px}.info-grid{grid-template-columns:1fr}.kv{grid-template-columns:1fr;gap:3px}.kv span:nth-child(even){margin-bottom:7px}}
+@media(max-width:390px){.hero{display:block}.hero-art{margin-bottom:13px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<div class="crumb"><a href="./">Home</a> / PDF Tools / Digital Signature Validator</div>
+<header class="hero"><div class="hero-art" aria-hidden="true">✓</div><div><div class="kicker">PDF SECURITY TOOL</div><h1>PDF Digital Signature Validator</h1><p>Inspect embedded PDF digital signatures and understand what has—and has not—been verified.</p></div></header>
+<section class="panel">
+<h2>1. Select your PDF</h2><p class="sub">Choose a PDF that contains an embedded digital signature. Maximum upload size: 20 MB.</p>
+<label class="upload"><span aria-hidden="true" style="font-size:38px;color:#0872ed">⇧</span><strong>Choose a PDF file</strong><small>Your PDF is sent to the configured validation API for temporary processing.</small><input id="pdfFile" type="file" accept="application/pdf,.pdf"></label>
+<div class="actions"><button class="btn" id="validateBtn" type="button" disabled>Inspect PDF signatures</button></div>
+<div id="status" class="status" role="status" aria-live="polite">Development preview. The API endpoint must be configured before validation can run.</div>
+</section>
+<section class="panel"><h2>Validation results</h2><p class="sub">Each embedded signature is reported separately. Unknown or unchecked evidence is never shown as fully valid.</p><div id="results" class="results" aria-live="polite"></div></section>
+<section class="panel"><div class="notice"><strong>Important:</strong> This development build is not an official government service. A preliminary cryptographic result is not legal confirmation. The current backend scaffold deliberately cannot issue a final “Signature Valid” verdict until the India CCA trust policy, revocation checks and test corpus are complete.</div></section>
+<section class="panel"><h2>What the checks mean</h2><div class="info-grid">
+<div class="info-card"><strong>Signature integrity</strong><p>Whether the embedded signature's cryptographic checks pass for the signed revision.</p></div>
+<div class="info-card"><strong>Certificate trust</strong><p>Whether a certificate path can be built to an explicitly configured trusted root.</p></div>
+<div class="info-card"><strong>Revocation status</strong><p>Whether reliable CRL or OCSP evidence confirms that a certificate was not revoked.</p></div>
+</div></section>
+<section class="panel faq"><h2>Frequently asked questions</h2>
+<details><summary>Does a signature image mean the PDF is digitally signed?</summary><p>No. A picture of a signature is not the same as an embedded cryptographic PDF signature.</p></details>
+<details><summary>Is this an official government website?</summary><p>No. InfoJano is an independent utility website and is not affiliated with the Government of India or the Controller of Certifying Authorities.</p></details>
+<details><summary>Will this tool modify my original PDF?</summary><p>No. The validator is designed to inspect the uploaded file only. It does not edit or replace the original PDF.</p></details>
+</section>
+</main><footer>InfoJano PDF Signature Validator — development preview</footer>
+<script src="./pdf-signature-validator.js" defer></script>
+</body></html>
