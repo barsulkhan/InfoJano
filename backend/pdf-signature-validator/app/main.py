@@ -51,11 +51,12 @@ async def health():
         trust_ready = False
     return {
         "service": "infojano-pdf-signature-validator",
-        "status": "ready" if trust_ready else "setup_required",
-        "validation_enabled": trust_ready,
+        "status": "ready" if trust_ready else "preliminary_only",
+        "validation_enabled": True,
+        "certificate_trust_enabled": trust_ready,
+        "final_valid_verdict_enabled": False,
         "max_upload_bytes": settings.max_upload_bytes,
     }
-
 
 @app.post("/api/validate", response_model=ValidationReport)
 async def validate(file: UploadFile = File(...)):
