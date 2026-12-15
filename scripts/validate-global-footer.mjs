@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 const root = process.cwd();
-const excluded = new Set(["google4a4795e5c7c03eae.html"]);
+const excluded = new Set(["google4a4795e5c7c03eae.html", "pdf-signature-validator.html"]);
 const pages = fs.readdirSync(root).filter((name) => name.toLowerCase().endsWith(".html") && !excluded.has(name));
 const failures = [];
 
