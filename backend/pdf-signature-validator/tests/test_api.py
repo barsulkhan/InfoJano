@@ -293,3 +293,51 @@ def test_encrypted_pdf_accepts_direct_pyhanko_auth_status(monkeypatch):
         password="test-password",
     )
     assert report.document_status == "no_signatures"
+
+
+def test_timestamp_and_algorithm_evidence_are_reported_without_overclaiming(monkeypatch):
+    from datetime import datetime, timezone
+    from app import validator
+
+    class FakeReader:
+        def __init__(self, stream, strict=True):
+            self.embedded_signatures = [object()]
+
+    timestamp = SimpleNamespace(
+        valid=True,
+        intact=True,
+        trusted=True,
+        timestamp=datetime(2026, 12, 1, 10, 30, tzinfo=timezone.utc),
+    )
+    fake_status = SimpleNamespace(
+        intact=True,
+        valid=True,
+        trusted=True,
+        signing_cert=None,
+        coverage=SimpleNamespace(name="ENTIRE_REVISION"),
+        diff_result=None,
+        signer_reported_dt=datetime(2026, 12, 1, 10, 0, tzinfo=timezone.utc),
+        timestamp_validity=timestamp,
+        docmdp_ok=True,
+        md_algorithm="sha256",
+        pkcs7_signature_mechanism="rsassa_pkcs1v15",
+        pretty_print_details=lambda: "Synthetic timestamp test",
+    )
+    monkeypatch.setattr(validator, "PdfFileReader", FakeReader)
+    monkeypatch.setattr(validator, "_load_trust_roots", lambda _path: [object()])
+    monkeypatch.setattr(validator, "ValidationContext", lambda **_kwargs: object())
+    monkeypatch.setattr(validator, "validate_pdf_signature", lambda *_a, **_kw: fake_status)
+
+    report = validator.validate_pdf_bytes(
+        b"%PDF-1.7\\nsynthetic",
+        "timestamped.pdf",
+        "/unused/test-bundle.pem",
+    )
+    item = report.signatures[0]
+    assert item.timestamp_status == "valid"
+    assert item.signing_time_source == "trusted_timestamp"
+    assert item.timestamp_time == "2026-12-01T10:30:00+00:00"
+    assert item.digest_algorithm == "sha256"
+    assert item.signature_algorithm == "rsassa_pkcs1v15"
+    assert item.docmdp_ok is True
+    assert item.final_status == "indeterminate"
