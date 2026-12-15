@@ -65,7 +65,14 @@ def validate_pdf_bytes(data: bytes, filename: str, trust_bundle: str) -> Validat
             notice="No embedded digital signatures were found. A visible signature image is not a cryptographic PDF signature.",
         )
 
-    roots = _load_trust_roots(trust_bundle)
+    try:
+        roots = _load_trust_roots(trust_bundle)
+        trust_configured = True
+    except TrustStoreNotReady:
+        # Allow a preliminary integrity-only inspection for development/testing.
+        # An empty trust list must never be interpreted as a trusted chain.
+        roots = []
+        trust_configured = False
     # ValidationContext is stateful: it accumulates certificate and revocation
     # evidence. Create one context per signature to prevent evidence gathered
     # while processing one signer from influencing another signer.
@@ -86,7 +93,7 @@ def validate_pdf_bytes(data: bytes, filename: str, trust_bundle: str) -> Validat
             )
             intact = bool(status.intact)
             cms_valid = bool(status.valid)
-            trusted = bool(status.trusted)
+            trusted = bool(status.trusted) if trust_configured else False
             signer = _subject_name(getattr(status, "signing_cert", None)) or signer
             coverage = _enum_name(getattr(status, "coverage", None))
             diff_result = getattr(status, "diff_result", None)
@@ -96,6 +103,8 @@ def validate_pdf_bytes(data: bytes, filename: str, trust_bundle: str) -> Validat
                 modification_analysis = _enum_name(getattr(diff_result, "modification_level", None)) or "analysed"
 
             details.append(status.pretty_print_details())
+            if not trust_configured:
+                details.append("CCA trust bundle is not configured; certificate trust was not evaluated.")
             details.append("CRL/OCSP online revocation was not checked in this build.")
             details.append("Final status is deliberately indeterminate until the CCA policy and revocation evidence are implemented and verified.")
 
@@ -109,7 +118,7 @@ def validate_pdf_bytes(data: bytes, filename: str, trust_bundle: str) -> Validat
                 field_name=str(field_name) if field_name else None,
                 signer=signer,
                 cryptographic_status=crypto_status,
-                trust_status="trusted" if trusted else "untrusted",
+                trust_status=("trusted" if trusted else "untrusted") if trust_configured else "not_configured",
                 revocation_status="not_checked",
                 coverage=coverage,
                 modification_analysis=modification_analysis,
@@ -135,5 +144,5 @@ def validate_pdf_bytes(data: bytes, filename: str, trust_bundle: str) -> Validat
         signature_count=len(results),
         document_status="signatures_found",
         signatures=results,
-        notice="Preliminary validation only. Final Valid status is disabled until the CCA trust policy, revocation checks and representative test corpus have passed review.",
+        notice=("Preliminary validation only. CCA trust bundle is not configured, so certificate trust was not evaluated. Final Valid status is disabled until the CCA trust policy, revocation checks and representative test corpus have passed review." if not trust_configured else "Preliminary validation only. Final Valid status is disabled until the CCA trust policy, revocation checks and representative test corpus have passed review."),
     )
