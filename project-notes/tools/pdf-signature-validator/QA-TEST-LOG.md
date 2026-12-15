@@ -77,3 +77,12 @@ Overall QA status: **API CI PASS (7 tests, including valid unsigned-PDF parser p
 
 - Follow-up workflow #49552207947: compileall PASS, pytest step PASS, JavaScript syntax PASS; Docker build was still in progress when last checked. The test step ran with the 8-test suite present at that commit.
 - Added a ninth test afterward for a malformed file that has a PDF header but invalid internal structure. This latest test has not yet been confirmed by a completed CI run; do not include it in the passing count until verified.
+
+
+## 2026-12-15 — Latest complete CI verification
+- Workflow run #49552372430 completed successfully on commit `d220660c7d25290c574f6f6ad83a59a10a41fb5f`.
+- Python compileall: PASS.
+- API pytest: PASS — 9 tests (includes malformed PDF rejection and isolated per-signature validation-context test).
+- Frontend JavaScript syntax: PASS.
+- Docker image build: PASS (CI build only; image not published).
+- This verifies the automated scaffold tests only. It does not validate a real CCA-signed PDF and does not make the web UI usable: API URL remains blank and no backend has been deployed.
