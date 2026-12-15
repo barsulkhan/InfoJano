@@ -9,7 +9,6 @@ services:
     restart: unless-stopped
     init: true
     read_only: true
-    user: "10001:10001"
     environment:
       CCA_TRUST_BUNDLE: /app/trust/cca-trust-bundle.pem
       ALLOWED_ORIGINS: https://infojano.com
