@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import logging
 
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.concurrency import run_in_threadpool
 
@@ -59,7 +59,7 @@ async def health():
     }
 
 @app.post("/api/validate", response_model=ValidationReport)
-async def validate(file: UploadFile = File(...)):
+async def validate(file: UploadFile = File(...), password: str = Form(default="")):
     filename = (file.filename or "document.pdf").replace("\\", "/").split("/")[-1][:120]
     if not filename.lower().endswith(".pdf"):
         raise HTTPException(status_code=415, detail="Only PDF files are supported.")
@@ -87,6 +87,7 @@ async def validate(file: UploadFile = File(...)):
             data,
             filename,
             settings.cca_trust_bundle,
+            password or None,
         )
     except TrustStoreNotReady:
         raise HTTPException(
