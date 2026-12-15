@@ -85,3 +85,12 @@ Overall status: **Development scaffold in progress — API and isolated frontend
 
 ## Decisions and handoff
 - 2026-12-15 — Conditional GO for India-first CCA PDF signature validation. Separate container API; ephemeral-only file processing; no persistent PDF storage. Development scaffold now exists on a non-main branch; not production-ready, not deployed, and not authorised for public use.
+
+
+### 2026-12-15 — Follow-up implementation and status reconciliation
+- Current implementation is no longer documentation-only: isolated frontend preview and FastAPI/pyHanko API scaffold are committed on this branch. The API requires an explicitly mounted CCA trust bundle, disables remote certificate fetching, enforces a 20 MiB upload cap, uses a non-root container, and always reports final status as indeterminate pending full policy/revocation work.
+- Latest verified CI run #49550240848: compileall PASS, pytest **7 passed**, Node syntax PASS, Docker image build PASS (not published). Two dependency deprecation warnings remain recorded.
+- Corrected task status: CARD-009 backend scaffold and CARD-010 frontend preview are implemented at scaffold level, but neither is complete for release. CARD-006 initial IOG review is complete; the detailed clause-to-test matrix remains a gate.
+- Current official CCA index lists IOG v4.1 dated 16 June 2026 and CCA-CP v1.10 dated 1 July 2025. CCA’s verification guidance confirms complete issuer chain to root and retained issuer certificates/CRLs for historical verification after DSC expiry. No root fingerprint has yet been confirmed out-of-band.
+- Still blocked: trusted CCA bundle, real signed-PDF test corpus, signing-time and timestamp policy, SSRF-safe CRL/OCSP implementation, security/browser/load QA, hosting decision and explicit release approval.
+- No merge, production deployment, homepage/header/hero/navigation, calculator, protected print/crop, sitemap, service worker, DNS or Cloudflare changes were made.
