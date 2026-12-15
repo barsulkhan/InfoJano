@@ -1,15 +1,15 @@
 # PDF Digital Signature Validator — Work Tracker
 
 Last updated: 2026-12-15
-Tool page: `pdf-signature-validator.html` (not created)
-Overall status: **Research complete — conditional GO; implementation not started**
+Tool page: `pdf-signature-validator.html` (development preview; noindex; not connected or deployed)
+Overall status: **Development scaffold in progress — API and isolated frontend preview committed; validation is preliminary only**
 
 ## User-approved scope and constraints
 - Build an InfoJano tool for validating embedded PDF digital signatures, with India CCA trust hierarchy as the first market.
 - Architecture selected: separate secure API server; temporary processing only; no permanent PDF storage.
 - Keep original signed PDF unchanged. Any optional visual/flattened display copy is a separate convenience artifact and must never be described as the original signed record.
 - No changes to homepage header, hero, navigation, calculators, ID-card/Aadhaar/Voter/Ration workflows, global CSS/JS, DNS, Cloudflare, or production deployment as part of this planning task.
-- This branch contains planning documentation only. Frontend/backend code requires a separate explicit implementation approval after research and hosting decisions.
+- User subsequently instructed “Redy koro”; development scaffold and isolated preview are being prepared on this branch only. No production hosting, trust bundle, sitemap, service-worker, homepage card, or deployment changes are authorised or made.
 
 ## Feature cards
 
@@ -21,13 +21,14 @@ Overall status: **Research complete — conditional GO; implementation not start
 - [x] [CARD-005] Research decision — **conditional GO** for a tightly scoped India CCA validator, subject to representative real-PDF test corpus, trust-store verification, security review and hosting/cost approval.
 
 ### In progress
+- [ ] [CARD-009] Implement backend API and isolated validation engine — FastAPI upload endpoint, pyHanko preliminary signature parsing/validation, explicit CCA bundle requirement, no remote fetching, no final Valid verdict; runtime tests pending.
+- [ ] [CARD-010] Build frontend page and integration — isolated noindex preview created; API URL intentionally blank; not connected to a live endpoint.
 - [x] [CARD-006] Obtain and inspect the complete 122-page CCA Interoperability Guidelines v4.1 PDF and map the initial applicable requirements to tests. Reviewed document control, India PKI hierarchy/sub-CA model, certificate fields/extensions, CRL distribution points, OCSP responder profile, CRL profile and Annexure IV application-developer guidance. A detailed implementation clause matrix remains a development gate.
 
 ### Backlog
 - [ ] [CARD-007] Confirm hosting provider, region, budget, resource limits, retention controls and operational owner.
 - [ ] [CARD-008] Build and verify a representative, lawfully obtained test corpus covering current and historic CCA roots, valid/invalid/tampered/multi-signature/password-protected PDFs, timestamps, revocation and inconclusive network states.
-- [ ] [CARD-009] Implement backend API and isolated validation engine after explicit approval.
-- [ ] [CARD-010] Build frontend page and integration after explicit approval.
+- [ ] [CARD-013] Implement CCA-specific validation policy, signing-time/timestamp assessment, and SSRF-safe CRL/OCSP checks.
 - [ ] [CARD-011] Security, functional, mobile/desktop, accessibility and load QA.
 - [ ] [CARD-012] Release review and deployment approval.
 
@@ -60,6 +61,16 @@ Overall status: **Research complete — conditional GO; implementation not start
 
 ## Detailed work log
 
+### 2026-12-15 — Initial development scaffold
+- Requested: user said “Redy koro” after reviewing the implementation plan.
+- Inspected: current branch tracker, project rules, tool work-tracking standard, existing PDF page conventions and existing backend pattern.
+- Changed: created isolated FastAPI/pyHanko backend scaffold, API schemas, temporary upload route, health route, Dockerfile, requirements, trust-store instructions, pytest tests, GitHub Actions test workflow, noindex frontend preview and frontend JS.
+- Safety: CCA trust bundle is intentionally absent; API returns setup-required/503 without it. Remote certificate/revocation fetching is disabled. Final verdict is hard-coded to indeterminate. No live API URL is configured.
+- Tests and results: tests authored; no local runtime, browser, container build or GitHub Actions run confirmed yet.
+- PR/commit/workflow: branch-only changes; PR pending.
+- Still pending: run CI; full CCA clause matrix; trust-store verification; sample PDFs; revocation/SSRF-safe egress; host selection; browser QA.
+- Protected areas preserved: homepage/header/hero/navigation, calculators, crop/print workflows, sitemap, service worker, privacy policy, DNS, Cloudflare and production site.
+
 ### 2026-12-15 — Planning, market and CCA standards review
 - Requested: prepare the InfoJano PDF Digital Signature Validator after user selected a separate secure API and temporary-only processing.
 - Inspected: repository rules, handoff, approved baseline, tool research/tracking standards, current tool index, existing short-link and Word Converter backend patterns.
@@ -73,4 +84,4 @@ Overall status: **Research complete — conditional GO; implementation not start
 - Protected areas preserved: all application files, homepage/header/hero/navigation, calculators, protected print/crop workflows, site configuration, DNS and production deployment.
 
 ## Decisions and handoff
-- 2026-12-15 — Conditional GO for India-first CCA PDF signature validation. Separate container API; ephemeral-only file processing; no persistent PDF storage. This is a planning decision, not authorization to implement or deploy code.
+- 2026-12-15 — Conditional GO for India-first CCA PDF signature validation. Separate container API; ephemeral-only file processing; no persistent PDF storage. Development scaffold now exists on a non-main branch; not production-ready, not deployed, and not authorised for public use.
