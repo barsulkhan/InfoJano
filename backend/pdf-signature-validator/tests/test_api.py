@@ -137,6 +137,9 @@ def test_each_signature_gets_an_isolated_validation_context(monkeypatch):
         context = object()
         contexts.append(context)
         assert kwargs["allow_fetching"] is False
+        assert kwargs["revocation_mode"] == "hard-fail"
+        assert kwargs["crls"] == []
+        assert kwargs["ocsps"] == []
         return context
 
     seen_contexts = []
@@ -208,3 +211,29 @@ def test_signature_without_cca_bundle_is_inspected_but_never_trusted(monkeypatch
     assert report.signatures[0].trust_status == "not_configured"
     assert report.signatures[0].final_status == "indeterminate"
     assert "trust bundle is not configured" in " ".join(report.signatures[0].details)
+
+
+
+def test_revocation_evidence_loader_ignores_unapproved_file_types(tmp_path):
+    from app.validator import _load_revocation_evidence
+
+    (tmp_path / "issuer.crl").write_bytes(b"reviewed-crl-bytes")
+    (tmp_path / "response.ocsp").write_bytes(b"reviewed-ocsp-bytes")
+    (tmp_path / "notes.txt").write_text("not revocation evidence")
+    assert _load_revocation_evidence(str(tmp_path), (".crl", ".der")) == [b"reviewed-crl-bytes"]
+    assert _load_revocation_evidence(str(tmp_path), (".ocsp", ".der")) == [b"reviewed-ocsp-bytes"]
+
+
+def test_revocation_evidence_loader_rejects_oversized_files(tmp_path):
+    import pytest
+    from app.validator import TrustStoreNotReady, _load_revocation_evidence
+
+    (tmp_path / "oversized.crl").write_bytes(b"x" * (10 * 1024 * 1024 + 1))
+    with pytest.raises(TrustStoreNotReady):
+        _load_revocation_evidence(str(tmp_path), (".crl", ".der"))
+
+
+def test_missing_revocation_directories_are_treated_as_unconfigured(tmp_path):
+    from app.validator import _load_revocation_evidence
+
+    assert _load_revocation_evidence(str(tmp_path / "missing"), (".crl", ".der")) == []
