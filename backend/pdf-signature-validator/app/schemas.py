@@ -14,6 +14,8 @@ class SignatureResult(BaseModel):
     cryptographic_status: Literal["passed", "failed", "indeterminate"]
     trust_status: Literal["trusted", "untrusted", "not_configured", "indeterminate"]
     revocation_status: Literal["not_checked", "good", "revoked", "unknown"]
+    coverage: str | None = None
+    modification_analysis: str
     final_status: FinalStatus
     details: list[str] = Field(default_factory=list)
 
