@@ -68,8 +68,11 @@ async def validate(file: UploadFile = File(...)):
     if content_type not in {"application/pdf", "application/octet-stream", ""}:
         raise HTTPException(status_code=415, detail="The uploaded file must be a PDF.")
 
-    data = await file.read(settings.max_upload_bytes + 1)
-    await file.close()
+    try:
+        data = await file.read(settings.max_upload_bytes + 1)
+    finally:
+        await file.close()
+
     if not data:
         raise HTTPException(status_code=400, detail="The uploaded PDF is empty.")
     if len(data) > settings.max_upload_bytes:
