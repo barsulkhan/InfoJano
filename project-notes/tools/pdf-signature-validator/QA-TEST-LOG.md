@@ -1,7 +1,7 @@
 # PDF Digital Signature Validator — QA Test Log
 
 Last updated: 2026-12-15
-Overall QA status: **Python API CI PASS (4 tests); frontend syntax check and browser/security QA pending**
+Overall QA status: **API CI PASS (6 tests); frontend syntax PASS; Docker image build PASS; real-PDF/CCA validation and browser QA pending**
 
 ## Test evidence
 
@@ -28,23 +28,25 @@ Overall QA status: **Python API CI PASS (4 tests); frontend syntax check and bro
 
 | QA-011 | Full CCA IOG v4.1 PDF opened and initial relevant sections reviewed | Identify applicable PKI/certificate/CRL/OCSP/application developer requirements | PASS — initial desk review | https://cca.gov.in/sites/files/pdf/guidelines/CCA-IOG.pdf; clause matrix and version-history reconciliation still pending |
 
-| QA-012 | FastAPI upload/API test suite | Reject wrong file types/magic and fail closed without CCA trust bundle | PASS — 4 passed | GitHub Actions run #49549239526, Python 3.12, pytest 4 passed |
-| QA-013 | Python compile and pytest GitHub Actions workflow | Compile sources and run API tests on PR/push | PASS | Run #49549239526; compileall PASS; pytest 4 passed; 2 dependency deprecation warnings |
+| QA-012 | FastAPI upload/API test suite | Reject wrong file types/magic and fail closed without CCA trust bundle | PASS — 6 tests now | GitHub Actions run #49549822237, Python 3.12, pytest 6 passed |
+| QA-013 | Python compile and pytest GitHub Actions workflow | Compile sources and run API tests on PR/push | PASS | Run #49549822237; compileall PASS; pytest 6 passed; 2 dependency deprecation warnings |
 | QA-014 | Frontend preview source added | Mobile-responsive isolated UI; API remains disconnected by default | Source created; browser QA NOT RUN | pdf-signature-validator.html and pdf-signature-validator.js |
 
 | QA-015 | First CI run import path | Resolve `ModuleNotFoundError: app` during pytest collection | FIXED | Added `pytest.ini` with `pythonpath = .`; rerun #49549239526 passed 4 tests |
-| QA-016 | Frontend JavaScript syntax check | `node --check pdf-signature-validator.js` | PASS | GitHub Actions run #49549392712 |
+| QA-016 | Frontend JavaScript syntax check | `node --check pdf-signature-validator.js` | PASS | GitHub Actions run #49549822237 |
 
 ## CI run detail
 - First run #49549109062 failed during pytest collection because the backend package path was not on pytest's import path. Python compile passed. Root cause fixed with `backend/pdf-signature-validator/pytest.ini` (`pythonpath = .`).
 - Follow-up run #49549239526: dependency installation PASS; Python compileall PASS; pytest PASS — 4 passed, 2 deprecation warnings (Starlette/httpx TestClient and pyHanko DSA dependency notice). The warnings are recorded, not hidden.\n- Latest run #49549392712: dependency installation PASS; Python compileall PASS; pytest 4 passed; `node --check pdf-signature-validator.js` PASS; overall workflow SUCCESS.
 - A Node JavaScript syntax check was added afterward; its workflow result is pending.
 
-| QA-017 | API response security headers | `nosniff`, `no-store`, `DENY`, no-referrer, restrictive permissions | Added; latest CI pending | backend/pdf-signature-validator/app/main.py |
-| QA-018 | Upload-size limit enforcement | Reject request above configured byte limit with HTTP 413 | Added; latest CI pending | backend/pdf-signature-validator/tests/test_api.py |
-| QA-019 | Docker image build | Build isolated non-root API container without publishing image | Added to workflow; latest CI pending | backend/pdf-signature-validator/Dockerfile |
+| QA-017 | API response security headers | `nosniff`, `no-store`, `DENY`, no-referrer, restrictive permissions | PASS — covered by pytest | GitHub Actions run #49549822237 |
+| QA-018 | Upload-size limit enforcement | Reject request above configured byte limit with HTTP 413 | PASS — covered by pytest | GitHub Actions run #49549822237 |
+| QA-019 | Docker image build | Build isolated non-root API container without publishing image | PASS — build completed; image not published | GitHub Actions run #49549822237 |
 
 ## CCA trust research update — 15 December 2026
 - Official CCA root page currently lists CCA India 2022 and CCA India 2022 SPL as existing roots, with validity through 2042. Expired roots are separately listed by CCA. The trust-store README records these facts and requires out-of-band SHA-256 thumbprint verification via CCA before use.
 - CCA states signer certificate plus complete issuer chain to root are required; verification after certificate expiry requires issuer certificates and CRLs retained from signing time; long-term archival signature format is recommended for long-term verification.
 - CCA lists CRL publication and OCSP service. Actual network retrieval is not implemented yet; arbitrary PDF-provided endpoints must not be fetched.
+
+- Latest complete workflow run #49549822237: PASS. Python compileall PASS; pytest 6 passed (2 dependency deprecation warnings); Node syntax check PASS; Docker image build PASS. Docker image was built in CI only and not published/deployed.
