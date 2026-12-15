@@ -1,0 +1,23 @@
+# Render Blueprint — development preview only.
+# Do not connect the InfoJano frontend or use for production.
+# Free instances sleep after 15 minutes and have an ephemeral filesystem.
+services:
+  - type: web
+    name: infojano-pdf-signature-validator-dev
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./backend/pdf-signature-validator/Dockerfile
+    dockerContext: .
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1 --no-server-header
+    healthCheckPath: /health
+    autoDeploy: false
+    envVars:
+      - key: ALLOWED_ORIGINS
+        value: https://infojano.com
+      - key: MAX_UPLOAD_BYTES
+        value: "20971520"
+      - key: TMPDIR
+        value: /tmp
+      # Intentionally no CCA_TRUST_BUNDLE: without a fingerprint-verified
+      # bundle the API must remain preliminary-only and cannot issue Valid.
