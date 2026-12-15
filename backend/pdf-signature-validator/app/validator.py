@@ -56,7 +56,7 @@ def validate_pdf_bytes(data: bytes, filename: str, trust_bundle: str, password: 
 
     try:
         reader = PdfFileReader(io.BytesIO(data), strict=True)
-        if reader.encrypted:
+        if getattr(reader, "encrypted", False):
             if not password:
                 raise PdfPasswordError("This PDF is password-protected. Enter its password and try again.")
             auth_result = reader.decrypt(password)
