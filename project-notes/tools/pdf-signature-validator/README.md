@@ -64,11 +64,11 @@ Overall status: **Development scaffold in progress — API and isolated frontend
 ### 2026-12-15 — Initial development scaffold
 - Requested: user said “Redy koro” after reviewing the implementation plan.
 - Inspected: current branch tracker, project rules, tool work-tracking standard, existing PDF page conventions and existing backend pattern.
-- Changed: created isolated FastAPI/pyHanko backend scaffold, API schemas, temporary upload route, health route, Dockerfile, requirements, trust-store instructions, pytest tests, GitHub Actions test workflow, noindex frontend preview and frontend JS.
+- Changed: created isolated FastAPI/pyHanko backend scaffold, API schemas, temporary upload route, health route, Dockerfile, requirements, CCA trust-store provenance/verification instructions, pytest tests, GitHub Actions test workflow, noindex frontend preview and frontend JS. Added API security response headers and upload-limit/security-header tests.
 - Safety: CCA trust bundle is intentionally absent; API returns setup-required/503 without it. Remote certificate/revocation fetching is disabled. Final verdict is hard-coded to indeterminate. No live API URL is configured.
 - Tests and results: GitHub Actions run #49549239526 passed Python compileall and pytest (4 passed, 2 dependency deprecation warnings). First run failed at pytest collection with `ModuleNotFoundError: app`; added `pytest.ini` (`pythonpath = .`) and rerun passed. Latest workflow run #49549392712 also passed `node --check pdf-signature-validator.js`; overall GitHub Actions workflow SUCCESS. No browser QA, container image build or actual signed-PDF validation performed.
 - PR/commit/workflow: Draft PR #427 opened; API test run #49549239526 PASS; frontend syntax check run pending.
-- Still pending: full CCA clause matrix; trust-store verification; sample PDFs; revocation/SSRF-safe egress; host selection; browser QA; container security/runtime tests.
+- Still pending: official CCA out-of-band root fingerprint confirmation; complete CCA clause matrix; lawful sample PDFs; revocation/SSRF-safe egress; host selection; browser QA; container security/runtime tests. The trust-store README now records the official CCA 2022 and 2022 SPL root candidates, their published validity periods, expired-root handling and mandatory out-of-band fingerprint confirmation.
 - Protected areas preserved: homepage/header/hero/navigation, calculators, crop/print workflows, sitemap, service worker, privacy policy, DNS, Cloudflare and production site.
 
 ### 2026-12-15 — Planning, market and CCA standards review
