@@ -34,7 +34,7 @@ footer{text-align:center;padding:25px 12px 45px;color:#72819a;font-size:12px}
 <section class="panel">
 <h2>Upload your PDF</h2><p class="sub">Select a digitally signed PDF. Maximum file size: 20 MB.</p>
 <label class="upload"><span aria-hidden="true" style="font-size:38px;color:#0872ed">⇧</span><strong id="uploadTitle">Choose PDF file</strong><small id="fileMeta">Select the digitally signed PDF you want to verify.</small><input id="pdfFile" type="file" accept="application/pdf,.pdf"></label>
-<div class="actions"><button class="btn" id="validateBtn" type="button" disabled>Scan &amp; Verify</button></div>
+<label class="sub" for="pdfPassword" style="display:block;margin-top:14px">PDF password (if protected)</label><input id="pdfPassword" type="password" autocomplete="off" placeholder="Enter PDF password if required" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px"><div class="actions"><button class="btn" id="validateBtn" type="button" disabled>Scan &amp; Verify</button></div>
 <div id="status" class="status" role="status" aria-live="polite">Choose a PDF file to get started.</div>
 </section>
 <section class="panel" id="resultPanel" hidden><h2>Verification result</h2><div id="results" class="results" aria-live="polite"></div><button class="btn" id="downloadBtn" type="button" hidden>Download Verified PDF</button></section>
