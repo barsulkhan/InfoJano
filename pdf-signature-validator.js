@@ -49,17 +49,17 @@
       showOutcome("pending", "No digital signature found", "This PDF does not contain an embedded digital signature.");
       return;
     }
-    const allValid = signatures.every(s =>
+    const allValid = report.document_status === "signatures_found" && signatures.every(s =>
       s.final_status === "valid" &&
       s.cryptographic_status === "passed" &&
       s.trust_status === "trusted" &&
-      s.revocation_status === "good"
+      s.revocation_status === "good" && s.timestamp_status !== "invalid" && s.docmdp_ok !== false
     );
     const anyInvalid = signatures.some(s =>
       s.final_status === "invalid" ||
       s.cryptographic_status === "failed" ||
       s.trust_status === "untrusted" ||
-      s.revocation_status === "revoked"
+      s.revocation_status === "revoked" || s.timestamp_status === "invalid" || s.docmdp_ok === false
     );
     if (allValid) {
       showOutcome("valid", "Signature verified", "All required checks passed for every embedded signature.");
@@ -98,6 +98,13 @@
       grid.className = "kv";
       for (const [label, value] of [
         ["Signer", signature.signer || "Not available"],
+        ["Signing time", signature.signing_time || "Not established"],
+        ["Time evidence", signature.signing_time_source || "Unknown"],
+        ["Timestamp validation", signature.timestamp_status || "Indeterminate"],
+        ["Timestamp time", signature.timestamp_time || "Not available"],
+        ["Digest algorithm", signature.digest_algorithm || "Unknown"],
+        ["Signature algorithm", signature.signature_algorithm || "Unknown"],
+        ["Document modification policy", signature.docmdp_ok === true ? "Compliant" : signature.docmdp_ok === false ? "Not compliant" : "Undetermined"],
         ["Signature field", signature.field_name],
         ["Signature integrity", signature.cryptographic_status],
         ["Certificate trust", signature.trust_status],
