@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-15
 Tool page: `pdf-signature-validator.html` (development preview; noindex; not connected or deployed)
-Overall status: **Development scaffold in progress — API and isolated frontend preview committed; validation is preliminary only**
+Overall status: **Development scaffold hardened — per-signature context isolation, upload cleanup and a hardened runtime example added; validation remains preliminary and release-blocked**
 
 ## User-approved scope and constraints
 - Build an InfoJano tool for validating embedded PDF digital signatures, with India CCA trust hierarchy as the first market.
@@ -21,7 +21,7 @@ Overall status: **Development scaffold in progress — API and isolated frontend
 - [x] [CARD-005] Research decision — **conditional GO** for a tightly scoped India CCA validator, subject to representative real-PDF test corpus, trust-store verification, security review and hosting/cost approval.
 
 ### In progress
-- [ ] [CARD-009] Implement backend API and isolated validation engine — FastAPI upload endpoint, pyHanko preliminary signature parsing/validation, explicit CCA bundle requirement, no remote fetching, no final Valid verdict; runtime tests pending.
+- [x] [CARD-009] Implement backend API scaffold — FastAPI upload endpoint, pyHanko preliminary signature parsing/validation, explicit CCA bundle requirement, no remote fetching, per-signature isolated validation contexts, upload cleanup and no final Valid verdict. Runtime CI currently being rechecked; real signed-PDF validation remains open.
 - [ ] [CARD-010] Build frontend page and integration — isolated noindex preview created; API URL intentionally blank; not connected to a live endpoint.
 - [x] [CARD-006] Obtain and inspect the complete 122-page CCA Interoperability Guidelines v4.1 PDF and map the initial applicable requirements to tests. Reviewed document control, India PKI hierarchy/sub-CA model, certificate fields/extensions, CRL distribution points, OCSP responder profile, CRL profile and Annexure IV application-developer guidance. A detailed implementation clause matrix remains a development gate.
 
@@ -94,3 +94,12 @@ Overall status: **Development scaffold in progress — API and isolated frontend
 - Current official CCA index lists IOG v4.1 dated 16 June 2026 and CCA-CP v1.10 dated 1 July 2025. CCA’s verification guidance confirms complete issuer chain to root and retained issuer certificates/CRLs for historical verification after DSC expiry. No root fingerprint has yet been confirmed out-of-band.
 - Still blocked: trusted CCA bundle, real signed-PDF test corpus, signing-time and timestamp policy, SSRF-safe CRL/OCSP implementation, security/browser/load QA, hosting decision and explicit release approval.
 - No merge, production deployment, homepage/header/hero/navigation, calculator, protected print/crop, sitemap, service worker, DNS or Cloudflare changes were made.
+
+
+### 2026-12-15 — Validation isolation and runtime hardening
+- Reviewed pyHanko documentation confirming that `ValidationContext` objects are stateful and can accumulate revocation evidence. Updated the validator to create one context per embedded signature; added a mocked regression test proving two signatures receive distinct contexts.
+- Upload file closure now occurs in a `finally` block to cover read exceptions.
+- Corrected unsigned-PDF API test: a structurally valid unsigned PDF returns `no_signatures` without needing a CCA trust bundle. It is never reported as valid.
+- Added `deploy/compose.hardened.example.yaml` showing read-only root filesystem, non-root UID, tmpfs-backed multipart temp directory, dropped capabilities, no-new-privileges, process/memory/CPU limits and loopback-only API binding. This is an example only and has not been deployed or security-certified.
+- Latest CI recheck #49552207947 was queued/in progress when recorded; do not claim full PASS until all steps finish.
+- Remaining hard blockers: verify CCA root fingerprints out-of-band, implement reviewed CCA policy/timestamp and SSRF-safe CRL/OCSP handling, produce lawful real signed-PDF test corpus, verify temp cleanup/runtime resource limits, complete browser/accessibility/security/load QA, select hosting and obtain explicit release approval.
