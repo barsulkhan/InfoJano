@@ -46,12 +46,12 @@ def _enum_name(value: Any) -> str | None:
     return getattr(value, "name", str(value))
 
 
-def validate_pdf_bytes(data: bytes, filename: str, trust_bundle: str) -> ValidationReport:
+def validate_pdf_bytes(data: bytes, filename: str, trust_bundle: str, password: str | None = None) -> ValidationReport:
     if not data.startswith(b"%PDF-"):
         raise InvalidPdf("The uploaded file does not have a valid PDF header.")
 
     try:
-        reader = PdfFileReader(io.BytesIO(data), strict=True)
+        reader = PdfFileReader(io.BytesIO(data), password=password, strict=True)
         signatures = list(reader.embedded_signatures)
     except Exception as exc:
         raise InvalidPdf("The PDF could not be safely parsed. It may be damaged, encrypted, or unsupported.") from exc
