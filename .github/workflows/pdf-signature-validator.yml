@@ -47,3 +47,5 @@ jobs:
         run: pytest -q
       - name: Check frontend JavaScript syntax
         run: node --check pdf-signature-validator.js
+      - name: Build isolated API container
+        run: docker build --tag infojano-pdf-signature-validator:ci backend/pdf-signature-validator
