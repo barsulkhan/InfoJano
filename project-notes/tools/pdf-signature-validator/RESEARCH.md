@@ -96,7 +96,7 @@ Observed on 2026-12-15. Feature descriptions below are based on publicly visible
   - Supports PDF signature extraction/validation, explicit signer and timestamp validation contexts, validation paths, revocation details and difference analysis.
   - Must always supply an explicit trust configuration; do not rely on ambient operating-system trust as a substitute for India CCA policy.
   - pyHanko documentation warns that parts of seed-value recognition are incomplete. Its documentation also describes post-signature difference analysis; validate limitations against the exact pinned release before relying on it.
-  - Version, Python runtime, licence, transitive dependencies and vulnerability status must be checked and pinned before implementation.
+  - Development scaffold now pins pyHanko 0.38.0 and targets Python 3.12. Before production, re-check the pinned release, licence, transitive dependencies and vulnerability status.
 - Candidate runtime: Python 3.11+ container with FastAPI and pyHanko; separate service from GitHub Pages. Final version and hosting vendor TBD.
 
 ## 8. Proposed InfoJano differentiation
@@ -168,4 +168,4 @@ Limitations:
 - Numeric keyword volumes, trends, KD, CPC and publisher RPM were not collected. No numbers have been invented.
 - No direct competitor upload was submitted and no competitor backend was reverse-engineered.
 - The complete 122-page CCA IOG v4.1 PDF was opened and its initial relevant sections were reviewed: PKI hierarchy/sub-CA, certificate fields/extensions, Key Usage, certificate policies, CRL distribution points, AIA/OCSP, CRL profile and Annexure IV application developer guidance. A clause-by-clause implementation/test matrix and review of the version history remain pending. The cover/document-control page states v4.1 dated 16 June 2026, while many interior running footers still display Version 4.0; this discrepancy is recorded for confirmation.
-- No code, sample PDF validation, browser QA or deployment has been performed.
+- A development-only FastAPI/pyHanko scaffold and noindex frontend preview have since been committed on a non-main branch. No actual PDF signature validation, browser QA or deployment has been performed.
