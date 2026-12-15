@@ -45,3 +45,5 @@ jobs:
       - name: Run API tests
         working-directory: backend/pdf-signature-validator
         run: pytest -q
+      - name: Check frontend JavaScript syntax
+        run: node --check pdf-signature-validator.js
