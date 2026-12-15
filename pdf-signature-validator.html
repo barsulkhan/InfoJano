@@ -33,13 +33,19 @@ footer{text-align:center;padding:25px 12px 45px;color:#72819a;font-size:12px}
 <div class="crumb"><a href="./">Home</a> / PDF Tools / Digital Signature Validator</div>
 <header class="hero"><div class="hero-art" aria-hidden="true">✓</div><div><div class="kicker">PDF SECURITY TOOL</div><h1>Verify PDF Digital Signature</h1><p>Check the digital signature, certificate trust and revocation status of your PDF.</p></div></header>
 <section class="panel">
-<h2>Upload your PDF</h2><p class="sub">Select a digitally signed PDF. Maximum file size: 20 MB.</p>
+<h2>Upload your PDF</h2><p class="sub">Select a digitally signed PDF. Maximum file size: 20 MB. Password-protected PDFs are supported when the secure verification service is connected.</p>
+<div class="notice" role="note" style="margin-bottom:14px;border-left-color:#2563eb;background:#eff6ff;color:#1e40af"><strong>Preview status:</strong> The secure verification service is not connected yet. You can review this page, but selecting a file will not upload it or produce a verification result.</div>
 <label class="upload"><span aria-hidden="true" style="font-size:38px;color:#0872ed">⇧</span><strong id="uploadTitle">Choose PDF file</strong><small id="fileMeta">Select the digitally signed PDF you want to verify.</small><input id="pdfFile" type="file" accept="application/pdf,.pdf"></label>
 <label class="sub" for="pdfPassword" style="display:block;margin-top:14px">PDF password (if protected)</label><input id="pdfPassword" type="password" autocomplete="off" placeholder="Enter PDF password if required" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px"><div class="actions"><button class="btn" id="validateBtn" type="button" disabled>Scan &amp; Verify</button></div>
 <div id="status" class="status" role="status" aria-live="polite">Choose a PDF file to get started.</div>
 </section>
 <section class="panel" id="resultPanel" hidden><h2>Verification result</h2><div id="results" class="results" aria-live="polite"></div><button class="btn" id="downloadBtn" type="button" hidden>Download Verified PDF</button></section>
 <section class="panel"><div class="notice"><strong>Note:</strong> Only a PDF that passes all required signature, certificate and revocation checks can receive a verified result. Unknown checks are never marked valid.</div></section>
+<section class="panel"><h2>How to use this tool</h2><div class="info-grid">
+<div class="info-card"><strong>1. Choose your PDF</strong><p>Select the original PDF containing an embedded digital signature. A scanned signature image cannot be cryptographically verified.</p></div>
+<div class="info-card"><strong>2. Run verification</strong><p>When the secure service is available, the tool will examine each embedded signature and its signed document revision.</p></div>
+<div class="info-card"><strong>3. Read the result</strong><p>Review integrity, certificate trust, revocation evidence and any warnings. Unknown or incomplete checks must never be treated as valid.</p></div>
+</div></section>
 <section class="panel"><h2>What we check</h2><div class="info-grid">
 <div class="info-card"><strong>Signature integrity</strong><p>Whether the embedded signature's cryptographic checks pass for the signed revision.</p></div>
 <div class="info-card"><strong>Certificate trust</strong><p>Whether a certificate path can be built to an explicitly configured trusted root.</p></div>
@@ -48,6 +54,9 @@ footer{text-align:center;padding:25px 12px 45px;color:#72819a;font-size:12px}
 <section class="panel faq"><h2>Frequently asked questions</h2>
 <details><summary>Does a signature image mean the PDF is digitally signed?</summary><p>No. A picture of a signature is not the same as an embedded cryptographic PDF signature.</p></details>
 <details><summary>Is this an official government website?</summary><p>No. InfoJano is an independent utility website and is not affiliated with the Government of India or the Controller of Certifying Authorities.</p></details>
+<details><summary>What do CRL and OCSP mean?</summary><p>They are two ways certificate authorities publish certificate revocation information. A reliable verification result needs authentic, current evidence from the certificate issuer; missing or unverifiable evidence must be reported as unknown.</p></details>
+<details><summary>Can a green result guarantee that a document is genuine?</summary><p>No automated check can establish every aspect of a document\u2019s authenticity or the signer\u2019s intent. A successful technical signature check means only that the stated cryptographic, certificate and revocation checks passed under the verifier\u2019s configured policy.</p></details>
+<details><summary>What happens to my PDF and password?</summary><p>While this preview is disconnected, the selected file is not uploaded. Once a secure verification service is connected, the file and any password you provide will be sent to that service for processing. Do not submit documents unless you are comfortable with that handling.</p></details>
 <details><summary>Will this tool modify my original PDF?</summary><p>No. The validator is designed to inspect the uploaded file only. It does not edit or replace the original PDF.</p></details>
 </section>
 </main><footer>InfoJano PDF Digital Signature Validator</footer>
