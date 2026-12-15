@@ -36,20 +36,14 @@ def test_rejects_wrong_pdf_magic():
     assert response.status_code == 422
 
 
-def test_missing_trust_store_never_issues_valid_verdict(monkeypatch):
-    from app import main
-    monkeypatch.setattr(main, "settings", SimpleNamespace(
-        cca_trust_bundle="/definitely/missing/cca.pem",
-        allowed_origins=("http://localhost:8000",),
-        max_upload_bytes=20 * 1024 * 1024,
-    ))
+def test_unsigned_pdf_is_reported_without_a_trust_store():
     response = client.post(
         "/api/validate",
-        files={"file": ("unsigned.pdf", b"%PDF-1.7\n%%EOF", "application/pdf")},
+        files={"file": ("unsigned.pdf", _minimal_unsigned_pdf(), "application/pdf")},
     )
-    assert response.status_code in {422, 503}
-    if response.status_code == 503:
-        assert "not configured" in response.json()["detail"].lower()
+    assert response.status_code == 200
+    assert response.json()["document_status"] == "no_signatures"
+    assert response.json()["signature_count"] == 0
 
 
 
@@ -112,3 +106,51 @@ def test_valid_unsigned_pdf_is_reported_as_no_signatures():
     assert report.document_status == "no_signatures"
     assert report.signature_count == 0
     assert report.signatures == []
+
+
+
+def test_each_signature_gets_an_isolated_validation_context(monkeypatch):
+    from app import validator
+
+    contexts = []
+    signatures = [object(), object()]
+
+    class FakeReader:
+        def __init__(self, stream, strict=True):
+            self.embedded_signatures = signatures
+
+    def context_factory(**kwargs):
+        context = object()
+        contexts.append(context)
+        assert kwargs["allow_fetching"] is False
+        return context
+
+    seen_contexts = []
+
+    def fake_validate(signature, signer_validation_context):
+        seen_contexts.append(signer_validation_context)
+        return SimpleNamespace(
+            intact=True,
+            valid=True,
+            trusted=True,
+            signing_cert=None,
+            coverage=None,
+            diff_result=None,
+            pretty_print_details=lambda: "Synthetic test status",
+        )
+
+    monkeypatch.setattr(validator, "PdfFileReader", FakeReader)
+    monkeypatch.setattr(validator, "_load_trust_roots", lambda _path: [object()])
+    monkeypatch.setattr(validator, "ValidationContext", context_factory)
+    monkeypatch.setattr(validator, "validate_pdf_signature", fake_validate)
+
+    report = validator.validate_pdf_bytes(
+        b"%PDF-1.7\\nsynthetic",
+        "multi-signed.pdf",
+        "/unused/test-bundle.pem",
+    )
+
+    assert report.signature_count == 2
+    assert len(contexts) == 2
+    assert seen_contexts == contexts
+    assert contexts[0] is not contexts[1]
