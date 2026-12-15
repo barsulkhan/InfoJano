@@ -1,6 +1,6 @@
 # InfoJano PDF Signature Validator — Backend
 
-Status: **development scaffold; not production-ready and not connected to the website**. The UI endpoint is intentionally blank and the API remains unavailable until an independently verified CCA bundle is configured.
+Status: **development scaffold; not production-ready and not connected to the website**. The UI endpoint is intentionally blank and the API is not deployed or connected to the website. Without an independently verified CCA bundle, only preliminary integrity inspection is available and certificate trust remains unconfigured.
 
 ## Architecture
 - Python 3.12 + FastAPI API in a separate container.
