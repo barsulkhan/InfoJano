@@ -4,6 +4,7 @@
   const API_BASE_URL = "";
   const MAX_BYTES = 20 * 1024 * 1024;
   const fileInput = document.getElementById("pdfFile");
+  const passwordInput = document.getElementById("pdfPassword");
   const validateButton = document.getElementById("validateBtn");
   const downloadButton = document.getElementById("downloadBtn");
   const status = document.getElementById("status");
@@ -151,6 +152,7 @@
     try {
       const body = new FormData();
       body.append("file", file, file.name);
+      if (passwordInput?.value) body.append("password", passwordInput.value);
       const response = await fetch(API_BASE_URL.replace(/\/$/, "") + "/api/validate", {
         method: "POST", body, credentials: "omit", cache: "no-store"
       });
