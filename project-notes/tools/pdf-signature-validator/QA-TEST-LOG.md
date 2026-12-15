@@ -1,7 +1,7 @@
 # PDF Digital Signature Validator — QA Test Log
 
 Last updated: 2026-12-15
-Overall QA status: **Development tests authored; execution pending**
+Overall QA status: **Python API CI PASS (4 tests); frontend syntax check and browser/security QA pending**
 
 ## Test evidence
 
@@ -28,6 +28,14 @@ Overall QA status: **Development tests authored; execution pending**
 
 | QA-011 | Full CCA IOG v4.1 PDF opened and initial relevant sections reviewed | Identify applicable PKI/certificate/CRL/OCSP/application developer requirements | PASS — initial desk review | https://cca.gov.in/sites/files/pdf/guidelines/CCA-IOG.pdf; clause matrix and version-history reconciliation still pending |
 
-| QA-012 | FastAPI upload/API test suite authored | Reject wrong file types/magic and fail closed without CCA trust bundle | NOT RUN — CI pending | backend/pdf-signature-validator/tests/test_api.py |
-| QA-013 | Python compile and pytest GitHub Actions workflow added | Compile sources and run API tests on PR/push | NOT RUN — workflow has not yet been observed | .github/workflows/pdf-signature-validator.yml |
-| QA-014 | Frontend preview source added | Mobile-responsive isolated UI; API remains disconnected by default | NOT RUN — browser QA pending | pdf-signature-validator.html and pdf-signature-validator.js |
+| QA-012 | FastAPI upload/API test suite | Reject wrong file types/magic and fail closed without CCA trust bundle | PASS — 4 passed | GitHub Actions run #49549239526, Python 3.12, pytest 4 passed |
+| QA-013 | Python compile and pytest GitHub Actions workflow | Compile sources and run API tests on PR/push | PASS | Run #49549239526; compileall PASS; pytest 4 passed; 2 dependency deprecation warnings |
+| QA-014 | Frontend preview source added | Mobile-responsive isolated UI; API remains disconnected by default | Source created; browser QA NOT RUN | pdf-signature-validator.html and pdf-signature-validator.js |
+
+| QA-015 | First CI run import path | Resolve `ModuleNotFoundError: app` during pytest collection | FIXED | Added `pytest.ini` with `pythonpath = .`; rerun #49549239526 passed 4 tests |
+| QA-016 | Frontend JavaScript syntax check | `node --check pdf-signature-validator.js` | PENDING — newly added to workflow | Workflow update commit 3d81c29; awaiting run |
+
+## CI run detail
+- First run #49549109062 failed during pytest collection because the backend package path was not on pytest's import path. Python compile passed. Root cause fixed with `backend/pdf-signature-validator/pytest.ini` (`pythonpath = .`).
+- Follow-up run #49549239526: dependency installation PASS; Python compileall PASS; pytest PASS — 4 passed, 2 deprecation warnings (Starlette/httpx TestClient and pyHanko DSA dependency notice). The warnings are recorded, not hidden.
+- A Node JavaScript syntax check was added afterward; its workflow result is pending.
