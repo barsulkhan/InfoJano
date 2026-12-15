@@ -32,7 +32,7 @@ pytest -q
 ```
 
 ## CCA trust bundle
-The API remains unavailable (HTTP 503) until a reviewed CCA trust bundle is mounted at `CCA_TRUST_BUNDLE`. See [trust/README.md](trust/README.md). Do not use the host operating-system trust list as a substitute.
+The API can perform preliminary signature inspection without a CCA bundle, but certificate trust is reported as `not_configured` and final status remains `indeterminate`. Mount a reviewed CCA trust bundle at `CCA_TRUST_BUNDLE` to enable certificate-path evaluation. See [trust/README.md](trust/README.md). Do not use the host operating-system trust list as a substitute.
 
 ## Hardened runtime example
 A non-production Docker Compose example is provided at `deploy/compose.hardened.example.yaml`. It demonstrates a read-only container filesystem, dedicated size-limited `/tmp` tmpfs for Starlette's multipart spool, non-root execution, dropped Linux capabilities, no-new-privileges, process/memory/CPU limits and loopback-only API binding. It is a starting point only: verify the runtime UID, host tmpfs behaviour, reverse-proxy request buffering/body limits, TLS, rate limits, network egress and monitoring on the selected host. The example is not a deployment approval or a complete production security review.
