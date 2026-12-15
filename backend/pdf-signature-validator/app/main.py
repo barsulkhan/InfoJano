@@ -2,13 +2,13 @@ from __future__ import annotations
 
 import logging
 
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.concurrency import run_in_threadpool
 
 from .config import get_settings
 from .schemas import ValidationReport
-from .validator import InvalidPdf, TrustStoreNotReady, _load_trust_roots, validate_pdf_bytes
+from .validator import InvalidPdf, TrustStoreNotReady, _load_revocation_evidence, _load_trust_roots, validate_pdf_bytes
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("infojano.pdf-validator")
@@ -51,15 +51,19 @@ async def health():
         trust_ready = False
     return {
         "service": "infojano-pdf-signature-validator",
-        "status": "ready" if trust_ready else "preliminary_only",
+        "status": "preliminary_only",
         "validation_enabled": True,
         "certificate_trust_enabled": trust_ready,
+        "revocation_evidence_configured": bool(
+            _load_revocation_evidence(settings.crl_bundle_dir, (".crl", ".der"))
+            or _load_revocation_evidence(settings.ocsp_bundle_dir, (".ocsp", ".der"))
+        ),
         "final_valid_verdict_enabled": False,
         "max_upload_bytes": settings.max_upload_bytes,
     }
 
 @app.post("/api/validate", response_model=ValidationReport)
-async def validate(file: UploadFile = File(...)):
+async def validate(file: UploadFile = File(...), password: str = Form(default="")):
     filename = (file.filename or "document.pdf").replace("\\", "/").split("/")[-1][:120]
     if not filename.lower().endswith(".pdf"):
         raise HTTPException(status_code=415, detail="Only PDF files are supported.")
@@ -87,6 +91,9 @@ async def validate(file: UploadFile = File(...)):
             data,
             filename,
             settings.cca_trust_bundle,
+            password or None,
+            settings.crl_bundle_dir,
+            settings.ocsp_bundle_dir,
         )
     except TrustStoreNotReady:
         raise HTTPException(

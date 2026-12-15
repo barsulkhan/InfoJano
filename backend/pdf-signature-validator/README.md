@@ -31,11 +31,39 @@ Run tests:
 pytest -q
 ```
 
-## CCA trust bundle
-The API can perform preliminary signature inspection without a CCA bundle, but certificate trust is reported as `not_configured` and final status remains `indeterminate`. Mount a reviewed CCA trust bundle at `CCA_TRUST_BUNDLE` to enable certificate-path evaluation. See [trust/README.md](trust/README.md). Do not use the host operating-system trust list as a substitute.
+## CCA trust and revocation evidence
+The API accepts a reviewed CCA trust bundle at `CCA_TRUST_BUNDLE`, DER CRLs in `CCA_CRL_BUNDLE_DIR` (files ending in `.crl` or `.der`), and DER OCSP responses in `CCA_OCSP_BUNDLE_DIR` (files ending in `.ocsp` or `.der`). Defaults are `/app/trust/cca-trust-bundle.pem`, `/app/trust/crls`, and `/app/trust/ocsp`.
+
+The validator supplies the local CRL/OCSP evidence to pyHanko with `revocation_mode="hard-fail"` and `allow_fetching=False`. It never follows AIA, CRL or OCSP URLs extracted from an uploaded PDF. Missing, stale, unrelated or otherwise insufficient evidence must fail validation rather than being treated as good. Keep the directories read-only and update evidence through a controlled, reviewed process. Do not assume a bundle is correct merely because it parses.
+
+**Important:** this wiring does not download, refresh, authenticate or schedule CCA/CA revocation material. The actual roots and CRLs/OCSP responses still need to be obtained from official CCA/issuing-CA sources, fingerprint-checked out-of-band, reviewed for signer/issuer scope and freshness, and tested against real certificates. Until that work is complete, the API must not issue a final Valid verdict. See [trust/README.md](trust/README.md). Do not use the host operating-system trust list as a substitute.
 
 ## Hardened runtime example
 A non-production Docker Compose example is provided at `deploy/compose.hardened.example.yaml`. It demonstrates a read-only container filesystem, dedicated size-limited `/tmp` tmpfs for Starlette's multipart spool, non-root execution, dropped Linux capabilities, no-new-privileges, process/memory/CPU limits and loopback-only API binding. It is a starting point only: verify the runtime UID, host tmpfs behaviour, reverse-proxy request buffering/body limits, TLS, rate limits, network egress and monitoring on the selected host. The example is not a deployment approval or a complete production security review.
+
+## Validation report fields and manual QA matrix
+
+The report exposes, per embedded signature: signer identity, signer-reported signing time, trusted timestamp status/time (when available), digest and signature algorithms, byte-range coverage, incremental modification analysis, DocMDP compliance, certificate trust, revocation state and final status. A signer-reported date is never described as a trusted timestamp. A timestamp is only reported valid when pyHanko reports its cryptographic validity, integrity and trust as true. Missing or indeterminate evidence is not promoted to a pass.
+
+Before release, exercise this matrix with real PDFs from independently controlled test certificates (never fabricated trust roots):
+
+| Fixture | Expected behaviour |
+|---|---|
+| Unsigned PDF | No embedded signatures; no Valid verdict |
+| Valid signed PDF, trusted test chain, current revocation evidence | Per-signature result follows the explicit test policy |
+| Altered signed bytes | Integrity failure |
+| Expired or untrusted signer chain | Trust failure or indeterminate under policy |
+| Revoked signer certificate | Revoked / failed |
+| Missing, stale or wrong-issuer revocation evidence | Unknown / indeterminate, never good |
+| Valid trusted timestamp | Timestamp validity and time shown separately from signer-reported time |
+| Invalid/untrusted timestamp | Timestamp failure or indeterminate; never silently accepted |
+| Multiple signatures | Each signature evaluated independently |
+| Later permitted PDF revision | Coverage and modification policy explained; not automatically called tampering |
+| Later disallowed/suspicious revision | Warning or failure according to validation policy |
+| Encrypted PDF | Correct password accepted; absent/wrong password rejected safely |
+| Malformed, oversized and non-PDF upload | Rejected with safe, non-sensitive error |
+
+Automated CI covers synthetic/mocked validation paths and upload handling. It is not a substitute for this real signed-PDF fixture corpus or independent security review.
 
 ## Important validation limitation
 This first scaffold disables network fetching. It does not perform live CRL/OCSP revocation checks and deliberately returns `indeterminate` as the final status even when pyHanko's preliminary status is positive. No green “Signature Valid” verdict is possible yet.

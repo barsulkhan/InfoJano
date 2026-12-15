@@ -11,6 +11,8 @@ def test_health_reports_setup_required_when_trust_bundle_missing(monkeypatch):
     from app import main
     monkeypatch.setattr(main, "settings", SimpleNamespace(
         cca_trust_bundle="/definitely/missing/cca.pem",
+        crl_bundle_dir="/definitely/missing/crls",
+        ocsp_bundle_dir="/definitely/missing/ocsp",
         allowed_origins=("http://localhost:8000",),
         max_upload_bytes=20 * 1024 * 1024,
     ))
@@ -68,6 +70,8 @@ def test_rejects_upload_over_configured_limit(monkeypatch):
     from app import main
     monkeypatch.setattr(main, "settings", SimpleNamespace(
         cca_trust_bundle="/definitely/missing/cca.pem",
+        crl_bundle_dir="/definitely/missing/crls",
+        ocsp_bundle_dir="/definitely/missing/ocsp",
         allowed_origins=("http://localhost:8000",),
         max_upload_bytes=32,
     ))
@@ -133,6 +137,9 @@ def test_each_signature_gets_an_isolated_validation_context(monkeypatch):
         context = object()
         contexts.append(context)
         assert kwargs["allow_fetching"] is False
+        assert kwargs["revocation_mode"] == "hard-fail"
+        assert kwargs["crls"] == []
+        assert kwargs["ocsps"] == []
         return context
 
     seen_contexts = []
@@ -204,3 +211,133 @@ def test_signature_without_cca_bundle_is_inspected_but_never_trusted(monkeypatch
     assert report.signatures[0].trust_status == "not_configured"
     assert report.signatures[0].final_status == "indeterminate"
     assert "trust bundle is not configured" in " ".join(report.signatures[0].details)
+
+
+
+def test_revocation_evidence_loader_ignores_unapproved_file_types(tmp_path):
+    from app.validator import _load_revocation_evidence
+
+    (tmp_path / "issuer.crl").write_bytes(b"reviewed-crl-bytes")
+    (tmp_path / "response.ocsp").write_bytes(b"reviewed-ocsp-bytes")
+    (tmp_path / "notes.txt").write_text("not revocation evidence")
+    assert _load_revocation_evidence(str(tmp_path), (".crl", ".der")) == [b"reviewed-crl-bytes"]
+    assert _load_revocation_evidence(str(tmp_path), (".ocsp", ".der")) == [b"reviewed-ocsp-bytes"]
+
+
+def test_revocation_evidence_loader_rejects_oversized_files(tmp_path):
+    import pytest
+    from app.validator import TrustStoreNotReady, _load_revocation_evidence
+
+    (tmp_path / "oversized.crl").write_bytes(b"x" * (10 * 1024 * 1024 + 1))
+    with pytest.raises(TrustStoreNotReady):
+        _load_revocation_evidence(str(tmp_path), (".crl", ".der"))
+
+
+def test_missing_revocation_directories_are_treated_as_unconfigured(tmp_path):
+    from app.validator import _load_revocation_evidence
+
+    assert _load_revocation_evidence(str(tmp_path / "missing"), (".crl", ".der")) == []
+
+
+
+def test_encrypted_pdf_rejects_failed_password_status_shapes(monkeypatch):
+    import pytest
+    from app import validator
+
+    failed_statuses = [
+        SimpleNamespace(status=SimpleNamespace(name="FAILED")),
+        SimpleNamespace(name="FAILED"),
+    ]
+
+    for auth_result in failed_statuses:
+        class FakeReader:
+            encrypted = True
+            embedded_signatures = []
+
+            def __init__(self, stream, strict=True):
+                pass
+
+            def decrypt(self, password):
+                assert password == "test-password"
+                return auth_result
+
+        monkeypatch.setattr(validator, "PdfFileReader", FakeReader)
+        with pytest.raises(validator.PdfPasswordError, match="password is incorrect"):
+            validator.validate_pdf_bytes(
+                b"%PDF-1.7\\nsynthetic",
+                "encrypted.pdf",
+                "/missing/cca.pem",
+                password="test-password",
+            )
+
+
+def test_encrypted_pdf_accepts_direct_pyhanko_auth_status(monkeypatch):
+    from app import validator
+
+    class FakeReader:
+        encrypted = True
+        embedded_signatures = []
+
+        def __init__(self, stream, strict=True):
+            pass
+
+        def decrypt(self, password):
+            assert password == "test-password"
+            return SimpleNamespace(name="OWNER")
+
+    monkeypatch.setattr(validator, "PdfFileReader", FakeReader)
+    report = validator.validate_pdf_bytes(
+        b"%PDF-1.7\\nsynthetic",
+        "encrypted.pdf",
+        "/missing/cca.pem",
+        password="test-password",
+    )
+    assert report.document_status == "no_signatures"
+
+
+def test_timestamp_and_algorithm_evidence_are_reported_without_overclaiming(monkeypatch):
+    from datetime import datetime, timezone
+    from app import validator
+
+    class FakeReader:
+        def __init__(self, stream, strict=True):
+            self.embedded_signatures = [object()]
+
+    timestamp = SimpleNamespace(
+        valid=True,
+        intact=True,
+        trusted=True,
+        timestamp=datetime(2026, 12, 1, 10, 30, tzinfo=timezone.utc),
+    )
+    fake_status = SimpleNamespace(
+        intact=True,
+        valid=True,
+        trusted=True,
+        signing_cert=None,
+        coverage=SimpleNamespace(name="ENTIRE_REVISION"),
+        diff_result=None,
+        signer_reported_dt=datetime(2026, 12, 1, 10, 0, tzinfo=timezone.utc),
+        timestamp_validity=timestamp,
+        docmdp_ok=True,
+        md_algorithm="sha256",
+        pkcs7_signature_mechanism="rsassa_pkcs1v15",
+        pretty_print_details=lambda: "Synthetic timestamp test",
+    )
+    monkeypatch.setattr(validator, "PdfFileReader", FakeReader)
+    monkeypatch.setattr(validator, "_load_trust_roots", lambda _path: [object()])
+    monkeypatch.setattr(validator, "ValidationContext", lambda **_kwargs: object())
+    monkeypatch.setattr(validator, "validate_pdf_signature", lambda *_a, **_kw: fake_status)
+
+    report = validator.validate_pdf_bytes(
+        b"%PDF-1.7\\nsynthetic",
+        "timestamped.pdf",
+        "/unused/test-bundle.pem",
+    )
+    item = report.signatures[0]
+    assert item.timestamp_status == "valid"
+    assert item.signing_time_source == "trusted_timestamp"
+    assert item.timestamp_time == "2026-12-01T10:30:00+00:00"
+    assert item.digest_algorithm == "sha256"
+    assert item.signature_algorithm == "rsassa_pkcs1v15"
+    assert item.docmdp_ok is True
+    assert item.final_status == "indeterminate"

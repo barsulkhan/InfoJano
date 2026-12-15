@@ -39,6 +39,35 @@ jobs:
         run: npx playwright install chromium
       - name: Run tool regression browser tests
         run: npm test
+      - name: Start local preview server for Lighthouse
+        run: |
+          python -m http.server 4174 --directory ../.. >/tmp/infojano-preview.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4174/pdf-signature-validator.html >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/infojano-preview.log
+          exit 1
+      - name: Run Lighthouse mobile audit on preview
+        run: |
+          CHROME_PATH="$(find "$HOME/.cache/ms-playwright" -type f -name chrome -perm -111 | head -n 1)"
+          test -n "$CHROME_PATH"
+          npx --yes lighthouse@12.8.2 http://127.0.0.1:4174/pdf-signature-validator.html --chrome-path="$CHROME_PATH" --chrome-flags="--headless --no-sandbox" --output=json --output-path=./lighthouse-mobile.json
+      - name: Run Lighthouse desktop audit on preview
+        run: |
+          CHROME_PATH="$(find "$HOME/.cache/ms-playwright" -type f -name chrome -perm -111 | head -n 1)"
+          test -n "$CHROME_PATH"
+          npx --yes lighthouse@12.8.2 http://127.0.0.1:4174/pdf-signature-validator.html --preset=desktop --chrome-path="$CHROME_PATH" --chrome-flags="--headless --no-sandbox" --output=json --output-path=./lighthouse-desktop.json
+      - name: Upload Lighthouse mobile and desktop reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pdf-validator-lighthouse-reports
+          path: |
+            qa/tool-regression/lighthouse-mobile.json
+            qa/tool-regression/lighthouse-desktop.json
+          if-no-files-found: ignore
+          retention-days: 14
       - name: Upload Playwright report and traces
         if: always()
         uses: actions/upload-artifact@v4

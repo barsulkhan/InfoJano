@@ -20,6 +20,10 @@ class InvalidPdf(ValueError):
     pass
 
 
+class PdfPasswordError(InvalidPdf):
+    pass
+
+
 def _load_trust_roots(bundle_path: str):
     path = Path(bundle_path)
     if not path.is_file() or path.stat().st_size == 0:
@@ -31,6 +35,26 @@ def _load_trust_roots(bundle_path: str):
     if not roots:
         raise TrustStoreNotReady("The configured trust bundle contains no certificates.")
     return roots
+
+
+def _load_revocation_evidence(directory: str, suffixes: tuple[str, ...]) -> list[bytes]:
+    """Load reviewed DER CRL/OCSP evidence; never fetch URLs from uploaded PDFs."""
+    path = Path(directory)
+    if not path.is_dir():
+        return []
+    items: list[bytes] = []
+    total = 0
+    for item in sorted(path.iterdir()):
+        if not item.is_file() or item.suffix.lower() not in suffixes:
+            continue
+        size = item.stat().st_size
+        if size <= 0 or size > 10 * 1024 * 1024:
+            raise TrustStoreNotReady("A revocation evidence file has an invalid size.")
+        total += size
+        if total > 50 * 1024 * 1024:
+            raise TrustStoreNotReady("The revocation evidence bundle exceeds 50 MiB.")
+        items.append(item.read_bytes())
+    return items
 
 
 def _subject_name(cert: Any) -> str | None:
@@ -46,15 +70,26 @@ def _enum_name(value: Any) -> str | None:
     return getattr(value, "name", str(value))
 
 
-def validate_pdf_bytes(data: bytes, filename: str, trust_bundle: str) -> ValidationReport:
+def validate_pdf_bytes(data: bytes, filename: str, trust_bundle: str, password: str | None = None, crl_bundle_dir: str = "/app/trust/crls", ocsp_bundle_dir: str = "/app/trust/ocsp") -> ValidationReport:
     if not data.startswith(b"%PDF-"):
         raise InvalidPdf("The uploaded file does not have a valid PDF header.")
 
     try:
         reader = PdfFileReader(io.BytesIO(data), strict=True)
+        if getattr(reader, "encrypted", False):
+            if not password:
+                raise PdfPasswordError("This PDF is password-protected. Enter its password and try again.")
+            auth_result = reader.decrypt(password)
+            # pyHanko versions expose AuthStatus either directly or via a
+            # small result wrapper. Handle both without assuming .status.
+            auth_status = getattr(auth_result, "status", auth_result)
+            if _enum_name(auth_status) == "FAILED":
+                raise PdfPasswordError("The PDF password is incorrect. Check it and try again.")
         signatures = list(reader.embedded_signatures)
+    except PdfPasswordError:
+        raise
     except Exception as exc:
-        raise InvalidPdf("The PDF could not be safely parsed. It may be damaged, encrypted, or unsupported.") from exc
+        raise InvalidPdf("The PDF could not be safely parsed. It may be damaged or unsupported.") from exc
 
     if not signatures:
         return ValidationReport(
@@ -73,6 +108,9 @@ def validate_pdf_bytes(data: bytes, filename: str, trust_bundle: str) -> Validat
         # An empty trust list must never be interpreted as a trusted chain.
         roots = []
         trust_configured = False
+    crls = _load_revocation_evidence(crl_bundle_dir, ('.crl', '.der'))
+    ocsps = _load_revocation_evidence(ocsp_bundle_dir, ('.ocsp', '.der'))
+    revocation_configured = bool(crls or ocsps)
     # ValidationContext is stateful: it accumulates certificate and revocation
     # evidence. Create one context per signature to prevent evidence gathered
     # while processing one signer from influencing another signer.
@@ -82,6 +120,9 @@ def validate_pdf_bytes(data: bytes, filename: str, trust_bundle: str) -> Validat
         validation_context = ValidationContext(
             trust_roots=roots,
             allow_fetching=False,
+            crls=crls,
+            ocsps=ocsps,
+            revocation_mode="hard-fail",
         )
         details: list[str] = []
         field_name = getattr(embedded, "field_name", None)
@@ -96,6 +137,21 @@ def validate_pdf_bytes(data: bytes, filename: str, trust_bundle: str) -> Validat
             trusted = bool(status.trusted) if trust_configured else False
             signer = _subject_name(getattr(status, "signing_cert", None)) or signer
             coverage = _enum_name(getattr(status, "coverage", None))
+            signer_reported_dt = getattr(status, "signer_reported_dt", None)
+            timestamp_status_obj = getattr(status, "timestamp_validity", None)
+            timestamp_valid = getattr(timestamp_status_obj, "valid", None) if timestamp_status_obj is not None else None
+            timestamp_intact = getattr(timestamp_status_obj, "intact", None) if timestamp_status_obj is not None else None
+            timestamp_trusted = getattr(timestamp_status_obj, "trusted", None) if timestamp_status_obj is not None else None
+            timestamp_status = (
+                "not_present" if timestamp_status_obj is None else
+                "valid" if timestamp_valid is True and timestamp_intact is True and timestamp_trusted is True else
+                "invalid" if timestamp_valid is False or timestamp_intact is False or timestamp_trusted is False else
+                "indeterminate"
+            )
+            timestamp_time = getattr(timestamp_status_obj, "timestamp", None) if timestamp_status_obj is not None else None
+            signing_time = timestamp_time if timestamp_time is not None else signer_reported_dt
+            signing_time_source = "trusted_timestamp" if timestamp_status == "valid" else "signer_reported" if signer_reported_dt is not None else "unknown"
+            docmdp_ok = getattr(status, "docmdp_ok", None)
             diff_result = getattr(status, "diff_result", None)
             if diff_result is None:
                 modification_analysis = "not_available"
@@ -105,7 +161,7 @@ def validate_pdf_bytes(data: bytes, filename: str, trust_bundle: str) -> Validat
             details.append(status.pretty_print_details())
             if not trust_configured:
                 details.append("CCA trust bundle is not configured; certificate trust was not evaluated.")
-            details.append("CRL/OCSP online revocation was not checked in this build.")
+            details.append("Local CRL/OCSP evidence was supplied to hard-fail validation; this result does not yet expose a verified per-certificate GOOD status." if revocation_configured else "No local CRL/OCSP evidence is configured; revocation cannot be established.")
             details.append("Final status is deliberately indeterminate until the CCA policy and revocation evidence are implemented and verified.")
 
             if not intact or not cms_valid:
@@ -119,8 +175,17 @@ def validate_pdf_bytes(data: bytes, filename: str, trust_bundle: str) -> Validat
                 signer=signer,
                 cryptographic_status=crypto_status,
                 trust_status=("trusted" if trusted else "untrusted") if trust_configured else "not_configured",
-                revocation_status="not_checked",
+                # Do not infer GOOD merely because a bundle exists. A per-certificate
+                # revocation result must be explicitly extracted and tested first.
+                revocation_status="unknown",
                 coverage=coverage,
+                signing_time=signing_time.isoformat() if hasattr(signing_time, "isoformat") else None,
+                signing_time_source=signing_time_source,
+                timestamp_status=timestamp_status,
+                timestamp_time=timestamp_time.isoformat() if hasattr(timestamp_time, "isoformat") else None,
+                digest_algorithm=str(getattr(status, "md_algorithm", "") or "") or None,
+                signature_algorithm=str(getattr(status, "pkcs7_signature_mechanism", "") or "") or None,
+                docmdp_ok=docmdp_ok if isinstance(docmdp_ok, bool) else None,
                 modification_analysis=modification_analysis,
                 final_status="indeterminate",
                 details=details,
@@ -132,8 +197,15 @@ def validate_pdf_bytes(data: bytes, filename: str, trust_bundle: str) -> Validat
                 signer=signer,
                 cryptographic_status="indeterminate",
                 trust_status="indeterminate",
-                revocation_status="not_checked",
+                revocation_status="unknown",
                 coverage=None,
+                signing_time=None,
+                signing_time_source="unknown",
+                timestamp_status="indeterminate",
+                timestamp_time=None,
+                digest_algorithm=None,
+                signature_algorithm=None,
+                docmdp_ok=None,
                 modification_analysis="not_available",
                 final_status="indeterminate",
                 details=["This signature could not be fully validated with the currently configured validation policy."],
