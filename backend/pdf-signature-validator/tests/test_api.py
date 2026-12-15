@@ -237,3 +237,59 @@ def test_missing_revocation_directories_are_treated_as_unconfigured(tmp_path):
     from app.validator import _load_revocation_evidence
 
     assert _load_revocation_evidence(str(tmp_path / "missing"), (".crl", ".der")) == []
+
+
+
+def test_encrypted_pdf_rejects_failed_password_status_shapes(monkeypatch):
+    import pytest
+    from app import validator
+
+    failed_statuses = [
+        SimpleNamespace(status=SimpleNamespace(name="FAILED")),
+        SimpleNamespace(name="FAILED"),
+    ]
+
+    for auth_result in failed_statuses:
+        class FakeReader:
+            encrypted = True
+            embedded_signatures = []
+
+            def __init__(self, stream, strict=True):
+                pass
+
+            def decrypt(self, password):
+                assert password == "test-password"
+                return auth_result
+
+        monkeypatch.setattr(validator, "PdfFileReader", FakeReader)
+        with pytest.raises(validator.PdfPasswordError, match="password is incorrect"):
+            validator.validate_pdf_bytes(
+                b"%PDF-1.7\\nsynthetic",
+                "encrypted.pdf",
+                "/missing/cca.pem",
+                password="test-password",
+            )
+
+
+def test_encrypted_pdf_accepts_direct_pyhanko_auth_status(monkeypatch):
+    from app import validator
+
+    class FakeReader:
+        encrypted = True
+        embedded_signatures = []
+
+        def __init__(self, stream, strict=True):
+            pass
+
+        def decrypt(self, password):
+            assert password == "test-password"
+            return SimpleNamespace(name="OWNER")
+
+    monkeypatch.setattr(validator, "PdfFileReader", FakeReader)
+    report = validator.validate_pdf_bytes(
+        b"%PDF-1.7\\nsynthetic",
+        "encrypted.pdf",
+        "/missing/cca.pem",
+        password="test-password",
+    )
+    assert report.document_status == "no_signatures"
