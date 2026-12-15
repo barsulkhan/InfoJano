@@ -1,109 +1,168 @@
 (() => {
   "use strict";
-
-  // Intentionally blank until a separately hosted API has been approved and deployed.
-  // Set this to the exact HTTPS API origin only after production security review.
+  // Configure only after the validation API is securely deployed.
   const API_BASE_URL = "";
-
+  const MAX_BYTES = 20 * 1024 * 1024;
   const fileInput = document.getElementById("pdfFile");
   const validateButton = document.getElementById("validateBtn");
+  const downloadButton = document.getElementById("downloadBtn");
   const status = document.getElementById("status");
   const results = document.getElementById("results");
-  const MAX_BYTES = 20 * 1024 * 1024;
+  const resultPanel = document.getElementById("resultPanel");
+  const uploadTitle = document.getElementById("uploadTitle");
+  const fileMeta = document.getElementById("fileMeta");
+  let verifiedPdfUrl = null;
 
   function setStatus(message, type = "") {
     status.textContent = message;
     status.className = "status" + (type ? " " + type : "");
   }
-
+  function clearDownload() {
+    if (verifiedPdfUrl) URL.revokeObjectURL(verifiedPdfUrl);
+    verifiedPdfUrl = null;
+    downloadButton.hidden = true;
+    downloadButton.onclick = null;
+  }
+  function showOutcome(kind, title, message) {
+    const badge = document.createElement("div");
+    badge.className = "result-badge " + kind;
+    const icon = document.createElement("span");
+    icon.className = "result-icon";
+    icon.textContent = kind === "valid" ? "✓" : kind === "invalid" ? "✕" : "!";
+    const copy = document.createElement("div");
+    const heading = document.createElement("div");
+    heading.textContent = title;
+    const detail = document.createElement("div");
+    detail.className = "result-summary";
+    detail.textContent = message;
+    copy.append(heading, detail);
+    badge.append(icon, copy);
+    results.append(badge);
+  }
   function renderReport(report) {
     results.replaceChildren();
-    if (!report || !Array.isArray(report.signatures) || report.signatures.length === 0) {
-      const p = document.createElement("p");
-      p.textContent = report?.notice || "No embedded digital signatures were found.";
-      results.append(p);
+    resultPanel.hidden = false;
+    clearDownload();
+    const signatures = Array.isArray(report?.signatures) ? report.signatures : [];
+    if (!signatures.length) {
+      showOutcome("pending", "No digital signature found", "This PDF does not contain an embedded digital signature.");
       return;
     }
+    const allValid = signatures.every(s =>
+      s.final_status === "valid" &&
+      s.cryptographic_status === "passed" &&
+      s.trust_status === "trusted" &&
+      s.revocation_status === "good"
+    );
+    const anyInvalid = signatures.some(s =>
+      s.final_status === "invalid" ||
+      s.cryptographic_status === "failed" ||
+      s.trust_status === "untrusted" ||
+      s.revocation_status === "revoked"
+    );
+    if (allValid) {
+      showOutcome("valid", "Signature verified", "All required checks passed for every embedded signature.");
+      if (typeof report.verified_pdf_base64 === "string" && report.verified_pdf_base64.length) {
+        const binary = atob(report.verified_pdf_base64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        verifiedPdfUrl = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+        downloadButton.hidden = false;
+        downloadButton.onclick = () => {
+          const a = document.createElement("a");
+          a.href = verifiedPdfUrl;
+          a.download = "verified-" + (fileInput.files?.[0]?.name || "document.pdf").replace(/[^a-zA-Z0-9._-]/g, "_");
+          document.body.append(a);
+          a.click();
+          a.remove();
+        };
+      } else {
+        const note = document.createElement("p");
+        note.className = "sub";
+        note.textContent = "Verification passed, but the verified PDF download is not available from the service yet.";
+        results.append(note);
+      }
+    } else if (anyInvalid) {
+      showOutcome("invalid", "Signature check failed", "One or more required signature checks failed. Do not rely on this document as verified.");
+    } else {
+      showOutcome("pending", "Could not fully verify", "Some checks are incomplete or unknown. This PDF has not been marked valid.");
+    }
 
-    for (const signature of report.signatures) {
+    for (const [i, signature] of signatures.entries()) {
       const card = document.createElement("article");
       card.className = "result";
       const heading = document.createElement("h3");
-      heading.textContent = "Signature " + String(signature.index);
-      card.append(heading);
-
+      heading.textContent = "Signature " + (i + 1);
       const grid = document.createElement("div");
       grid.className = "kv";
-      const fields = [
+      for (const [label, value] of [
         ["Signer", signature.signer || "Not available"],
-        ["Signature field", signature.field_name || "Not available"],
-        ["Cryptographic check", signature.cryptographic_status],
-        ["Certificate trust", signature.trust_status],
-        ["Revocation", signature.revocation_status],
-        ["Final status", signature.final_status]
-      ];
-      for (const [label, value] of fields) {
+        ["Signature integrity", signature.cryptographic_status],
+        ["Certificate", signature.trust_status],
+        ["Revocation check", signature.revocation_status],
+        ["Result", signature.final_status]
+      ]) {
         const key = document.createElement("span");
         key.textContent = label;
         const val = document.createElement("strong");
         val.textContent = String(value || "Unknown");
         grid.append(key, val);
       }
-      card.append(grid);
-
-      if (Array.isArray(signature.details) && signature.details.length) {
-        const detail = document.createElement("p");
-        detail.className = "detail";
-        detail.textContent = signature.details.join("\n\n");
-        card.append(detail);
-      }
+      card.append(heading, grid);
       results.append(card);
     }
   }
 
   fileInput.addEventListener("change", () => {
-    const file = fileInput.files?.[0];
+    clearDownload();
     results.replaceChildren();
+    resultPanel.hidden = true;
+    const file = fileInput.files?.[0];
     if (!file) {
       validateButton.disabled = true;
-      setStatus("Choose a PDF file to continue.");
+      uploadTitle.textContent = "Choose PDF file";
+      fileMeta.textContent = "Select the digitally signed PDF you want to verify.";
+      setStatus("Choose a PDF file to get started.");
       return;
     }
-    if (!file.name.toLowerCase().endsWith(".pdf") || file.size > MAX_BYTES || file.size === 0) {
+    if (!file.name.toLowerCase().endsWith(".pdf") || file.size === 0 || file.size > MAX_BYTES) {
       validateButton.disabled = true;
-      setStatus("Choose a non-empty PDF smaller than 20 MB.", "error");
+      setStatus("Please choose a non-empty PDF smaller than 20 MB.", "error");
       return;
     }
+    uploadTitle.textContent = file.name;
+    fileMeta.textContent = (file.size / 1024 / 1024).toFixed(2) + " MB · Ready to verify";
     validateButton.disabled = false;
-    setStatus("Selected: " + file.name + ". Ready for inspection.");
+    setStatus("PDF selected. Press Scan & Verify when ready.");
   });
 
   validateButton.addEventListener("click", async () => {
     const file = fileInput.files?.[0];
-    if (!file || !API_BASE_URL) {
-      setStatus("The secure validation API has not been deployed or configured yet. No file was uploaded.", "error");
+    if (!file) return;
+    if (!API_BASE_URL) {
+      setStatus("The secure verification service is not connected yet. Your PDF was not uploaded.", "error");
       return;
     }
     validateButton.disabled = true;
-    setStatus("Uploading securely for temporary validation…");
+    clearDownload();
     results.replaceChildren();
+    resultPanel.hidden = false;
+    setStatus("Scanning your PDF signature…");
     try {
       const body = new FormData();
       body.append("file", file, file.name);
       const response = await fetch(API_BASE_URL.replace(/\/$/, "") + "/api/validate", {
-        method: "POST",
-        body,
-        credentials: "omit",
-        cache: "no-store"
+        method: "POST", body, credentials: "omit", cache: "no-store"
       });
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.detail || "Validation service unavailable.");
+      if (!response.ok) throw new Error(payload.detail || "Verification service unavailable.");
       renderReport(payload);
-      setStatus(payload.notice || "Inspection completed. Review each check before relying on the result.", "success");
+      setStatus("Scan completed. Check the result below.", "success");
     } catch (error) {
-      setStatus(error.message || "Could not contact the validation service.", "error");
+      setStatus(error.message || "Could not complete verification. Please try again.", "error");
     } finally {
       validateButton.disabled = false;
     }
   });
+  window.addEventListener("beforeunload", clearDownload);
 })();
