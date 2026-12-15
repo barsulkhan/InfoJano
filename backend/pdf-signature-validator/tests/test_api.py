@@ -162,3 +162,43 @@ def test_each_signature_gets_an_isolated_validation_context(monkeypatch):
     assert len(contexts) == 2
     assert seen_contexts == contexts
     assert contexts[0] is not contexts[1]
+
+
+
+def test_signature_without_cca_bundle_is_inspected_but_never_trusted(monkeypatch):
+    from app import validator
+
+    class FakeReader:
+        def __init__(self, stream, strict=True):
+            self.embedded_signatures = [object()]
+
+    def context_factory(**kwargs):
+        assert kwargs["trust_roots"] == []
+        assert kwargs["allow_fetching"] is False
+        return object()
+
+    monkeypatch.setattr(validator, "PdfFileReader", FakeReader)
+    monkeypatch.setattr(
+        validator, "_load_trust_roots",
+        lambda _path: (_ for _ in ()).throw(validator.TrustStoreNotReady("not configured")),
+    )
+    monkeypatch.setattr(validator, "ValidationContext", context_factory)
+    monkeypatch.setattr(
+        validator, "validate_pdf_signature",
+        lambda *_args, **_kwargs: SimpleNamespace(
+            intact=True, valid=True, trusted=True, signing_cert=None,
+            coverage=None, diff_result=None,
+            pretty_print_details=lambda: "Synthetic preliminary result",
+        ),
+    )
+
+    report = validator.validate_pdf_bytes(
+        b"%PDF-1.7\\nsynthetic",
+        "sample.pdf",
+        "/missing/cca.pem",
+    )
+    assert report.signature_count == 1
+    assert report.signatures[0].cryptographic_status == "passed"
+    assert report.signatures[0].trust_status == "not_configured"
+    assert report.signatures[0].final_status == "indeterminate"
+    assert "trust bundle is not configured" in " ".join(report.signatures[0].details)
