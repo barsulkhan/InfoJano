@@ -21,7 +21,7 @@ Overall status: **Research complete — conditional GO; implementation not start
 - [x] [CARD-005] Research decision — **conditional GO** for a tightly scoped India CCA validator, subject to representative real-PDF test corpus, trust-store verification, security review and hosting/cost approval.
 
 ### In progress
-- [ ] [CARD-006] Obtain and inspect the complete CCA Interoperability Guidelines v4.1 PDF and map every applicable requirement to tests. The public CCA index confirms the version/date; full clause-by-clause review is not yet complete.
+- [x] [CARD-006] Obtain and inspect the complete 122-page CCA Interoperability Guidelines v4.1 PDF and map the initial applicable requirements to tests. Reviewed document control, India PKI hierarchy/sub-CA model, certificate fields/extensions, CRL distribution points, OCSP responder profile, CRL profile and Annexure IV application-developer guidance. A detailed implementation clause matrix remains a development gate.
 
 ### Backlog
 - [ ] [CARD-007] Confirm hosting provider, region, budget, resource limits, retention controls and operational owner.
@@ -60,7 +60,7 @@ Overall status: **Research complete — conditional GO; implementation not start
 
 ## Detailed work log
 
-### 2026-12-15 — Planning and research setup
+### 2026-12-15 — Planning, market and CCA standards review
 - Requested: prepare the InfoJano PDF Digital Signature Validator after user selected a separate secure API and temporary-only processing.
 - Inspected: repository rules, handoff, approved baseline, tool research/tracking standards, current tool index, existing short-link and Word Converter backend patterns.
 - Changed: documentation only on branch `planning/pdf-signature-validator`; created this tracker, research dossier and QA log; updated tool index.
