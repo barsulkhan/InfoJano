@@ -80,7 +80,7 @@ def _minimal_unsigned_pdf():
         b"<< /Type /Catalog /Pages 2 0 R >>",
         b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
         b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>",
-        b"<< /Length 43 >>\\nstream\\nBT /F1 12 Tf 72 720 Td (Test PDF) Tj ET\\nendstream",
+        b"<< /Length 39 >>\\nstream\\nBT /F1 12 Tf 72 720 Td (Test PDF) Tj ET\\nendstream",
         b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
     ]
     output = bytearray(b"%PDF-1.4\\n")
