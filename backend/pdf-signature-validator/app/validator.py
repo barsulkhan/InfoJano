@@ -20,6 +20,10 @@ class InvalidPdf(ValueError):
     pass
 
 
+class PdfPasswordError(InvalidPdf):
+    pass
+
+
 def _load_trust_roots(bundle_path: str):
     path = Path(bundle_path)
     if not path.is_file() or path.stat().st_size == 0:
@@ -51,10 +55,18 @@ def validate_pdf_bytes(data: bytes, filename: str, trust_bundle: str, password: 
         raise InvalidPdf("The uploaded file does not have a valid PDF header.")
 
     try:
-        reader = PdfFileReader(io.BytesIO(data), password=password, strict=True)
+        reader = PdfFileReader(io.BytesIO(data), strict=True)
+        if reader.encrypted:
+            if not password:
+                raise PdfPasswordError("This PDF is password-protected. Enter its password and try again.")
+            auth_result = reader.decrypt(password)
+            if not auth_result.status:
+                raise PdfPasswordError("The PDF password is incorrect. Check it and try again.")
         signatures = list(reader.embedded_signatures)
+    except PdfPasswordError:
+        raise
     except Exception as exc:
-        raise InvalidPdf("The PDF could not be safely parsed. It may be damaged, encrypted, or unsupported.") from exc
+        raise InvalidPdf("The PDF could not be safely parsed. It may be damaged or unsupported.") from exc
 
     if not signatures:
         return ValidationReport(
