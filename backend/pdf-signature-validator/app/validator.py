@@ -66,15 +66,16 @@ def validate_pdf_bytes(data: bytes, filename: str, trust_bundle: str) -> Validat
         )
 
     roots = _load_trust_roots(trust_bundle)
-    # Remote fetching is intentionally disabled until a reviewed SSRF-safe
-    # CRL/OCSP and certificate-fetching policy is implemented.
-    validation_context = ValidationContext(
-        trust_roots=roots,
-        allow_fetching=False,
-    )
-
+    # ValidationContext is stateful: it accumulates certificate and revocation
+    # evidence. Create one context per signature to prevent evidence gathered
+    # while processing one signer from influencing another signer.
+    # Remote fetching remains disabled until a reviewed SSRF-safe policy exists.
     results: list[SignatureResult] = []
     for index, embedded in enumerate(signatures, start=1):
+        validation_context = ValidationContext(
+            trust_roots=roots,
+            allow_fetching=False,
+        )
         details: list[str] = []
         field_name = getattr(embedded, "field_name", None)
         signer = _subject_name(getattr(embedded, "signer_cert", None))
