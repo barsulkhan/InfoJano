@@ -72,3 +72,43 @@ def test_rejects_upload_over_configured_limit(monkeypatch):
         files={"file": ("large.pdf", b"%PDF-" + b"x" * 40, "application/pdf")},
     )
     assert response.status_code == 413
+
+
+
+def _minimal_unsigned_pdf():
+    objects = [
+        b"<< /Type /Catalog /Pages 2 0 R >>",
+        b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+        b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>",
+        b"<< /Length 43 >>\\nstream\\nBT /F1 12 Tf 72 720 Td (Test PDF) Tj ET\\nendstream",
+        b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    ]
+    output = bytearray(b"%PDF-1.4\\n")
+    offsets = [0]
+    for number, body in enumerate(objects, start=1):
+        offsets.append(len(output))
+        output.extend(f"{number} 0 obj\\n".encode())
+        output.extend(body)
+        output.extend(b"\\nendobj\\n")
+    xref_offset = len(output)
+    output.extend(f"xref\\n0 {len(objects) + 1}\\n".encode())
+    output.extend(b"0000000000 65535 f \\n")
+    for offset in offsets[1:]:
+        output.extend(f"{offset:010d} 00000 n \\n".encode())
+    output.extend(
+        f"trailer\\n<< /Size {len(objects) + 1} /Root 1 0 R >>\\nstartxref\\n{xref_offset}\\n%%EOF\\n".encode()
+    )
+    return bytes(output)
+
+
+def test_valid_unsigned_pdf_is_reported_as_no_signatures():
+    from app.validator import validate_pdf_bytes
+
+    report = validate_pdf_bytes(
+        _minimal_unsigned_pdf(),
+        "unsigned.pdf",
+        "/definitely/missing/cca.pem",
+    )
+    assert report.document_status == "no_signatures"
+    assert report.signature_count == 0
+    assert report.signatures == []
