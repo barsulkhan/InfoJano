@@ -98,10 +98,13 @@
       grid.className = "kv";
       for (const [label, value] of [
         ["Signer", signature.signer || "Not available"],
+        ["Signature field", signature.field_name],
         ["Signature integrity", signature.cryptographic_status],
-        ["Certificate", signature.trust_status],
+        ["Certificate trust", signature.trust_status],
         ["Revocation check", signature.revocation_status],
-        ["Result", signature.final_status]
+        ["Signed revision coverage", signature.coverage],
+        ["Modification analysis", signature.modification_analysis],
+        ["Final result", signature.final_status]
       ]) {
         const key = document.createElement("span");
         key.textContent = label;
@@ -110,6 +113,12 @@
         grid.append(key, val);
       }
       card.append(heading, grid);
+      if (Array.isArray(signature.details) && signature.details.length) {
+        const detail = document.createElement("p");
+        detail.className = "detail";
+        detail.textContent = signature.details.join("\n\n");
+        card.append(detail);
+      }
       results.append(card);
     }
   }
