@@ -60,7 +60,7 @@ def validate_pdf_bytes(data: bytes, filename: str, trust_bundle: str, password: 
             if not password:
                 raise PdfPasswordError("This PDF is password-protected. Enter its password and try again.")
             auth_result = reader.decrypt(password)
-            if not auth_result.status:
+            if getattr(auth_result.status, "name", str(auth_result.status)) == "FAILED":
                 raise PdfPasswordError("The PDF password is incorrect. Check it and try again.")
         signatures = list(reader.embedded_signatures)
     except PdfPasswordError:
