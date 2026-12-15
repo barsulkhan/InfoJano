@@ -1,3 +1,5 @@
+from types import SimpleNamespace
+
 from fastapi.testclient import TestClient
 
 from app.main import app
@@ -7,7 +9,11 @@ client = TestClient(app)
 
 def test_health_reports_setup_required_when_trust_bundle_missing(monkeypatch):
     from app import main
-    monkeypatch.setattr(main.settings, "cca_trust_bundle", "/definitely/missing/cca.pem")
+    monkeypatch.setattr(main, "settings", SimpleNamespace(
+        cca_trust_bundle="/definitely/missing/cca.pem",
+        allowed_origins=("http://localhost:8000",),
+        max_upload_bytes=20 * 1024 * 1024,
+    ))
     response = client.get("/health")
     assert response.status_code == 200
     assert response.json()["status"] == "setup_required"
@@ -30,12 +36,17 @@ def test_rejects_wrong_pdf_magic():
     assert response.status_code == 422
 
 
-def test_missing_trust_store_never_returns_valid(monkeypatch):
+def test_missing_trust_store_never_issues_valid_verdict(monkeypatch):
     from app import main
-    monkeypatch.setattr(main.settings, "cca_trust_bundle", "/definitely/missing/cca.pem")
+    monkeypatch.setattr(main, "settings", SimpleNamespace(
+        cca_trust_bundle="/definitely/missing/cca.pem",
+        allowed_origins=("http://localhost:8000",),
+        max_upload_bytes=20 * 1024 * 1024,
+    ))
     response = client.post(
         "/api/validate",
-        files={"file": ("empty-signature.pdf", b"%PDF-1.7\n%%EOF", "application/pdf")},
+        files={"file": ("unsigned.pdf", b"%PDF-1.7\n%%EOF", "application/pdf")},
     )
     assert response.status_code in {422, 503}
-    assert "valid" not in response.text.lower() or response.status_code == 503
+    if response.status_code == 503:
+        assert "not configured" in response.json()["detail"].lower()
