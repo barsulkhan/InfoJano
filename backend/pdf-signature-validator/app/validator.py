@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import io
-import os
 from pathlib import Path
 from typing import Any
 
@@ -25,7 +24,10 @@ def _load_trust_roots(bundle_path: str):
     path = Path(bundle_path)
     if not path.is_file() or path.stat().st_size == 0:
         raise TrustStoreNotReady("The CCA trust bundle has not been configured.")
-    roots = list(load_certs_from_pemder([str(path)]))
+    try:
+        roots = list(load_certs_from_pemder([str(path)]))
+    except Exception as exc:
+        raise TrustStoreNotReady("The configured CCA trust bundle could not be parsed.") from exc
     if not roots:
         raise TrustStoreNotReady("The configured trust bundle contains no certificates.")
     return roots
@@ -38,6 +40,12 @@ def _subject_name(cert: Any) -> str | None:
         return None
 
 
+def _enum_name(value: Any) -> str | None:
+    if value is None:
+        return None
+    return getattr(value, "name", str(value))
+
+
 def validate_pdf_bytes(data: bytes, filename: str, trust_bundle: str) -> ValidationReport:
     if not data.startswith(b"%PDF-"):
         raise InvalidPdf("The uploaded file does not have a valid PDF header.")
@@ -46,7 +54,6 @@ def validate_pdf_bytes(data: bytes, filename: str, trust_bundle: str) -> Validat
         reader = PdfFileReader(io.BytesIO(data), strict=True)
         signatures = list(reader.embedded_signatures)
     except Exception as exc:
-        # Never expose parser internals or uploaded document contents to clients.
         raise InvalidPdf("The PDF could not be safely parsed. It may be damaged, encrypted, or unsupported.") from exc
 
     if not signatures:
@@ -59,6 +66,8 @@ def validate_pdf_bytes(data: bytes, filename: str, trust_bundle: str) -> Validat
         )
 
     roots = _load_trust_roots(trust_bundle)
+    # Remote fetching is intentionally disabled until a reviewed SSRF-safe
+    # CRL/OCSP and certificate-fetching policy is implemented.
     validation_context = ValidationContext(
         trust_roots=roots,
         allow_fetching=False,
@@ -74,20 +83,37 @@ def validate_pdf_bytes(data: bytes, filename: str, trust_bundle: str) -> Validat
                 embedded,
                 signer_validation_context=validation_context,
             )
-            passed = bool(status.bottom_line)
+            intact = bool(status.intact)
+            cms_valid = bool(status.valid)
+            trusted = bool(status.trusted)
+            signer = _subject_name(getattr(status, "signing_cert", None)) or signer
+            coverage = _enum_name(getattr(status, "coverage", None))
+            diff_result = getattr(status, "diff_result", None)
+            if diff_result is None:
+                modification_analysis = "not_available"
+            else:
+                modification_analysis = _enum_name(getattr(diff_result, "modification_level", None)) or "analysed"
+
             details.append(status.pretty_print_details())
+            details.append("CRL/OCSP online revocation was not checked in this build.")
+            details.append("Final status is deliberately indeterminate until the CCA policy and revocation evidence are implemented and verified.")
+
+            if not intact or not cms_valid:
+                crypto_status = "failed"
+            else:
+                crypto_status = "passed"
+
             results.append(SignatureResult(
                 index=index,
                 field_name=str(field_name) if field_name else None,
                 signer=signer,
-                cryptographic_status="passed" if passed else "failed",
-                trust_status="trusted" if passed else "indeterminate",
+                cryptographic_status=crypto_status,
+                trust_status="trusted" if trusted else "untrusted",
                 revocation_status="not_checked",
+                coverage=coverage,
+                modification_analysis=modification_analysis,
                 final_status="indeterminate",
-                details=details + [
-                    "Online CRL/OCSP revocation checking is deliberately disabled in this initial build.",
-                    "A successful library bottom-line result is not sufficient for a final Valid verdict until CCA policy, timestamp and revocation checks are implemented and tested.",
-                ],
+                details=details,
             ))
         except Exception:
             results.append(SignatureResult(
@@ -97,6 +123,8 @@ def validate_pdf_bytes(data: bytes, filename: str, trust_bundle: str) -> Validat
                 cryptographic_status="indeterminate",
                 trust_status="indeterminate",
                 revocation_status="not_checked",
+                coverage=None,
+                modification_analysis="not_available",
                 final_status="indeterminate",
                 details=["This signature could not be fully validated with the currently configured validation policy."],
             ))
