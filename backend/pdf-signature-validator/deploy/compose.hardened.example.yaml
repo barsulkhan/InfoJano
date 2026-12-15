@@ -1,0 +1,31 @@
+# Example only — review limits and networking for the chosen host before use.
+# Mount a CCA bundle only after its SHA-256 fingerprint is independently verified.
+services:
+  pdf-signature-validator:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: infojano-pdf-signature-validator:local
+    restart: unless-stopped
+    init: true
+    read_only: true
+    user: "10001:10001"
+    environment:
+      CCA_TRUST_BUNDLE: /app/trust/cca-trust-bundle.pem
+      ALLOWED_ORIGINS: https://infojano.com
+      MAX_UPLOAD_BYTES: "20971520"
+      TMPDIR: /tmp
+    volumes:
+      - ./trust/cca-trust-bundle.pem:/app/trust/cca-trust-bundle.pem:ro
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=64m,mode=1777
+    ports:
+      # Keep the API private behind a separately hardened HTTPS reverse proxy.
+      - "127.0.0.1:8000:8000"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 128
+    mem_limit: 512m
+    cpus: 1.0
