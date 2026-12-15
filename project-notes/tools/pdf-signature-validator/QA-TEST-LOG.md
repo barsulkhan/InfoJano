@@ -1,0 +1,27 @@
+# PDF Digital Signature Validator — QA Test Log
+
+Last updated: 2026-12-15
+Overall QA status: **Not run — planning only**
+
+## Test evidence
+
+| ID | Test | Expected | Status | Evidence |
+|---|---|---|---|---|
+| QA-001 | Repository rules and protected-scope inspection | Project rules and protected files identified | PASS (read-only inspection) | PROJECT_RULES.md, README.md, PROJECT_HANDOFF.md reviewed |
+| QA-002 | CCA guideline index inspection | Current IOG version/date recorded | PASS (index only) | CCA guidelines page lists IOG v4.1, 16 June 2026 |
+| QA-003 | CCA trust root inspection | Active and historic root listings recorded | PASS (page inspection only) | CCA root certificate page |
+| QA-004 | CCA chain/revocation guidance | Issuer chain, CRL and OCSP requirements noted | PASS (page inspection only) | CCA FAQ and services pages |
+| QA-005 | pyHanko capability review | Validation contexts, trust path, revocation/diff APIs assessed | PASS (documentation review only) | pyHanko validation API docs |
+| QA-006 | Actual valid PDF signature | Correct cryptographic and trust result | NOT RUN | No sample PDF processed |
+| QA-007 | Tampered PDF | Invalid integrity result | NOT RUN | No sample PDF processed |
+| QA-008 | Unknown/unavailable revocation | Indeterminate, never falsely Valid | NOT RUN | Backend not implemented |
+| QA-009 | Browser/mobile/desktop | Usable, accessible workflow | NOT RUN | Frontend not implemented |
+| QA-010 | Security/resource/retention | Isolation, SSRF controls, limits and cleanup pass | NOT RUN | Backend not implemented |
+
+## 2026-12-15 — Initial planning QA
+- No application code or backend was built.
+- No PDF was uploaded to any third-party competitor.
+- No real PDF signature validation test was run.
+- No browser, API, security, load or deployment test was run.
+- Documentation-only planning work is on branch `planning/pdf-signature-validator`.
+- Next: inspect full CCA IOG v4.1 PDF; pin engine/dependencies; obtain lawful test corpus; implement only after explicit approval.
