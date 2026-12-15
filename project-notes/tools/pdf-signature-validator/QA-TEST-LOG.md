@@ -25,3 +25,5 @@ Overall QA status: **Not run — planning only**
 - No browser, API, security, load or deployment test was run.
 - Documentation-only planning work is on branch `planning/pdf-signature-validator`.
 - Next: inspect full CCA IOG v4.1 PDF; pin engine/dependencies; obtain lawful test corpus; implement only after explicit approval.
+
+| QA-011 | Full CCA IOG v4.1 PDF opened and initial relevant sections reviewed | Identify applicable PKI/certificate/CRL/OCSP/application developer requirements | PASS — initial desk review | https://cca.gov.in/sites/files/pdf/guidelines/CCA-IOG.pdf; clause matrix and version-history reconciliation still pending |
