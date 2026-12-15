@@ -1,7 +1,7 @@
 # PDF Digital Signature Validator — QA Test Log
 
 Last updated: 2026-12-15
-Overall QA status: **Not run — planning only**
+Overall QA status: **Development tests authored; execution pending**
 
 ## Test evidence
 
@@ -27,3 +27,7 @@ Overall QA status: **Not run — planning only**
 - Next: inspect full CCA IOG v4.1 PDF; pin engine/dependencies; obtain lawful test corpus; implement only after explicit approval.
 
 | QA-011 | Full CCA IOG v4.1 PDF opened and initial relevant sections reviewed | Identify applicable PKI/certificate/CRL/OCSP/application developer requirements | PASS — initial desk review | https://cca.gov.in/sites/files/pdf/guidelines/CCA-IOG.pdf; clause matrix and version-history reconciliation still pending |
+
+| QA-012 | FastAPI upload/API test suite authored | Reject wrong file types/magic and fail closed without CCA trust bundle | NOT RUN — CI pending | backend/pdf-signature-validator/tests/test_api.py |
+| QA-013 | Python compile and pytest GitHub Actions workflow added | Compile sources and run API tests on PR/push | NOT RUN — workflow has not yet been observed | .github/workflows/pdf-signature-validator.yml |
+| QA-014 | Frontend preview source added | Mobile-responsive isolated UI; API remains disconnected by default | NOT RUN — browser QA pending | pdf-signature-validator.html and pdf-signature-validator.js |
