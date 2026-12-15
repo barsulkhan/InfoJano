@@ -21,13 +21,28 @@ Production status: NOT READY. The validator remains preliminary-only and must no
 - [x] Fail-closed policy documented: no trust bundle, no final Valid verdict, no arbitrary remote certificate/CRL/OCSP fetches.
 - [x] Production gate checklist recorded below.
 
+## CCA CRL/OCSP research completed — activation still blocked
+
+Official CCA sources checked:
+- CCA Root Certificate page lists download links for the current 2022 and 2022 SPL roots and their latest CRLs, and explicitly directs relying parties to email verifyroot@cca.gov.in for out-of-band verification and latest CRLs: https://www.cca.gov.in/root_certificate.html
+- CCA Root CA FAQ says RCAI CRLs are published on cca.gov.in and that the same verification mailbox can provide latest CA CRLs: https://www.cca.gov.in/index.php/root_ca_faq.html
+- CCA Services page says RCAI CRLs for licensed-CA certificates are updated within one working day after a valid revocation request and at least monthly; it lists the RCAI OCSP service at http://ocvs.gov.in: https://cca.gov.in/services.html
+- CCA FAQ says signer certificate plus the complete issuer chain are required; issuer certificates and CRLs are needed for signature verification and long-term verification: https://www.cca.gov.in/faq.html
+
+Engineering decision:
+- This confirms official service locations/policy information, not that any downloaded CRL/OCSP response has been authenticated, is current, or covers a particular signer chain.
+- Do not install generic or unrelated CRLs. Root CRLs cover CA certificates; each supported licensed CA may publish separate end-entity/sub-CA CRLs and OCSP services.
+- Do not configure the generic http://ocvs.gov.in endpoint until the actual CCA OCSP request/response profile, responder certificate chain, response signing and freshness policy are verified.
+- Wait for CCA's email response, then obtain each supported issuer chain and matching evidence, validate signatures/scope/thisUpdate/nextUpdate and negative/revoked cases, and record evidence provenance before enabling any trust result.
+- No CRL/OCSP bytes were downloaded or activated in this research pass.
+
 ## External blockers — cannot be completed locally
 
 - [ ] Receive CCA out-of-band fingerprint confirmation.
 - [ ] Download the matching root certificates directly from CCA and independently calculate SHA-256; compare exact bytes with CCA's reply.
-- [ ] Obtain authoritative issuing-CA certificates and current signed CRLs/OCSP evidence for the supported signer chains.
+- [ ] Obtain authoritative issuing-CA certificates and current signed CRLs/OCSP evidence for the supported signer chains; CCA service endpoints are identified above, but evidence has not been authenticated or activated.
 - [ ] Review CCA-IOG, CCA Certificate Policy, applicable CA CPS, and the intended historical-signature validation policy.
-- [ ] Obtain a legitimate, non-sensitive corpus of real signed PDFs covering supported Indian signer chains, timestamps, expired certificates, revoked certificates, incomplete chains, encryption/password protection, and incremental PDF updates. Synthetic fixtures alone are insufficient.
+- [ ] Obtain a legitimate, non-sensitive corpus of real signed PDFs covering supported Indian signer chains, timestamps, expired certificates, revoked certificates, incomplete chains, encryption/password protection, and incremental PDF updates. No safe real signed-PDF corpus is available in the repository; synthetic fixtures alone are insufficient.
 - [ ] Complete independent review of trust-anchor scope and revocation freshness rules.
 
 ## Engineering and security gates before public API hosting
@@ -38,6 +53,7 @@ Production status: NOT READY. The validator remains preliminary-only and must no
 - [ ] Keep remote retrieval disabled until a separately reviewed allowlist-based fetcher is implemented with SSRF protections, redirect restrictions, DNS/IP checks, timeouts, response-size limits, caching, and audit logs.
 - [ ] Test encrypted PDFs, malformed PDFs, oversized uploads, parser exceptions, decompression/resource exhaustion, and cleanup after success/failure.
 - [ ] Verify temporary-file handling and cleanup. Do not claim memory-only handling: Starlette UploadFile may spool to OS temporary storage.
+- [ ] Select/provision a production host and obtain deployment authority/secrets; none are available in this repository task, so no public deployment was attempted.
 - [ ] Configure HTTPS, exact CORS origins, authentication/abuse controls as appropriate, rate limits, request/body limits at proxy and application layers, concurrency limits, monitoring, and alerting.
 - [ ] Run dependency/security review, load/concurrency tests, and production deployment smoke tests.
 - [ ] Provision trust bundle and CRL cache outside Git, mounted read-only; never store private keys.
