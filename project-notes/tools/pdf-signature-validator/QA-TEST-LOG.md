@@ -64,3 +64,12 @@ Overall QA status: **API CI PASS (7 tests, including valid unsigned-PDF parser p
 - CCA states signer certificate plus the complete issuer chain to the root are needed. It also says historical verification after DSC expiry requires issuer certificates and CRLs retained from signing time, and recommends long-term archival signature formats. These requirements remain release gates.
 - No signed real-world PDF, CCA chain, CRL/OCSP, timestamp or historical-signature test has been completed. CI passing does not mean the tool is production-ready.
 - Source: https://www.cca.gov.in/guidelines.html ; https://www.cca.gov.in/sites/files/pdf/guidelines/CCA-IOG.pdf ; https://cca.gov.in/index.php/signature_verification.html
+
+
+## 2026-12-15 — Multi-signature isolation and upload cleanup hardening
+- Code review found that pyHanko `ValidationContext` objects are stateful and accumulate certificate/revocation evidence. The validator now creates a separate context for each embedded signature so one signer’s evidence cannot bleed into another signer’s validation.
+- Added a synthetic unit test asserting two signatures receive two distinct validation contexts; this is a mocked control-flow test, not a real cryptographic signed-PDF test.
+- Upload file closure now runs in a `finally` block, including when reading the spooled upload raises an exception.
+- Corrected API coverage for a valid unsigned PDF: it should return `no_signatures` without requiring a CCA trust bundle. This is not a signature-validity pass.
+- Expected test count is now 8. GitHub Actions run #49551942904 was observed installing dependencies; final result has not yet been confirmed at log update time.
+- Remaining release blockers are unchanged: CCA root fingerprint confirmation, CCA policy and revocation/timestamp validation, signed-PDF corpus, hardened temporary storage/runtime limits, browser/security/load QA and hosting approval.
