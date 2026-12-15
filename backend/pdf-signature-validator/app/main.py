@@ -51,7 +51,7 @@ async def health():
         trust_ready = False
     return {
         "service": "infojano-pdf-signature-validator",
-        "status": "ready" if trust_ready else "preliminary_only",
+        "status": "preliminary_only",
         "validation_enabled": True,
         "certificate_trust_enabled": trust_ready,
         "revocation_evidence_configured": bool(
