@@ -49,8 +49,12 @@ footer{text-align:center;padding:25px 12px 45px;color:#72819a;font-size:12px}
 <section class="panel"><h2>What we check</h2><div class="info-grid">
 <div class="info-card"><strong>Signature integrity</strong><p>Whether the embedded signature's cryptographic checks pass for the signed revision.</p></div>
 <div class="info-card"><strong>Certificate trust</strong><p>Whether a certificate path can be built to an explicitly configured trusted root.</p></div>
-<div class="info-card"><strong>Revocation status</strong><p>Whether reliable CRL or OCSP evidence confirms that a certificate was not revoked.</p></div>
+<div class="info-card"><strong>Revocation status</strong><p>Whether reliable, issuer-matched evidence supports a good or revoked status. Missing evidence remains unknown.</p></div>
+<div class="info-card"><strong>Trusted timestamp</strong><p>Whether a timestamp token is present and its signature and trust chain validate. A signer-entered date is not proof of signing time.</p></div>
+<div class="info-card"><strong>Changes after signing</strong><p>Whether later PDF revisions comply with the document's certification and modification permissions.</p></div>
+<div class="info-card"><strong>Algorithms and policy</strong><p>Review the digest and signature algorithms, validation policy and any unsupported constraints.</p></div>
 </div></section>
+<section class="panel"><h2>Understanding the report</h2><p class="sub">Each embedded signature is assessed separately. A PDF with several signatures can have different outcomes for each signer. A trusted timestamp proves that the signed value existed no later than the timestamp time; it does not by itself prove the exact moment the signer created the signature. Later PDF revisions are reviewed separately from the bytes covered by the signature.</p><p class="sub">A technical result is evaluated against the verifier's configured policy and validation time. It is not a government endorsement or a guarantee that the document's statements are true.</p></section>
 <section class="panel faq"><h2>Frequently asked questions</h2>
 <details><summary>Does a signature image mean the PDF is digitally signed?</summary><p>No. A picture of a signature is not the same as an embedded cryptographic PDF signature.</p></details>
 <details><summary>Is this an official government website?</summary><p>No. InfoJano is an independent utility website and is not affiliated with the Government of India or the Controller of Certifying Authorities.</p></details>
