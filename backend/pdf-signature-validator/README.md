@@ -31,8 +31,12 @@ Run tests:
 pytest -q
 ```
 
-## CCA trust bundle
-The API can perform preliminary signature inspection without a CCA bundle, but certificate trust is reported as `not_configured` and final status remains `indeterminate`. Mount a reviewed CCA trust bundle at `CCA_TRUST_BUNDLE` to enable certificate-path evaluation. See [trust/README.md](trust/README.md). Do not use the host operating-system trust list as a substitute.
+## CCA trust and revocation evidence
+The API accepts a reviewed CCA trust bundle at `CCA_TRUST_BUNDLE`, DER CRLs in `CCA_CRL_BUNDLE_DIR` (files ending in `.crl` or `.der`), and DER OCSP responses in `CCA_OCSP_BUNDLE_DIR` (files ending in `.ocsp` or `.der`). Defaults are `/app/trust/cca-trust-bundle.pem`, `/app/trust/crls`, and `/app/trust/ocsp`.
+
+The validator supplies the local CRL/OCSP evidence to pyHanko with `revocation_mode="hard-fail"` and `allow_fetching=False`. It never follows AIA, CRL or OCSP URLs extracted from an uploaded PDF. Missing, stale, unrelated or otherwise insufficient evidence must fail validation rather than being treated as good. Keep the directories read-only and update evidence through a controlled, reviewed process. Do not assume a bundle is correct merely because it parses.
+
+**Important:** this wiring does not download, refresh, authenticate or schedule CCA/CA revocation material. The actual roots and CRLs/OCSP responses still need to be obtained from official CCA/issuing-CA sources, fingerprint-checked out-of-band, reviewed for signer/issuer scope and freshness, and tested against real certificates. Until that work is complete, the API must not issue a final Valid verdict. See [trust/README.md](trust/README.md). Do not use the host operating-system trust list as a substitute.
 
 ## Hardened runtime example
 A non-production Docker Compose example is provided at `deploy/compose.hardened.example.yaml`. It demonstrates a read-only container filesystem, dedicated size-limited `/tmp` tmpfs for Starlette's multipart spool, non-root execution, dropped Linux capabilities, no-new-privileges, process/memory/CPU limits and loopback-only API binding. It is a starting point only: verify the runtime UID, host tmpfs behaviour, reverse-proxy request buffering/body limits, TLS, rate limits, network egress and monitoring on the selected host. The example is not a deployment approval or a complete production security review.
