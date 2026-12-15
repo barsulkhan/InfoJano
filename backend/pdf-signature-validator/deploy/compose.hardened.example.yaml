@@ -16,7 +16,7 @@ services:
       MAX_UPLOAD_BYTES: "20971520"
       TMPDIR: /tmp
     volumes:
-      - ./trust/cca-trust-bundle.pem:/app/trust/cca-trust-bundle.pem:ro
+      - ../trust/cca-trust-bundle.pem:/app/trust/cca-trust-bundle.pem:ro
     tmpfs:
       - /tmp:rw,noexec,nosuid,nodev,size=64m,mode=1777
     ports:
