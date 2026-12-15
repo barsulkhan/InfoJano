@@ -167,5 +167,5 @@ Limitations:
 - Competitor feature/privacy statements are publisher claims, not independent penetration tests.
 - Numeric keyword volumes, trends, KD, CPC and publisher RPM were not collected. No numbers have been invented.
 - No direct competitor upload was submitted and no competitor backend was reverse-engineered.
-- Full CCA IOG v4.1 PDF text and clauses still need review.
+- The complete 122-page CCA IOG v4.1 PDF was opened and its initial relevant sections were reviewed: PKI hierarchy/sub-CA, certificate fields/extensions, Key Usage, certificate policies, CRL distribution points, AIA/OCSP, CRL profile and Annexure IV application developer guidance. A clause-by-clause implementation/test matrix and review of the version history remain pending. The cover/document-control page states v4.1 dated 16 June 2026, while many interior running footers still display Version 4.0; this discrepancy is recorded for confirmation.
 - No code, sample PDF validation, browser QA or deployment has been performed.
