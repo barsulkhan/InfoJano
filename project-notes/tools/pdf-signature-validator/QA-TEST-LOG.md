@@ -86,3 +86,13 @@ Overall QA status: **API CI PASS (7 tests, including valid unsigned-PDF parser p
 - Frontend JavaScript syntax: PASS.
 - Docker image build: PASS (CI build only; image not published).
 - This verifies the automated scaffold tests only. It does not validate a real CCA-signed PDF and does not make the web UI usable: API URL remains blank and no backend has been deployed.
+
+
+## 2026-12-15 — Preparation for user-run preliminary tests
+- Changed missing-CCA-bundle behaviour: the API can now attempt preliminary PDF signature integrity inspection with an empty trust-root set. This does **not** establish certificate trust. The response must say `trust_status=not_configured` and `final_status=indeterminate`.
+- Added a mocked regression test proving that even a synthetic positive library trust flag cannot be promoted to trusted when no CCA bundle is configured.
+- Health endpoint now distinguishes preliminary API availability from certificate trust readiness and explicitly reports that final Valid verdicts are disabled.
+- Removed the hard-coded Compose UID override so the container uses the non-root UID defined by its Dockerfile; this avoids an image/runtime UID mismatch.
+- This mode is suitable only for controlled development testing. It is not CCA-compliant validation and must not be presented as a final certificate validity check.
+- The frontend still has no configured API URL; no public test link or deployment has been created.
+- Latest expected test count: 10. Awaiting a fresh completed CI run for these changes.
