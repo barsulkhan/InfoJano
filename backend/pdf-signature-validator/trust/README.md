@@ -1,6 +1,6 @@
 # India CCA Trust Store — Not Yet Configured
 
-**Current state: no certificate files are bundled. Preliminary cryptographic inspection may run without the CCA trust bundle, but certificate trust is reported as `not_configured` and the final verdict remains `indeterminate`. No final Valid result is possible.
+**Current state (15 December 2026): no certificate files are bundled. Preliminary cryptographic inspection may run without the CCA trust bundle, but certificate trust is reported as `not_configured` and the final verdict remains `indeterminate`. No final Valid result is possible.
 
 ## Official CCA repository facts checked on 15 December 2026
 
