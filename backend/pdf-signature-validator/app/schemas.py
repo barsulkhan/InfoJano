@@ -15,6 +15,13 @@ class SignatureResult(BaseModel):
     trust_status: Literal["trusted", "untrusted", "not_configured", "indeterminate"]
     revocation_status: Literal["not_checked", "good", "revoked", "unknown"]
     coverage: str | None = None
+    signing_time: str | None = None
+    signing_time_source: str | None = None
+    timestamp_status: Literal["valid", "invalid", "indeterminate", "not_present"] = "indeterminate"
+    timestamp_time: str | None = None
+    digest_algorithm: str | None = None
+    signature_algorithm: str | None = None
+    docmdp_ok: bool | None = None
     modification_analysis: str
     final_status: FinalStatus
     details: list[str] = Field(default_factory=list)
