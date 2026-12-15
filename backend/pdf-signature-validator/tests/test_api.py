@@ -16,8 +16,10 @@ def test_health_reports_setup_required_when_trust_bundle_missing(monkeypatch):
     ))
     response = client.get("/health")
     assert response.status_code == 200
-    assert response.json()["status"] == "setup_required"
-    assert response.json()["validation_enabled"] is False
+    assert response.json()["status"] == "preliminary_only"
+    assert response.json()["validation_enabled"] is True
+    assert response.json()["certificate_trust_enabled"] is False
+    assert response.json()["final_valid_verdict_enabled"] is False
 
 
 def test_rejects_non_pdf_extension():
