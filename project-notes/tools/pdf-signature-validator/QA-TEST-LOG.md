@@ -39,3 +39,12 @@ Overall QA status: **Python API CI PASS (4 tests); frontend syntax check and bro
 - First run #49549109062 failed during pytest collection because the backend package path was not on pytest's import path. Python compile passed. Root cause fixed with `backend/pdf-signature-validator/pytest.ini` (`pythonpath = .`).
 - Follow-up run #49549239526: dependency installation PASS; Python compileall PASS; pytest PASS — 4 passed, 2 deprecation warnings (Starlette/httpx TestClient and pyHanko DSA dependency notice). The warnings are recorded, not hidden.\n- Latest run #49549392712: dependency installation PASS; Python compileall PASS; pytest 4 passed; `node --check pdf-signature-validator.js` PASS; overall workflow SUCCESS.
 - A Node JavaScript syntax check was added afterward; its workflow result is pending.
+
+| QA-017 | API response security headers | `nosniff`, `no-store`, `DENY`, no-referrer, restrictive permissions | Added; latest CI pending | backend/pdf-signature-validator/app/main.py |
+| QA-018 | Upload-size limit enforcement | Reject request above configured byte limit with HTTP 413 | Added; latest CI pending | backend/pdf-signature-validator/tests/test_api.py |
+| QA-019 | Docker image build | Build isolated non-root API container without publishing image | Added to workflow; latest CI pending | backend/pdf-signature-validator/Dockerfile |
+
+## CCA trust research update — 15 December 2026
+- Official CCA root page currently lists CCA India 2022 and CCA India 2022 SPL as existing roots, with validity through 2042. Expired roots are separately listed by CCA. The trust-store README records these facts and requires out-of-band SHA-256 thumbprint verification via CCA before use.
+- CCA states signer certificate plus complete issuer chain to root are required; verification after certificate expiry requires issuer certificates and CRLs retained from signing time; long-term archival signature format is recommended for long-term verification.
+- CCA lists CRL publication and OCSP service. Actual network retrieval is not implemented yet; arbitrary PDF-provided endpoints must not be fetched.
