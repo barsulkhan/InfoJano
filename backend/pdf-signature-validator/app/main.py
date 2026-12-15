@@ -9,7 +9,7 @@ from starlette.concurrency import run_in_threadpool
 
 from .config import get_settings
 from .schemas import ValidationReport
-from .validator import InvalidPdf, TrustStoreNotReady, validate_pdf_bytes
+from .validator import InvalidPdf, TrustStoreNotReady, _load_trust_roots, validate_pdf_bytes
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("infojano.pdf-validator")
@@ -34,7 +34,11 @@ app.add_middleware(
 
 @app.get("/health")
 async def health():
-    trust_ready = Path(settings.cca_trust_bundle).is_file()
+    try:
+        _load_trust_roots(settings.cca_trust_bundle)
+        trust_ready = True
+    except TrustStoreNotReady:
+        trust_ready = False
     return {
         "service": "infojano-pdf-signature-validator",
         "status": "ready" if trust_ready else "setup_required",
