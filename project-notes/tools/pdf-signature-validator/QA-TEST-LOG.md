@@ -73,3 +73,7 @@ Overall QA status: **API CI PASS (7 tests, including valid unsigned-PDF parser p
 - Corrected API coverage for a valid unsigned PDF: it should return `no_signatures` without requiring a CCA trust bundle. This is not a signature-validity pass.
 - Expected test count is now 8. GitHub Actions run #49551942904 was observed installing dependencies; final result has not yet been confirmed at log update time.
 - Remaining release blockers are unchanged: CCA root fingerprint confirmation, CCA policy and revocation/timestamp validation, signed-PDF corpus, hardened temporary storage/runtime limits, browser/security/load QA and hosting approval.
+
+
+- Follow-up workflow #49552207947: compileall PASS, pytest step PASS, JavaScript syntax PASS; Docker build was still in progress when last checked. The test step ran with the 8-test suite present at that commit.
+- Added a ninth test afterward for a malformed file that has a PDF header but invalid internal structure. This latest test has not yet been confirmed by a completed CI run; do not include it in the passing count until verified.
