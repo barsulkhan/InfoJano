@@ -54,3 +54,13 @@ Overall QA status: **API CI PASS (7 tests, including valid unsigned-PDF parser p
 | QA-020 | Valid unsigned PDF parser fixture | Parse a structurally valid PDF and report `no_signatures` without requiring CCA trust bundle | PASS | GitHub Actions run #49550240848; 7 pytest tests passed |
 
 - Latest complete workflow run #49550240848 on commit `eea3e665`: PASS. Python compileall PASS; pytest 7 passed (2 dependency deprecation warnings); Node syntax check PASS; Docker image build PASS. A real structurally valid unsigned PDF fixture is now parsed successfully. This is not a signed-PDF validation test.
+
+
+## 2026-12-15 — Current PR verification and CCA IOG v4.1 clarification
+- Reconciled this log against the current development branch and latest workflow run #49550240848.
+- Current CI evidence: Python compileall PASS; pytest **7 passed** (2 dependency deprecation warnings); Node syntax check PASS; Docker build PASS (image not published).
+- QA-012 through QA-020 above describe the current state; older entries describing “backend not implemented” or 6 tests are historical snapshots and are superseded by the latest run.
+- Official CCA Guidelines index currently identifies CCA-IOG **Version 4.1, dated 16 June 2026**, and CCA-CP **Version 1.10, dated 1 July 2025**. The IOG PDF cover/document-control page also says v4.1. Some extracted interior running footers still show v4.0; this is a document pagination/footer inconsistency, not evidence that the current index reverted to v4.0.
+- CCA states signer certificate plus the complete issuer chain to the root are needed. It also says historical verification after DSC expiry requires issuer certificates and CRLs retained from signing time, and recommends long-term archival signature formats. These requirements remain release gates.
+- No signed real-world PDF, CCA chain, CRL/OCSP, timestamp or historical-signature test has been completed. CI passing does not mean the tool is production-ready.
+- Source: https://www.cca.gov.in/guidelines.html ; https://www.cca.gov.in/sites/files/pdf/guidelines/CCA-IOG.pdf ; https://cca.gov.in/index.php/signature_verification.html
