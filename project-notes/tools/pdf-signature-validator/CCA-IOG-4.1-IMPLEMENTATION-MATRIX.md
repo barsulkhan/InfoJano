@@ -64,6 +64,9 @@ User should not upload Aadhaar, PAN, bank, medical or other sensitive PDFs for e
 
 Do not ask for a real sensitive document unless there is a compelling reason and the production privacy/security controls have been reviewed.
 
+## Engineering review finding — multipart temporary storage
+FastAPI/Starlette `UploadFile` uses a spooled temporary file internally; it may spill from memory to the operating system temporary directory before the route reads it. Therefore the current implementation must not be described as strictly memory-only. Before production, mount a dedicated size-limited tmpfs for `/tmp` (or use a deliberately designed streaming parser), set restrictive permissions, verify cleanup on success/error/timeout/process termination, and confirm the reverse proxy and container do not persist request bodies. The application currently does not deliberately save uploaded PDFs to an application data directory, but that alone is not proof of zero disk writes.
+
 ## Current blockers
 1. CCA out-of-band root fingerprint confirmation not yet received.
 2. No curated official CA/sub-CA chain bundle.
