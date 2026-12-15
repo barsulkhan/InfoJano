@@ -115,6 +115,7 @@
   }
 
   fileInput.addEventListener("change", () => {
+    if (passwordInput) passwordInput.value = "";
     clearDownload();
     results.replaceChildren();
     resultPanel.hidden = true;
@@ -153,6 +154,8 @@
       const body = new FormData();
       body.append("file", file, file.name);
       if (passwordInput?.value) body.append("password", passwordInput.value);
+      // Do not retain the password in the page after copying it into the request body.
+      if (passwordInput) passwordInput.value = "";
       const response = await fetch(API_BASE_URL.replace(/\/$/, "") + "/api/validate", {
         method: "POST", body, credentials: "omit", cache: "no-store"
       });
@@ -163,6 +166,7 @@
     } catch (error) {
       setStatus(error.message || "Could not complete verification. Please try again.", "error");
     } finally {
+      if (passwordInput) passwordInput.value = "";
       validateButton.disabled = false;
     }
   });
