@@ -1,7 +1,7 @@
 # PDF Digital Signature Validator — QA Test Log
 
 Last updated: 2026-12-15
-Overall QA status: **API CI PASS (6 tests); frontend syntax PASS; Docker image build PASS; real-PDF/CCA validation and browser QA pending**
+Overall QA status: **API CI PASS (7 tests, including valid unsigned-PDF parser path); frontend syntax PASS; Docker image build PASS; signed real-PDF/CCA validation and browser QA pending**
 
 ## Test evidence
 
@@ -28,7 +28,7 @@ Overall QA status: **API CI PASS (6 tests); frontend syntax PASS; Docker image b
 
 | QA-011 | Full CCA IOG v4.1 PDF opened and initial relevant sections reviewed | Identify applicable PKI/certificate/CRL/OCSP/application developer requirements | PASS — initial desk review | https://cca.gov.in/sites/files/pdf/guidelines/CCA-IOG.pdf; clause matrix and version-history reconciliation still pending |
 
-| QA-012 | FastAPI upload/API test suite | Reject wrong file types/magic and fail closed without CCA trust bundle | PASS — 6 tests now | GitHub Actions run #49549822237, Python 3.12, pytest 6 passed |
+| QA-012 | FastAPI upload/API test suite | Reject wrong file types/magic and fail closed without CCA trust bundle | PASS — 7 tests now | GitHub Actions run #49549822237, Python 3.12, pytest 7 passed |
 | QA-013 | Python compile and pytest GitHub Actions workflow | Compile sources and run API tests on PR/push | PASS | Run #49549822237; compileall PASS; pytest 6 passed; 2 dependency deprecation warnings |
 | QA-014 | Frontend preview source added | Mobile-responsive isolated UI; API remains disconnected by default | Source created; browser QA NOT RUN | pdf-signature-validator.html and pdf-signature-validator.js |
 
@@ -50,3 +50,7 @@ Overall QA status: **API CI PASS (6 tests); frontend syntax PASS; Docker image b
 - CCA lists CRL publication and OCSP service. Actual network retrieval is not implemented yet; arbitrary PDF-provided endpoints must not be fetched.
 
 - Latest complete workflow run #49549822237: PASS. Python compileall PASS; pytest 6 passed (2 dependency deprecation warnings); Node syntax check PASS; Docker image build PASS. Docker image was built in CI only and not published/deployed.
+
+| QA-020 | Valid unsigned PDF parser fixture | Parse a structurally valid PDF and report `no_signatures` without requiring CCA trust bundle | PASS | GitHub Actions run #49550240848; 7 pytest tests passed |
+
+- Latest complete workflow run #49550240848 on commit `eea3e665`: PASS. Python compileall PASS; pytest 7 passed (2 dependency deprecation warnings); Node syntax check PASS; Docker image build PASS. A real structurally valid unsigned PDF fixture is now parsed successfully. This is not a signed-PDF validation test.
