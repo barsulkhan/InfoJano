@@ -143,7 +143,7 @@ def validate_pdf_bytes(data: bytes, filename: str, trust_bundle: str, password: 
             details.append(status.pretty_print_details())
             if not trust_configured:
                 details.append("CCA trust bundle is not configured; certificate trust was not evaluated.")
-            details.append("Local CRL/OCSP evidence supplied; hard-fail revocation policy applied." if revocation_configured else "No local CRL/OCSP evidence is configured; revocation cannot be established.")
+            details.append("Local CRL/OCSP evidence was supplied to hard-fail validation; this result does not yet expose a verified per-certificate GOOD status." if revocation_configured else "No local CRL/OCSP evidence is configured; revocation cannot be established.")
             details.append("Final status is deliberately indeterminate until the CCA policy and revocation evidence are implemented and verified.")
 
             if not intact or not cms_valid:
@@ -157,7 +157,9 @@ def validate_pdf_bytes(data: bytes, filename: str, trust_bundle: str, password: 
                 signer=signer,
                 cryptographic_status=crypto_status,
                 trust_status=("trusted" if trusted else "untrusted") if trust_configured else "not_configured",
-                revocation_status=("good" if revocation_configured and trusted else "unknown"),
+                # Do not infer GOOD merely because a bundle exists. A per-certificate
+                # revocation result must be explicitly extracted and tested first.
+                revocation_status="unknown",
                 coverage=coverage,
                 modification_analysis=modification_analysis,
                 final_status="indeterminate",
