@@ -50,3 +50,25 @@ def test_missing_trust_store_never_issues_valid_verdict(monkeypatch):
     assert response.status_code in {422, 503}
     if response.status_code == 503:
         assert "not configured" in response.json()["detail"].lower()
+
+
+
+def test_health_includes_security_headers():
+    response = client.get("/health")
+    assert response.headers["x-content-type-options"] == "nosniff"
+    assert response.headers["cache-control"] == "no-store"
+    assert response.headers["x-frame-options"] == "DENY"
+
+
+def test_rejects_upload_over_configured_limit(monkeypatch):
+    from app import main
+    monkeypatch.setattr(main, "settings", SimpleNamespace(
+        cca_trust_bundle="/definitely/missing/cca.pem",
+        allowed_origins=("http://localhost:8000",),
+        max_upload_bytes=32,
+    ))
+    response = client.post(
+        "/api/validate",
+        files={"file": ("large.pdf", b"%PDF-" + b"x" * 40, "application/pdf")},
+    )
+    assert response.status_code == 413
