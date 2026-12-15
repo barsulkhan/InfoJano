@@ -1,0 +1,28 @@
+from __future__ import annotations
+
+from typing import Literal
+from pydantic import BaseModel, Field
+
+
+FinalStatus = Literal["valid", "invalid", "indeterminate", "valid_with_warnings"]
+
+
+class SignatureResult(BaseModel):
+    index: int = Field(ge=1)
+    field_name: str | None = None
+    signer: str | None = None
+    cryptographic_status: Literal["passed", "failed", "indeterminate"]
+    trust_status: Literal["trusted", "untrusted", "not_configured", "indeterminate"]
+    revocation_status: Literal["not_checked", "good", "revoked", "unknown"]
+    coverage: str | None = None
+    modification_analysis: str
+    final_status: FinalStatus
+    details: list[str] = Field(default_factory=list)
+
+
+class ValidationReport(BaseModel):
+    filename: str
+    signature_count: int = Field(ge=0)
+    document_status: Literal["signatures_found", "no_signatures", "indeterminate"]
+    signatures: list[SignatureResult] = Field(default_factory=list)
+    notice: str

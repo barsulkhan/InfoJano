@@ -1,3 +1,4 @@
+| PDF Digital Signature Validator | tools/pdf-signature-validator/ | Development scaffold in progress — FastAPI/pyHanko API skeleton, noindex frontend preview, pytest CI PASS (7 tests); Node syntax CI PASS; Docker build CI PASS; CCA IOG v4.1 implementation/test matrix drafted; no CCA trust bundle, signed-PDF evidence, final verdict or live API | 2026-12-15 | Implement hardened CRL/OCSP + timestamp/path policy; resolve multipart temporary-file handling; build signed-PDF corpus; runtime/browser/security QA; hosting decision before any release |
 | InfoJano Homepage — Claude Artifact reference | tools/homepage-redesign/ | In progress — rebuilt on `redesign/claude-artifact-homepage` from supplied Claude Artifact; 26 tool cards/search/SEO links preserved; static ID/anchor checks pass; browser QA and deployment pending | 2026-12-03 | Review PR and complete real-browser desktop/mobile QA before merge/deployment |\n| Photo Print Studio | tools/photo-print-studio/ | In progress — research GO; local-first MVP source + homepage tool-grid card, sitemap and service-worker integration added; functional/browser/physical print QA pending | 2026-12-03 | Run source/runtime and browser QA; verify exact 300 DPI exports and physical print scale; QR intake deferred to Phase 2 |
 
 | USA + India SEO Competitor Research | SEO opportunity dossier | Research saved — limited GSC sample (Nov 13–15 only), source audit and public competitor-page review; recommendations only; no implementation/deployment | 2026-11-17 | Obtain full date-scoped GSC export + URL Inspection; approve page-specific copy/product changes before PR |
@@ -135,3 +136,10 @@ Last updated: 2026-11-15
 - Global footer QA passes on latest head (run 47176184370).
 - Tool APK workflow icon/manifest/APK matrix validation passed; APK packaging still running at last status.
 - Real browser, print-output and physical-device QA remain pending; PR remains draft and unmerged.
+
+
+### 2026-12-15 — PDF Digital Signature Validator planning
+- Created a dedicated tracker, research dossier and QA evidence log on `planning/pdf-signature-validator`.
+- Reviewed repository rules and backend conventions; researched CCA IOG v4.1 listing, active/historic RCAI roots, issuer-chain FAQ, CRL/OCSP services, pyHanko validation capabilities and visible competitors.
+- Decision: conditional GO for India CCA-first MVP; separate secure API container, ephemeral-only PDF processing. No application code, homepage, shared navigation, calculators, protected workflows, Cloudflare or production settings changed.
+- Quantitative keyword metrics, clause-to-test matrix and IOG version-history reconciliation remain pending; no search volume/CPC numbers invented.

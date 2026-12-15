@@ -1,0 +1,60 @@
+# InfoJano PDF Signature Validator — Backend
+
+Status: **development scaffold; not production-ready and not connected to the website**. The UI endpoint is intentionally blank and the API is not deployed or connected to the website. Without an independently verified CCA bundle, only preliminary integrity inspection is available and certificate trust remains unconfigured.
+
+## Architecture
+- Python 3.12 + FastAPI API in a separate container.
+- pyHanko 0.38.0 for PDF embedded-signature parsing and preliminary validation.
+- Explicit CCA trust bundle. Operating-system/TLS roots are never used as document-signature trust.
+- No online certificate fetching in this initial scaffold. This prevents certificate-controlled outbound requests/SSRF while the network policy is being designed.
+- Upload limit: 20 MiB. The route reads a bounded byte buffer and does not deliberately save PDFs to an application data directory. Important: Starlette/FastAPI `UploadFile` uses a spooled temporary file and may spill to the OS temp directory. Strict ephemeral-only production processing therefore requires a dedicated size-limited tmpfs for `/tmp` (or a reviewed streaming implementation), cleanup verification, and proxy/container body-retention controls. Do not claim memory-only processing until this is tested.
+- Non-root container user; one Uvicorn worker by default. Production requires container CPU/memory/time limits and reverse-proxy request limits.
+
+## Local development
+Python 3.12 is recommended.
+
+```bash
+cd backend/pdf-signature-validator
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload
+```
+
+Health endpoint: `GET http://127.0.0.1:8000/health`
+
+Validation endpoint: `POST /api/validate` with multipart field `file`.
+
+Run tests:
+
+```bash
+pytest -q
+```
+
+## CCA trust bundle
+The API can perform preliminary signature inspection without a CCA bundle, but certificate trust is reported as `not_configured` and final status remains `indeterminate`. Mount a reviewed CCA trust bundle at `CCA_TRUST_BUNDLE` to enable certificate-path evaluation. See [trust/README.md](trust/README.md). Do not use the host operating-system trust list as a substitute.
+
+## Hardened runtime example
+A non-production Docker Compose example is provided at `deploy/compose.hardened.example.yaml`. It demonstrates a read-only container filesystem, dedicated size-limited `/tmp` tmpfs for Starlette's multipart spool, non-root execution, dropped Linux capabilities, no-new-privileges, process/memory/CPU limits and loopback-only API binding. It is a starting point only: verify the runtime UID, host tmpfs behaviour, reverse-proxy request buffering/body limits, TLS, rate limits, network egress and monitoring on the selected host. The example is not a deployment approval or a complete production security review.
+
+## Important validation limitation
+This first scaffold disables network fetching. It does not perform live CRL/OCSP revocation checks and deliberately returns `indeterminate` as the final status even when pyHanko's preliminary status is positive. No green “Signature Valid” verdict is possible yet.
+
+The exact CCA certificate path policy, historical trust policy, timestamp validation, revocation freshness and PDF modification policy still require implementation and test evidence. A library status must not be promoted to a legal or official-government statement.
+
+## Security requirements before public hosting
+- Run the parser in a dedicated container with CPU, memory, process and wall-clock limits.
+- Apply reverse-proxy body limits, request timeouts and per-IP rate limits.
+- Keep the CCA bundle read-only; verify root fingerprints out-of-band.
+- Keep CORS restricted to the exact production origin.
+- Do not permit arbitrary AIA/CRL/OCSP URLs until an SSRF-safe egress design is implemented.
+- Mount a dedicated size-limited tmpfs for the multipart spool/temp directory; verify cleanup after success, parser error, timeout and process termination. Ensure proxy/container request-body buffering is not persistent.
+- Do not store uploaded PDFs or extracted signer identities; ensure infrastructure logs omit request bodies and filenames where feasible.
+- Add malware/resource exhaustion and concurrency tests.
+- Configure HTTPS, monitoring, patching and incident response before production.
+
+## References
+- CCA guidelines: https://cca.gov.in/guidelines.html
+- CCA roots: https://www.cca.gov.in/root_certificate.html
+- pyHanko validation API: https://docs.pyhanko.eu/en/stable/api-docs/pyhanko.sign.validation.html
+- pyHanko validation security guidance: https://docs.pyhanko.eu/en/latest/lib-guide/validation/general-api.html

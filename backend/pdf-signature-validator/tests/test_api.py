@@ -1,0 +1,206 @@
+from types import SimpleNamespace
+
+from fastapi.testclient import TestClient
+
+from app.main import app
+
+client = TestClient(app)
+
+
+def test_health_reports_setup_required_when_trust_bundle_missing(monkeypatch):
+    from app import main
+    monkeypatch.setattr(main, "settings", SimpleNamespace(
+        cca_trust_bundle="/definitely/missing/cca.pem",
+        allowed_origins=("http://localhost:8000",),
+        max_upload_bytes=20 * 1024 * 1024,
+    ))
+    response = client.get("/health")
+    assert response.status_code == 200
+    assert response.json()["status"] == "preliminary_only"
+    assert response.json()["validation_enabled"] is True
+    assert response.json()["certificate_trust_enabled"] is False
+    assert response.json()["final_valid_verdict_enabled"] is False
+
+
+def test_rejects_non_pdf_extension():
+    response = client.post(
+        "/api/validate",
+        files={"file": ("not-a-pdf.txt", b"hello", "text/plain")},
+    )
+    assert response.status_code == 415
+
+
+def test_rejects_wrong_pdf_magic():
+    response = client.post(
+        "/api/validate",
+        files={"file": ("fake.pdf", b"not a pdf", "application/pdf")},
+    )
+    assert response.status_code == 422
+
+
+def test_rejects_malformed_pdf_with_pdf_header():
+    response = client.post(
+        "/api/validate",
+        files={"file": ("broken.pdf", b"%PDF-1.7\\nnot-a-structured-pdf", "application/pdf")},
+    )
+    assert response.status_code == 422
+
+
+def test_unsigned_pdf_is_reported_without_a_trust_store():
+    response = client.post(
+        "/api/validate",
+        files={"file": ("unsigned.pdf", _minimal_unsigned_pdf(), "application/pdf")},
+    )
+    assert response.status_code == 200
+    assert response.json()["document_status"] == "no_signatures"
+    assert response.json()["signature_count"] == 0
+
+
+
+def test_health_includes_security_headers():
+    response = client.get("/health")
+    assert response.headers["x-content-type-options"] == "nosniff"
+    assert response.headers["cache-control"] == "no-store"
+    assert response.headers["x-frame-options"] == "DENY"
+
+
+def test_rejects_upload_over_configured_limit(monkeypatch):
+    from app import main
+    monkeypatch.setattr(main, "settings", SimpleNamespace(
+        cca_trust_bundle="/definitely/missing/cca.pem",
+        allowed_origins=("http://localhost:8000",),
+        max_upload_bytes=32,
+    ))
+    response = client.post(
+        "/api/validate",
+        files={"file": ("large.pdf", b"%PDF-" + b"x" * 40, "application/pdf")},
+    )
+    assert response.status_code == 413
+
+
+
+def _minimal_unsigned_pdf():
+    objects = [
+        b"<< /Type /Catalog /Pages 2 0 R >>",
+        b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+        b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>",
+        b"<< /Length 39 >>\nstream\nBT /F1 12 Tf 72 720 Td (Test PDF) Tj ET\nendstream",
+        b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    ]
+    output = bytearray(b"%PDF-1.4\n")
+    offsets = [0]
+    for number, body in enumerate(objects, start=1):
+        offsets.append(len(output))
+        output.extend(f"{number} 0 obj\n".encode())
+        output.extend(body)
+        output.extend(b"\nendobj\n")
+    xref_offset = len(output)
+    output.extend(f"xref\n0 {len(objects) + 1}\n".encode())
+    output.extend(b"0000000000 65535 f \n")
+    for offset in offsets[1:]:
+        output.extend(f"{offset:010d} 00000 n \n".encode())
+    output.extend(
+        f"trailer\n<< /Size {len(objects) + 1} /Root 1 0 R >>\nstartxref\n{xref_offset}\n%%EOF\n".encode()
+    )
+    return bytes(output)
+
+
+def test_valid_unsigned_pdf_is_reported_as_no_signatures():
+    from app.validator import validate_pdf_bytes
+
+    report = validate_pdf_bytes(
+        _minimal_unsigned_pdf(),
+        "unsigned.pdf",
+        "/definitely/missing/cca.pem",
+    )
+    assert report.document_status == "no_signatures"
+    assert report.signature_count == 0
+    assert report.signatures == []
+
+
+
+def test_each_signature_gets_an_isolated_validation_context(monkeypatch):
+    from app import validator
+
+    contexts = []
+    signatures = [object(), object()]
+
+    class FakeReader:
+        def __init__(self, stream, strict=True):
+            self.embedded_signatures = signatures
+
+    def context_factory(**kwargs):
+        context = object()
+        contexts.append(context)
+        assert kwargs["allow_fetching"] is False
+        return context
+
+    seen_contexts = []
+
+    def fake_validate(signature, signer_validation_context):
+        seen_contexts.append(signer_validation_context)
+        return SimpleNamespace(
+            intact=True,
+            valid=True,
+            trusted=True,
+            signing_cert=None,
+            coverage=None,
+            diff_result=None,
+            pretty_print_details=lambda: "Synthetic test status",
+        )
+
+    monkeypatch.setattr(validator, "PdfFileReader", FakeReader)
+    monkeypatch.setattr(validator, "_load_trust_roots", lambda _path: [object()])
+    monkeypatch.setattr(validator, "ValidationContext", context_factory)
+    monkeypatch.setattr(validator, "validate_pdf_signature", fake_validate)
+
+    report = validator.validate_pdf_bytes(
+        b"%PDF-1.7\\nsynthetic",
+        "multi-signed.pdf",
+        "/unused/test-bundle.pem",
+    )
+
+    assert report.signature_count == 2
+    assert len(contexts) == 2
+    assert seen_contexts == contexts
+    assert contexts[0] is not contexts[1]
+
+
+
+def test_signature_without_cca_bundle_is_inspected_but_never_trusted(monkeypatch):
+    from app import validator
+
+    class FakeReader:
+        def __init__(self, stream, strict=True):
+            self.embedded_signatures = [object()]
+
+    def context_factory(**kwargs):
+        assert kwargs["trust_roots"] == []
+        assert kwargs["allow_fetching"] is False
+        return object()
+
+    monkeypatch.setattr(validator, "PdfFileReader", FakeReader)
+    monkeypatch.setattr(
+        validator, "_load_trust_roots",
+        lambda _path: (_ for _ in ()).throw(validator.TrustStoreNotReady("not configured")),
+    )
+    monkeypatch.setattr(validator, "ValidationContext", context_factory)
+    monkeypatch.setattr(
+        validator, "validate_pdf_signature",
+        lambda *_args, **_kwargs: SimpleNamespace(
+            intact=True, valid=True, trusted=True, signing_cert=None,
+            coverage=None, diff_result=None,
+            pretty_print_details=lambda: "Synthetic preliminary result",
+        ),
+    )
+
+    report = validator.validate_pdf_bytes(
+        b"%PDF-1.7\\nsynthetic",
+        "sample.pdf",
+        "/missing/cca.pem",
+    )
+    assert report.signature_count == 1
+    assert report.signatures[0].cryptographic_status == "passed"
+    assert report.signatures[0].trust_status == "not_configured"
+    assert report.signatures[0].final_status == "indeterminate"
+    assert "trust bundle is not configured" in " ".join(report.signatures[0].details)

@@ -1,0 +1,148 @@
+from __future__ import annotations
+
+import io
+from pathlib import Path
+from typing import Any
+
+from pyhanko.keys import load_certs_from_pemder
+from pyhanko.pdf_utils.reader import PdfFileReader
+from pyhanko_certvalidator import ValidationContext
+from pyhanko.sign.validation import validate_pdf_signature
+
+from .schemas import SignatureResult, ValidationReport
+
+
+class TrustStoreNotReady(RuntimeError):
+    pass
+
+
+class InvalidPdf(ValueError):
+    pass
+
+
+def _load_trust_roots(bundle_path: str):
+    path = Path(bundle_path)
+    if not path.is_file() or path.stat().st_size == 0:
+        raise TrustStoreNotReady("The CCA trust bundle has not been configured.")
+    try:
+        roots = list(load_certs_from_pemder([str(path)]))
+    except Exception as exc:
+        raise TrustStoreNotReady("The configured CCA trust bundle could not be parsed.") from exc
+    if not roots:
+        raise TrustStoreNotReady("The configured trust bundle contains no certificates.")
+    return roots
+
+
+def _subject_name(cert: Any) -> str | None:
+    try:
+        return cert.subject.human_friendly
+    except Exception:
+        return None
+
+
+def _enum_name(value: Any) -> str | None:
+    if value is None:
+        return None
+    return getattr(value, "name", str(value))
+
+
+def validate_pdf_bytes(data: bytes, filename: str, trust_bundle: str) -> ValidationReport:
+    if not data.startswith(b"%PDF-"):
+        raise InvalidPdf("The uploaded file does not have a valid PDF header.")
+
+    try:
+        reader = PdfFileReader(io.BytesIO(data), strict=True)
+        signatures = list(reader.embedded_signatures)
+    except Exception as exc:
+        raise InvalidPdf("The PDF could not be safely parsed. It may be damaged, encrypted, or unsupported.") from exc
+
+    if not signatures:
+        return ValidationReport(
+            filename=filename,
+            signature_count=0,
+            document_status="no_signatures",
+            signatures=[],
+            notice="No embedded digital signatures were found. A visible signature image is not a cryptographic PDF signature.",
+        )
+
+    try:
+        roots = _load_trust_roots(trust_bundle)
+        trust_configured = True
+    except TrustStoreNotReady:
+        # Allow a preliminary integrity-only inspection for development/testing.
+        # An empty trust list must never be interpreted as a trusted chain.
+        roots = []
+        trust_configured = False
+    # ValidationContext is stateful: it accumulates certificate and revocation
+    # evidence. Create one context per signature to prevent evidence gathered
+    # while processing one signer from influencing another signer.
+    # Remote fetching remains disabled until a reviewed SSRF-safe policy exists.
+    results: list[SignatureResult] = []
+    for index, embedded in enumerate(signatures, start=1):
+        validation_context = ValidationContext(
+            trust_roots=roots,
+            allow_fetching=False,
+        )
+        details: list[str] = []
+        field_name = getattr(embedded, "field_name", None)
+        signer = _subject_name(getattr(embedded, "signer_cert", None))
+        try:
+            status = validate_pdf_signature(
+                embedded,
+                signer_validation_context=validation_context,
+            )
+            intact = bool(status.intact)
+            cms_valid = bool(status.valid)
+            trusted = bool(status.trusted) if trust_configured else False
+            signer = _subject_name(getattr(status, "signing_cert", None)) or signer
+            coverage = _enum_name(getattr(status, "coverage", None))
+            diff_result = getattr(status, "diff_result", None)
+            if diff_result is None:
+                modification_analysis = "not_available"
+            else:
+                modification_analysis = _enum_name(getattr(diff_result, "modification_level", None)) or "analysed"
+
+            details.append(status.pretty_print_details())
+            if not trust_configured:
+                details.append("CCA trust bundle is not configured; certificate trust was not evaluated.")
+            details.append("CRL/OCSP online revocation was not checked in this build.")
+            details.append("Final status is deliberately indeterminate until the CCA policy and revocation evidence are implemented and verified.")
+
+            if not intact or not cms_valid:
+                crypto_status = "failed"
+            else:
+                crypto_status = "passed"
+
+            results.append(SignatureResult(
+                index=index,
+                field_name=str(field_name) if field_name else None,
+                signer=signer,
+                cryptographic_status=crypto_status,
+                trust_status=("trusted" if trusted else "untrusted") if trust_configured else "not_configured",
+                revocation_status="not_checked",
+                coverage=coverage,
+                modification_analysis=modification_analysis,
+                final_status="indeterminate",
+                details=details,
+            ))
+        except Exception:
+            results.append(SignatureResult(
+                index=index,
+                field_name=str(field_name) if field_name else None,
+                signer=signer,
+                cryptographic_status="indeterminate",
+                trust_status="indeterminate",
+                revocation_status="not_checked",
+                coverage=None,
+                modification_analysis="not_available",
+                final_status="indeterminate",
+                details=["This signature could not be fully validated with the currently configured validation policy."],
+            ))
+
+    return ValidationReport(
+        filename=filename,
+        signature_count=len(results),
+        document_status="signatures_found",
+        signatures=results,
+        notice=("Preliminary validation only. CCA trust bundle is not configured, so certificate trust was not evaluated. Final Valid status is disabled until the CCA trust policy, revocation checks and representative test corpus have passed review." if not trust_configured else "Preliminary validation only. Final Valid status is disabled until the CCA trust policy, revocation checks and representative test corpus have passed review."),
+    )
