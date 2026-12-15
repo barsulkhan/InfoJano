@@ -52,16 +52,12 @@ jobs:
         run: |
           CHROME_PATH="$(find "$HOME/.cache/ms-playwright" -type f -name chrome -perm -111 | head -n 1)"
           test -n "$CHROME_PATH"
-          npx --yes lighthouse@12.8.2 http://127.0.0.1:4174/pdf-signature-validator.html \\
-            --chrome-path="$CHROME_PATH" --chrome-flags="--headless --no-sandbox" \\
-            --output=json --output-path=./lighthouse-mobile.json
+          npx --yes lighthouse@12.8.2 http://127.0.0.1:4174/pdf-signature-validator.html --chrome-path="$CHROME_PATH" --chrome-flags="--headless --no-sandbox" --output=json --output-path=./lighthouse-mobile.json
       - name: Run Lighthouse desktop audit on preview
         run: |
           CHROME_PATH="$(find "$HOME/.cache/ms-playwright" -type f -name chrome -perm -111 | head -n 1)"
           test -n "$CHROME_PATH"
-          npx --yes lighthouse@12.8.2 http://127.0.0.1:4174/pdf-signature-validator.html \\
-            --preset=desktop --chrome-path="$CHROME_PATH" --chrome-flags="--headless --no-sandbox" \\
-            --output=json --output-path=./lighthouse-desktop.json
+          npx --yes lighthouse@12.8.2 http://127.0.0.1:4174/pdf-signature-validator.html --preset=desktop --chrome-path="$CHROME_PATH" --chrome-flags="--headless --no-sandbox" --output=json --output-path=./lighthouse-desktop.json
       - name: Upload Lighthouse mobile and desktop reports
         if: always()
         uses: actions/upload-artifact@v4
