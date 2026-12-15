@@ -129,6 +129,8 @@
     }
     if (!file.name.toLowerCase().endsWith(".pdf") || file.size === 0 || file.size > MAX_BYTES) {
       validateButton.disabled = true;
+      uploadTitle.textContent = "Choose PDF file";
+      fileMeta.textContent = "The selected file is not a supported PDF under 20 MB.";
       setStatus("Please choose a non-empty PDF smaller than 20 MB.", "error");
       return;
     }
