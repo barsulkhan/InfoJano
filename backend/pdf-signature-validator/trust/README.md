@@ -50,7 +50,7 @@ Create a reviewed manifest outside Git and fill it only after out-of-band verifi
 
 Until the above process is complete:
 - Keep the trust bundle absent.
-- API health reports `setup_required`.
-- Signed PDF validation returns HTTP 503 rather than a validity result.
+- API health reports `preliminary_only` and explicitly disables final-valid verdicts.
+- The current API may return preliminary signature-integrity details, but certificate trust is `not_configured`, revocation is `not_checked`, and final status remains `indeterminate`. It must never be presented as Valid.
 - The frontend API URL remains blank.
 - No “Signature Valid” result may be issued.
