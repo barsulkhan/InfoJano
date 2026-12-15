@@ -66,9 +66,9 @@ Overall status: **Development scaffold in progress — API and isolated frontend
 - Inspected: current branch tracker, project rules, tool work-tracking standard, existing PDF page conventions and existing backend pattern.
 - Changed: created isolated FastAPI/pyHanko backend scaffold, API schemas, temporary upload route, health route, Dockerfile, requirements, trust-store instructions, pytest tests, GitHub Actions test workflow, noindex frontend preview and frontend JS.
 - Safety: CCA trust bundle is intentionally absent; API returns setup-required/503 without it. Remote certificate/revocation fetching is disabled. Final verdict is hard-coded to indeterminate. No live API URL is configured.
-- Tests and results: tests authored; no local runtime, browser, container build or GitHub Actions run confirmed yet.
-- PR/commit/workflow: branch-only changes; PR pending.
-- Still pending: run CI; full CCA clause matrix; trust-store verification; sample PDFs; revocation/SSRF-safe egress; host selection; browser QA.
+- Tests and results: GitHub Actions run #49549239526 passed Python compileall and pytest (4 passed, 2 dependency deprecation warnings). First run failed at pytest collection with `ModuleNotFoundError: app`; added `pytest.ini` (`pythonpath = .`) and rerun passed. Node syntax check was added afterward; its latest run is pending. No browser QA, container image build or actual signed-PDF validation performed.
+- PR/commit/workflow: Draft PR #427 opened; API test run #49549239526 PASS; frontend syntax check run pending.
+- Still pending: frontend syntax CI; full CCA clause matrix; trust-store verification; sample PDFs; revocation/SSRF-safe egress; host selection; browser QA; container security/runtime tests.
 - Protected areas preserved: homepage/header/hero/navigation, calculators, crop/print workflows, sitemap, service worker, privacy policy, DNS, Cloudflare and production site.
 
 ### 2026-12-15 — Planning, market and CCA standards review
