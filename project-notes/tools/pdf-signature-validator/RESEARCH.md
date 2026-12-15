@@ -169,3 +169,11 @@ Limitations:
 - No direct competitor upload was submitted and no competitor backend was reverse-engineered.
 - The complete 122-page CCA IOG v4.1 PDF was opened and its initial relevant sections were reviewed: PKI hierarchy/sub-CA, certificate fields/extensions, Key Usage, certificate policies, CRL distribution points, AIA/OCSP, CRL profile and Annexure IV application developer guidance. A clause-by-clause implementation/test matrix and review of the version history remain pending. The cover/document-control page states v4.1 dated 16 June 2026, while many interior running footers still display Version 4.0; this discrepancy is recorded for confirmation.
 - A development-only FastAPI/pyHanko scaffold and noindex frontend preview have since been committed on a non-main branch. No actual PDF signature validation, browser QA or deployment has been performed.
+
+
+## 13. CCA IOG v4.1 version reconciliation — 2026-12-15
+- The current official CCA Guidelines index identifies CCA-IOG **Version 4.1**, dated **16 June 2026**, and CCA-CP **Version 1.10**, dated **1 July 2025**: https://www.cca.gov.in/guidelines.html
+- The official IOG PDF cover/document-control section identifies the same v4.1 release/date: https://www.cca.gov.in/sites/files/pdf/guidelines/CCA-IOG.pdf
+- Some extracted interior running footers in the PDF still display “Version 4.0”. Treat this as an apparent stale footer/pagination inconsistency; do not silently treat those footer strings as a different current release. The official index and document-control section are the controlling release identifiers for this research note.
+- CCA's signature-verification guidance says the signer certificate and complete issuer chain up to the root are required. For verification after signer DSC expiry, issuer certificates and CRLs from signing time are needed; long-term archival signature formats are recommended: https://cca.gov.in/index.php/signature_verification.html
+- Release impact: the existing initial review is not a substitute for a clause-by-clause v4.1 requirements-to-tests matrix. Keep CARD-006's detailed matrix open and do not claim standards compliance until each applicable requirement is mapped to implementation and test evidence.
