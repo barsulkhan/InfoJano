@@ -1,0 +1,76 @@
+# PDF Digital Signature Validator — Work Tracker
+
+Last updated: 2026-12-15
+Tool page: `pdf-signature-validator.html` (not created)
+Overall status: **Research complete — conditional GO; implementation not started**
+
+## User-approved scope and constraints
+- Build an InfoJano tool for validating embedded PDF digital signatures, with India CCA trust hierarchy as the first market.
+- Architecture selected: separate secure API server; temporary processing only; no permanent PDF storage.
+- Keep original signed PDF unchanged. Any optional visual/flattened display copy is a separate convenience artifact and must never be described as the original signed record.
+- No changes to homepage header, hero, navigation, calculators, ID-card/Aadhaar/Voter/Ration workflows, global CSS/JS, DNS, Cloudflare, or production deployment as part of this planning task.
+- This branch contains planning documentation only. Frontend/backend code requires a separate explicit implementation approval after research and hosting decisions.
+
+## Feature cards
+
+### Completed
+- [x] [CARD-001] Repository rules and architecture inspection — read `PROJECT_RULES.md`, `README.md`, `docs/PROJECT_HANDOFF.md`, `docs/APPROVED_SITE_BASELINE.md`, `project-notes/TOOL-WORK-TRACKING-STANDARD.md`, `project-notes/TOOL-RESEARCH-STANDARD.md`, existing backend scaffolds and tool index. No application code changed.
+- [x] [CARD-002] Initial architecture — separate Python API/container, pyHanko candidate engine, explicit CCA trust configuration, ephemeral file handling, structured per-signature report.
+- [x] [CARD-003] Market and competitor desk research — India-first; reviewed SignValid, PDFCraft, pdfsignature.in, kitkeeps, ToolNinja and Adobe Reader workflow. Quantitative keyword metrics unavailable/not yet measured.
+- [x] [CARD-004] CCA source review — current CCA IOG v4.1 (16 June 2026) identified; active roots and historic root listings, certificate-chain FAQ, CRL/OCSP service information recorded.
+- [x] [CARD-005] Research decision — **conditional GO** for a tightly scoped India CCA validator, subject to representative real-PDF test corpus, trust-store verification, security review and hosting/cost approval.
+
+### In progress
+- [ ] [CARD-006] Obtain and inspect the complete CCA Interoperability Guidelines v4.1 PDF and map every applicable requirement to tests. The public CCA index confirms the version/date; full clause-by-clause review is not yet complete.
+
+### Backlog
+- [ ] [CARD-007] Confirm hosting provider, region, budget, resource limits, retention controls and operational owner.
+- [ ] [CARD-008] Build and verify a representative, lawfully obtained test corpus covering current and historic CCA roots, valid/invalid/tampered/multi-signature/password-protected PDFs, timestamps, revocation and inconclusive network states.
+- [ ] [CARD-009] Implement backend API and isolated validation engine after explicit approval.
+- [ ] [CARD-010] Build frontend page and integration after explicit approval.
+- [ ] [CARD-011] Security, functional, mobile/desktop, accessibility and load QA.
+- [ ] [CARD-012] Release review and deployment approval.
+
+## Proposed architecture
+- Static frontend: new isolated `pdf-signature-validator.html` and `pdf-signature-validator.js`; do not modify shared header/hero/navigation.
+- API: separate container-hosted Python + FastAPI service, not a GitHub Pages-only implementation and not a Cloudflare Worker doing the cryptographic processing.
+- Engine candidate: pyHanko with explicit validation contexts and explicitly configured trust roots; exact version and dependency lock to be selected during implementation.
+- Trust: pinned CCA RCAI root and licensed-CA certificates obtained from official CCA repositories; verify root fingerprints out-of-band; maintain versioned trust-store provenance and update process.
+- Revocation: CRL/OCSP with bounded timeouts, freshness checks and fail-closed/indeterminate semantics. Never call arbitrary user-controlled URLs; constrain certificate-discovered network retrieval against SSRF.
+- File lifecycle: stream to isolated temporary memory/ephemeral storage, strict limits, delete after response/timeout; no permanent PDF, extracted personal data or signature-result storage.
+- Result: per-signature structured report distinguishing cryptographic integrity, coverage, certificate path, signing-time evidence, revocation, timestamp and post-signing changes.
+- Initial output: JSON/report and original PDF download; flattened verified display copy is deferred until its legal/UX implications and rendering fidelity are separately approved.
+
+## QA and release checklist
+- [ ] CCA IOG v4.1 clause mapping reviewed
+- [ ] Trust anchors/fingerprints independently verified
+- [ ] Valid and invalid signature corpus
+- [ ] Modified bytes and post-signing incremental revisions
+- [ ] Multiple signatures and certification/DocMDP cases
+- [ ] Expired signer certificate with trustworthy historical signing-time evidence
+- [ ] CRL good/revoked/stale/unavailable and OCSP good/revoked/unknown/timeout
+- [ ] Timestamp valid/invalid/missing/untrusted
+- [ ] Password-protected PDF and malformed/oversized PDFs
+- [ ] SSRF, decompression/resource exhaustion, malware and parser isolation tests
+- [ ] No permanent file retention/log leakage verified
+- [ ] API rate limits, CORS, authentication/abuse controls verified
+- [ ] Mobile/desktop and accessibility browser QA
+- [ ] Hosting cost, region, backups/logging policy and incident response approved
+- [ ] Production release explicitly approved
+
+## Detailed work log
+
+### 2026-12-15 — Planning and research setup
+- Requested: prepare the InfoJano PDF Digital Signature Validator after user selected a separate secure API and temporary-only processing.
+- Inspected: repository rules, handoff, approved baseline, tool research/tracking standards, current tool index, existing short-link and Word Converter backend patterns.
+- Changed: documentation only on branch `planning/pdf-signature-validator`; created this tracker, research dossier and QA log; updated tool index.
+- Tests and results: repository/file inspection and external source review only. No application runtime, PDF validation, browser QA, deployment or security test run.
+- Research: official CCA guidelines index lists IOG v4.1 dated 16 June 2026; CCA root page lists active CCA India 2022 and CCA India 2022 SPL roots and older expired roots; CCA FAQ requires signer certificate and complete issuer chain; CCA publishes CRL and offers OCSP. pyHanko documentation supports explicit validation contexts, PDF signature validation, trust paths and revocation detail reporting. Competitor field is crowded.
+- PR/commit/workflow: planning branch created; no PR, merge or deployment.
+- Issues and resolution: no measured keyword volume/KD/CPC dataset was retrieved; marked unavailable rather than estimated. Full IOG PDF clause review remains open. Production host/provider and costs not selected.
+- Still pending: CARD-006 through CARD-012.
+- Next step: inspect full CCA IOG v4.1 PDF; validate pyHanko compatibility/licence/version and trust-store approach; obtain lawful representative sample PDFs; decide hosting.
+- Protected areas preserved: all application files, homepage/header/hero/navigation, calculators, protected print/crop workflows, site configuration, DNS and production deployment.
+
+## Decisions and handoff
+- 2026-12-15 — Conditional GO for India-first CCA PDF signature validation. Separate container API; ephemeral-only file processing; no persistent PDF storage. This is a planning decision, not authorization to implement or deploy code.
