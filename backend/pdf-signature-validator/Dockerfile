@@ -17,5 +17,6 @@ COPY trust/README.md ./trust/README.md
 RUN mkdir -p /tmp/pdf-validator && chown -R app:app /app /tmp/pdf-validator
 USER app
 
-EXPOSE 8000
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1", "--no-server-header"]
+ENV PORT=10000
+EXPOSE 10000
+CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-10000} --workers 1 --no-server-header"]
