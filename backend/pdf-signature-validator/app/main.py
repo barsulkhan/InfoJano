@@ -138,6 +138,12 @@ async def validate_batch(
             await file.close()
         raise HTTPException(status_code=413, detail=f"A batch can contain at most {MAX_BATCH_FILES} PDF files.")
 
+    declared_total = sum(file.size or 0 for file in files)
+    if declared_total > MAX_BATCH_TOTAL_BYTES:
+        for file in files:
+            await file.close()
+        raise HTTPException(status_code=413, detail="The batch total upload limit is 100 MB.")
+
     results: list[BatchFileResult] = []
     total_bytes = 0
     batch_limit_reached = False
