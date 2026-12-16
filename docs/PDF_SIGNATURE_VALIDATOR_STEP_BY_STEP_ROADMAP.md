@@ -158,3 +158,12 @@ Render config, environment/secrets, staging/manual deploy, health/logs/smoke tes
 5. Complete upload/resource/security and browser end-to-end QA, staging and rollback checks.
 
 **Release status remains NOT READY.** Keep `final_valid_verdict_enabled=false`, trust activation disabled until chain/policy review is complete, and the API preliminary-only. No merge or production deploy is authorized by this work update.
+
+
+## 2026-12-16 official nCode CPS scope review
+
+- CCA-hosted nCode CPS version 4.1.1 states that **nCode Solutions CA 2022 is certified by CCA India 2022** (standard Root). This independently supports the standard-root path and does not support placing nCode CA 2022 below the SPL Root.
+- The same CPS describes an **e-Passport Sub-CA created for the MEA e-Passport project**. Therefore, the repository's generic “nCode Sub-CA Certificate 2022” listing must not be assumed to be the general-purpose DSC issuer for every PDF signer. The actual Sub-CA certificate's subject, policy OIDs, EKU/key usage and the signer certificate's issuer must be inspected before enabling that chain.
+- The nCode public repository lists separate 2022 CA and Sub-CA certificates and CRLs. The repository page is discoverable, but the binary files have not yet been obtained and cryptographically inspected in this run.
+- Sources reviewed: CCA-hosted nCode CPS v4.1.1 (https://www.cca.gov.in/sites/files/pdf/Licensed-CA/nCode%20_4.1.1_signed.pdf); nCode repository (https://www.ncodesolutions.com/repository.php); nCode FAQ (https://www.ncodesolutions.com/faq.php).
+- Engineering consequence: do not build a universal nCode Sub-CA chain from repository labels alone. First inspect the signer certificate's issuer and intended certificate purpose; support only the specific documented chain/purpose with its matching CRLs. Keep trust activation disabled and the final verdict indeterminate meanwhile.
