@@ -1,73 +1,92 @@
 # PDF Signature Validator — Remaining Readiness Checklist
 
-Status date: 15 December 2026
-Scope: preparation and evidence tracking after PR #428 merge.
-Production status: NOT READY. The validator remains preliminary-only and must not issue a final Valid verdict.
+Status date: 16 December 2026  
+Scope: implementation, external evidence, security and release readiness.  
+Production status: **NOT READY**. The validator remains a development preview and must not issue a final Valid verdict.
 
-## Completed and verified
+## 1. Completed and verified
 
-- [x] PR #428 merged to main (merge commit: 1315954592a4284496c7169aa4f7ac1358fc7b9b).
-- [x] Global Footer QA passed.
-- [x] PDF Validator API tests passed.
-- [x] Tool Regression Browser Tests passed.
-- [x] APK build, package-count verification, artifact upload, and tool APK release workflow succeeded (run 49605292923).
-- [x] CCA root research recorded in docs/CCA_ROOT_FINGERPRINT_VERIFICATION_2026-12-15.md.
-- [x] Email requesting out-of-band SHA-256/SHA-1 thumbprints and authoritative certificate/CRL locations sent to verifyroot@cca.gov.in on 15 December 2026. Awaiting CCA response.
+- [x] PR #427 development scaffold merged/closed as recorded in repository history: isolated FastAPI + pyHanko backend, noindex frontend preview, bounded upload, non-root container example, preliminary-only inspection and fail-closed policy.
+- [x] PR #428 merged: simplified upload → Scan & Verify → result flow; frontend green state requires all signatures to have final valid status, passed integrity, trusted certificate and good revocation result; verified-PDF download is guarded by a backend payload.
+- [x] PR #429 merged: CCA root certificate research and fingerprint verification requirements documented. No roots were activated.
+- [x] PR #430 merged: PDF Validator information cards/FAQ styling and mobile overflow/layout hardening.
+- [x] Latest checked UI commit: 8b27672a967be40ecb77a5c03b44bb2b505e66b7.
+- [x] Latest checked CI for that commit: Tool Regression Browser Tests passed (run 49795219060; JavaScript syntax, Chromium desktop/mobile browser tests, Lighthouse mobile and desktop steps completed); PDF Validator API Tests passed (run 49795219141); Global Footer QA passed (run 49795219063); APK build and package-count verification passed (run 49795219121; release publishing skipped).
+- [x] Backend API exposes /health and POST /api/validate; API tests cover malformed/unsigned PDFs, upload limits, security headers, encrypted-password status shapes, isolated validation contexts, no-trust preliminary behavior, timestamp reporting and revocation-evidence file handling.
+- [x] Backend uses pyHanko 0.38.0, disables arbitrary certificate fetching, uses a separate ValidationContext per signature, and never infers revocation GOOD merely from the presence of a CRL/OCSP file.
+- [x] Backend README accurately documents that Starlette UploadFile may spool to OS temporary storage; it does not claim memory-only processing.
+- [x] Current frontend explicitly says the secure verification service is not connected. API_BASE_URL is blank; file selection does not upload the PDF or produce a result.
 
-## Prepared — no external trust or production activation
+## 2. CCA contact attempt — corrected status on 16 December
 
-- [x] Root certificate candidates and their CCA-published validity periods documented.
-- [x] Third-party fingerprint values clearly labelled as untrusted comparison leads only.
-- [x] Fail-closed policy documented: no trust bundle, no final Valid verdict, no arbitrary remote certificate/CRL/OCSP fetches.
-- [x] Production gate checklist recorded below.
+- [x] An email requesting out-of-band SHA-256/SHA-1 thumbprints for CCA India 2022 and CCA India 2022 SPL, plus authoritative root/CRL locations, was sent to verifyroot@cca.gov.in on 15 December 2026.
+- [x] Gmail delivery-status notification was checked on 16 December: the email **BOUNCED** with SMTP 550 5.1.1, “User does not exist”. There is no CCA response. Do not describe this request as delivered or awaiting a reply.
+- [x] Current CCA Root Certificate and Root CA FAQ pages were rechecked. They still publish verifyroot@cca.gov.in for out-of-band thumbprints and latest CRLs.
+- [x] CCA's official Contact Us page publishes info@cca.gov.in as its general contact address: https://www.cca.gov.in/contactus.html.
+- [ ] User/owner to approve a new request to info@cca.gov.in explaining the published verification mailbox bounced and asking CCA to confirm the correct operational mailbox or provide the official thumbprints through an alternative official channel.
+- [ ] Do not send another external email automatically; obtain owner approval before sending.
+- [ ] After receiving an authoritative response, download the matching certificates directly from the official CCA website and independently calculate SHA-256/SHA-1; compare exact DER certificate bytes and record evidence/provenance.
 
-## CCA CRL/OCSP research completed — activation still blocked
+## 3. Current implementation audit — what is still deliberately disabled
 
-Official CCA sources checked:
-- CCA Root Certificate page lists download links for the current 2022 and 2022 SPL roots and their latest CRLs, and explicitly directs relying parties to email verifyroot@cca.gov.in for out-of-band verification and latest CRLs: https://www.cca.gov.in/root_certificate.html
-- CCA Root CA FAQ says RCAI CRLs are published on cca.gov.in and that the same verification mailbox can provide latest CA CRLs: https://www.cca.gov.in/index.php/root_ca_faq.html
-- CCA Services page says RCAI CRLs for licensed-CA certificates are updated within one working day after a valid revocation request and at least monthly; it lists the RCAI OCSP service at http://ocvs.gov.in: https://cca.gov.in/services.html
-- CCA FAQ says signer certificate plus the complete issuer chain are required; issuer certificates and CRLs are needed for signature verification and long-term verification: https://www.cca.gov.in/faq.html
+### Trust and certificate chain
+- [ ] No independently CCA-confirmed root fingerprint has been received.
+- [ ] No approved CCA trust bundle is provisioned. Third-party fingerprint values in the research note are comparison leads only and must never be activated as trust anchors.
+- [ ] Implement explicit reviewed root/intermediate scope, chain-building policy, certificate constraints/key usage/policy OIDs and path validation after authoritative evidence is available.
+- [ ] Define supported licensed CA chains and certificate-policy coverage; do not claim all Indian DSC providers are supported until tested.
 
-Engineering decision:
-- This confirms official service locations/policy information, not that any downloaded CRL/OCSP response has been authenticated, is current, or covers a particular signer chain.
-- Do not install generic or unrelated CRLs. Root CRLs cover CA certificates; each supported licensed CA may publish separate end-entity/sub-CA CRLs and OCSP services.
-- Do not configure the generic http://ocvs.gov.in endpoint until the actual CCA OCSP request/response profile, responder certificate chain, response signing and freshness policy are verified.
-- Wait for CCA's email response, then obtain each supported issuer chain and matching evidence, validate signatures/scope/thisUpdate/nextUpdate and negative/revoked cases, and record evidence provenance before enabling any trust result.
-- No CRL/OCSP bytes were downloaded or activated in this research pass.
+### Revocation
+- [ ] Local CRL/OCSP directories are only file loaders. The code supplies local bytes to pyHanko with hard-fail validation but does not fetch, refresh, authenticate, schedule or independently establish per-signer GOOD status.
+- [ ] API currently reports revocation_status=unknown for every signature. This is intentional and safe.
+- [ ] Implement and test CRL signature, issuer/scope, AKI, thisUpdate/nextUpdate freshness, serial revocation and delta/base CRL handling as applicable.
+- [ ] If OCSP is used, validate CertID matching, responder authorization/chain, response signature, producedAt/thisUpdate/nextUpdate, nonce policy and revoked/unknown responses.
+- [ ] Obtain authoritative evidence for each supported issuing CA. A root CRL alone does not establish revocation status for every end-entity DSC.
+- [ ] Keep network fetching disabled until a separately reviewed allowlist-based fetcher has SSRF protections, redirect restrictions, DNS/IP checks, timeouts, response-size limits, caching and audit logs.
 
-## External blockers — cannot be completed locally
+### Timestamp, historical and PDF modification policy
+- [ ] Existing code reports signer-reported time separately from a trusted timestamp and keeps final status indeterminate. Validate timestamp signer chain, timestamp policy, TSA revocation and historical trust at signing time.
+- [ ] Define historical validation and expired-at-present-but-valid-at-signing rules using trusted timestamp/LTV evidence; signer-reported local time is not trusted time.
+- [ ] Define supported PDF signature profiles and policy for ByteRange coverage, incremental updates, DocMDP/FieldMDP, permitted changes, later signatures and suspicious modifications.
+- [ ] Review CCA-IOG, Digital Signature (End Entity) Rules 2015, India PKI Certificate Policy, RCAI CPS and relevant issuing-CA CPS before implementing the final policy.
 
-- [ ] Receive CCA out-of-band fingerprint confirmation.
-- [ ] Download the matching root certificates directly from CCA and independently calculate SHA-256; compare exact bytes with CCA's reply.
-- [ ] Obtain authoritative issuing-CA certificates and current signed CRLs/OCSP evidence for the supported signer chains; CCA service endpoints are identified above, but evidence has not been authenticated or activated.
-- [ ] Review CCA-IOG, CCA Certificate Policy, applicable CA CPS, and the intended historical-signature validation policy.
-- [ ] Obtain a legitimate, non-sensitive corpus of real signed PDFs covering supported Indian signer chains, timestamps, expired certificates, revoked certificates, incomplete chains, encryption/password protection, and incremental PDF updates. No safe real signed-PDF corpus is available in the repository; synthetic fixtures alone are insufficient.
-- [ ] Complete independent review of trust-anchor scope and revocation freshness rules.
+### Real-world test corpus and independent review
+- [ ] No approved representative real signed-PDF corpus is present in the repository. Synthetic/mocked fixtures are not sufficient for release.
+- [ ] Obtain non-sensitive, lawfully supplied samples covering supported CA chains, PAdES/CMS profiles, multiple signatures, trusted/untrusted/expired/revoked certificates, stale/missing/wrong-issuer CRLs, OCSP good/revoked/unknown, trusted/untrusted timestamps, incremental revisions, encrypted PDFs, malformed PDFs and large/resource-intensive inputs.
+- [ ] Verify expected outcomes independently with trusted reference tooling and retain test evidence without uploading private Aadhaar/eAadhaar or confidential PDFs to GitHub/CI.
+- [ ] Complete independent security and PKI policy review before any final-valid verdict is enabled.
 
-## Engineering and security gates before public API hosting
+## 4. Backend security and deployment gates
 
-- [ ] Implement and test chain building against only the reviewed, read-only trust bundle.
-- [ ] Verify CRL signatures, issuer scope, thisUpdate/nextUpdate freshness, serial revocation status, and fail-closed behavior. Treat missing/stale/unverifiable evidence as unknown, never GOOD.
-- [ ] If OCSP is used, validate responder authorization, response signature, certificate ID match, nonce/freshness policy, and failure behavior.
-- [ ] Keep remote retrieval disabled until a separately reviewed allowlist-based fetcher is implemented with SSRF protections, redirect restrictions, DNS/IP checks, timeouts, response-size limits, caching, and audit logs.
-- [ ] Test encrypted PDFs, malformed PDFs, oversized uploads, parser exceptions, decompression/resource exhaustion, and cleanup after success/failure.
-- [ ] Verify temporary-file handling and cleanup. Do not claim memory-only handling: Starlette UploadFile may spool to OS temporary storage.
-- [ ] Select/provision a production host and obtain deployment authority/secrets; none are available in this repository task, so no public deployment was attempted.
-- [ ] Configure HTTPS, exact CORS origins, authentication/abuse controls as appropriate, rate limits, request/body limits at proxy and application layers, concurrency limits, monitoring, and alerting.
-- [ ] Run dependency/security review, load/concurrency tests, and production deployment smoke tests.
-- [ ] Provision trust bundle and CRL cache outside Git, mounted read-only; never store private keys.
-- [ ] Only after all gates pass, enable final verdicts with explicit evidence and independent sign-off.
+- [ ] Select/provision an approved production API host and obtain deployment authority/secrets. No validator API deployment is currently configured.
+- [ ] Configure HTTPS, exact CORS allowlist for https://infojano.com, authentication/abuse controls as appropriate, rate limits, proxy and application body limits, timeouts and concurrency limits.
+- [ ] Enforce container CPU/memory/process/wall-clock limits, read-only filesystem, non-root runtime, restricted egress and dedicated size-limited tmpfs for multipart spool.
+- [ ] Test temporary-file cleanup on success, invalid password, parser exception, timeout, cancellation and process termination. Ensure proxy/container request buffering is not persistent.
+- [ ] Review parser/decompression/resource-exhaustion protections, dependency vulnerabilities, logging/retention, monitoring and incident response.
+- [ ] Provision reviewed trust bundle and revocation cache outside Git, mounted read-only. Never store private keys.
+- [ ] Run security, load/concurrency, backup/restore and production smoke tests.
 
-## Current runtime safeguards to preserve
+## 5. Frontend and integration gates
 
-- API health must continue to report preliminary_only.
+- [x] UI has a clear upload → Scan & Verify → result flow and responsive information cards.
+- [x] Frontend is fail-closed: no green Verified result unless every required backend condition is satisfied.
+- [x] Verified-PDF download is hidden unless a backend verified PDF payload is present.
+- [ ] API_BASE_URL is intentionally blank. Connect only after the API is deployed, HTTPS/CORS/security settings are reviewed and API health confirms the expected preliminary/final policy state.
+- [ ] Add end-to-end browser tests against the deployed API using non-sensitive test fixtures; verify no file upload occurs in the disconnected preview.
+- [ ] Verify user-visible explanations for unsigned, invalid, indeterminate, revoked, untrusted, expired, timestamp, multiple-signature, password and service-unavailable outcomes.
+- [ ] Confirm privacy notice and actual retention/data-flow behaviour before public launch.
+
+## 6. Runtime safeguards that must remain
+
+- API health status must remain preliminary_only until all release gates are signed off.
 - final_valid_verdict_enabled must remain false.
-- Certificate trust not configured and revocation not checked/unknown must not be represented as trusted or good.
-- Frontend API_BASE_URL remains blank until the backend is securely deployed and verified.
-- Never upload the user's Aadhaar/eAadhaar PDF or password to GitHub, CI artifacts, fixtures, or issue comments.
-- Lighthouse SEO score on preview is 63 because the preview intentionally has noindex,nofollow; do not remove that protection before launch approval.
+- Certificate trust not configured and revocation not checked/unknown must never be represented as trusted or good.
+- Frontend API_BASE_URL remains blank until secure API deployment and verification.
+- Never upload the user's Aadhaar/eAadhaar PDF or password to GitHub, CI artifacts, fixtures, issue comments or external test services.
+- Keep the preview noindex,nofollow. Do not remove this protection or add it to public search/indexing until owner approval and production launch review.
+- Do not describe the current tool as definitive Indian DSC validity verification or as an official CCA service.
 
-## Release decision
+## 7. Release decision
 
-Do not publish or advertise this tool as providing definitive Indian DSC/PDF signature validity until every external and engineering gate above has evidence attached. A preliminary/indeterminate result is the only safe current outcome.
+**NOT READY FOR PUBLIC VERIFICATION.** The current implementation is a useful development scaffold and preliminary signature-inspection tool only. It is not yet connected to the website, has no approved trust anchors, does not produce explicit GOOD revocation results, lacks a real signed-PDF corpus and has no production API host. A preliminary/indeterminate result is the only safe current outcome.
+
+Next action: owner approval to contact CCA at the official general address info@cca.gov.in because the published verifyroot mailbox bounced. In parallel, continue local engineering/test preparation without activating trust or enabling final Valid status.
