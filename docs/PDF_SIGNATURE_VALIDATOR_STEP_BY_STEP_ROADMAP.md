@@ -17,13 +17,28 @@ PDF signature integrity, cryptographic signature, signer certificate chain, vali
 ## কাজের তালিকা — একটির পর একটি
 
 ### ধাপ 1 — CCA Root Certificate ও Fingerprint
-স্ট্যাটাস: ⬜ বাকি
-1. CCA-এর অফিসিয়াল Root Certificate পেজ থেকে প্রযোজ্য binary certificate সংগ্রহ।
-2. স্থানীয়ভাবে SHA-256 fingerprint গণনা।
-3. verifyroot@cca.gov.in-এ CCA-এর প্রকাশিত পদ্ধতিতে fingerprint পাঠিয়ে out-of-band confirmation নেওয়া।
-4. Validity, Basic Constraints, Key Usage, self-signature এবং issuer/subject যাচাই।
-5. Certificate, fingerprint, source URL, তারিখ ও confirmation evidence নথিভুক্ত।
-সম্পন্নের প্রমাণ: অফিসিয়াল binary + স্বাধীনভাবে নিশ্চিত fingerprint + verification log।
+স্ট্যাটাস: 🟡 চলছে — অফিসিয়াল উৎস যাচাই হয়েছে; binary সংগ্রহ ও fingerprint confirmation বাকি।
+
+**যা নিশ্চিত হয়েছে (2026-12-16):**
+1. CCA-এর অফিসিয়াল Root Certificate পেজে দুটি সক্রিয় Root Certificate তালিকাভুক্ত: CCA India 2022 (02.02.2022–02.02.2042) এবং CCA India 2022 SPL (20.09.2022–20.09.2042)।
+2. CCA একই পেজে Out-of-band verification এবং latest CRL-এর জন্য verifyroot@cca.gov.in-এ ইমেল করতে বলেছে।
+3. CCA FAQ নিশ্চিত করে যে এই ইমেলে পাঠালে Root Certificate-এর thumbprint স্বয়ংক্রিয়ভাবে ফেরত আসে।
+4. CCA-এর FAQ বলছে signer certificate এবং সম্পূর্ণ issuer chain Root পর্যন্ত প্রয়োজন। তাই কোন Root প্রযোজ্য তা signer/CA chain দেখে স্থির করতে হবে; অনুমান করে একটি Root hard-code করা যাবে না।
+5. CCA-এর অফিসিয়াল পেজের Certificate আইকন ওয়েব-রিডারে actual certificate binary-র বদলে একই image asset হিসেবে resolve হয়েছে। এই runtime থেকে CCA host-এ DNS resolution ব্যর্থ হওয়ায় binary download-ও সম্ভব হয়নি। ফলে এখনো কোনো Root certificate-এর fingerprint গণনা বা cryptographic verification করা হয়নি।
+
+**অফিসিয়াল উৎস:**
+- Root list: https://www.cca.gov.in/root_certificate.html
+- Root FAQ: https://cca.gov.in/root_ca_faq.html
+- CCA FAQ (signer + full issuer chain requirement): https://cca.gov.in/faq.html
+
+**এখনও বাকি:**
+- [ ] CCA India 2022 ও 2022 SPL-এর প্রকৃত DER/PEM certificate binary সংগ্রহ (যে Root signer chain-এর জন্য প্রযোজ্য)।
+- [ ] স্থানীয়ভাবে SHA-256 fingerprint গণনা।
+- [ ] verifyroot@cca.gov.in থেকে একই certificate-এর out-of-band thumbprint confirmation পাওয়া এবং byte-for-byte certificate fingerprint-এর সঙ্গে মিলানো।
+- [ ] Certificate validity, Basic Constraints, Key Usage, self-signature, issuer/subject পরীক্ষা।
+- [ ] Verified certificate ও evidence নিরাপদে project trust-material store-এ রাখা; private data বা secret কখনো Git-এ নয়।
+
+**গুরুত্বপূর্ণ সতর্কতা:** তৃতীয় পক্ষের CT/root-store fingerprint কেবল cross-check; CCA-এর out-of-band confirmation-এর বিকল্প নয়। কোনো fingerprint এখনো trusted pin হিসেবে গ্রহণ করা হয়নি।
 
 ### ধাপ 2 — nCode CA ও Sub-CA 2022
 স্ট্যাটাস: ⬜ অপেক্ষমাণ
@@ -96,11 +111,13 @@ Render config, environment/secrets, staging/manual deploy, health/logs/smoke tes
 ## কাজের অগ্রগতি লগ
 | তারিখ | ধাপ | কাজ | প্রমাণ/Commit/PR | ফলাফল | পরবর্তী কাজ |
 |---|---|---|---|---|---|
-| 2026-12-16 | পরিকল্পনা | ধাপে ধাপে roadmap তৈরি | এই নথি | পরিকল্পনা তৈরি | ধাপ 1 শুরু |
+| 2026-12-16 | পরিকল্পনা | ধাপে ধাপে roadmap তৈরি | PR #435 | Draft PR-এ নথি | ধাপ 1 |
+| 2026-12-16 | ধাপ 1 | CCA Root পেজ, দুই সক্রিয় 2022 Root, OOB fingerprint পদ্ধতি ও signer-chain requirement যাচাই | CCA official Root page + FAQ | উৎস নিশ্চিত; binary ও OOB thumbprint এখনো পাওয়া যায়নি; runtime DNS failure | CCA-র কাছ থেকে binary/ thumbprint সংগ্রহ করে cryptographic check |
 
 ## Official / Primary Sources
-- CCA Root: https://cca.gov.in/root_certificate.html
+- CCA Root: https://www.cca.gov.in/root_certificate.html
 - CCA Root FAQ: https://cca.gov.in/root_ca_faq.html
+- CCA FAQ: https://cca.gov.in/faq.html
 - CCA RCAI 2022: https://cca.gov.in/display_cert2022.php
 - nCode Repository: https://www.ncodesolutions.com/repository.php
 - CCA IOG: https://cca.gov.in/sites/files/pdf/guidelines/CCA-IOG.pdf
