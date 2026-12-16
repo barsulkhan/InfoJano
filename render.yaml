@@ -1,6 +1,6 @@
-# Render Blueprint — development preview only.
-# Do not connect the InfoJano frontend or use for production.
-# Free instances sleep after 15 minutes and have an ephemeral filesystem.
+# Render Blueprint — InfoJano PDF Signature Validator development API.
+# Preliminary-only: CCA trust and authenticated revocation evidence are not configured.
+# Do not treat API output as a final signature-validity decision.
 services:
   - type: web
     name: infojano-pdf-signature-validator-dev
