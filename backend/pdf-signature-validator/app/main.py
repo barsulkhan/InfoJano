@@ -8,7 +8,7 @@ from starlette.concurrency import run_in_threadpool
 
 from .config import get_settings
 from .schemas import BatchFileResult, BatchValidationReport, ValidationReport
-from .validator import InvalidPdf, TrustStoreNotReady, _load_revocation_evidence, _load_trust_roots, validate_pdf_bytes
+from .validator import InvalidPdf, TrustStoreNotReady, _load_intermediate_certs, _load_revocation_evidence, _load_trust_roots, validate_pdf_bytes
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("infojano.pdf-validator")
@@ -47,9 +47,11 @@ async def security_headers(request, call_next):
 
 @app.get("/health")
 async def health():
+    intermediate_count = 0
     try:
         _load_trust_roots(settings.cca_trust_bundle)
-        trust_ready = True
+        intermediate_count = len(_load_intermediate_certs(settings.intermediate_bundle))
+        trust_ready = intermediate_count > 0
     except TrustStoreNotReady:
         trust_ready = False
     return {
@@ -57,6 +59,7 @@ async def health():
         "status": "preliminary_only",
         "validation_enabled": True,
         "certificate_trust_enabled": trust_ready,
+        "intermediate_certificates_configured": intermediate_count > 0,
         "revocation_evidence_configured": bool(
             _load_revocation_evidence(settings.crl_bundle_dir, (".crl", ".der"))
             or _load_revocation_evidence(settings.ocsp_bundle_dir, (".ocsp", ".der"))
@@ -113,6 +116,7 @@ async def validate(file: UploadFile = File(...), password: str = Form(default=""
             password or None,
             settings.crl_bundle_dir,
             settings.ocsp_bundle_dir,
+            settings.intermediate_bundle,
         )
     except TrustStoreNotReady:
         raise HTTPException(
@@ -210,6 +214,7 @@ async def validate_batch(
                 password or None,
                 settings.crl_bundle_dir,
                 settings.ocsp_bundle_dir,
+                settings.intermediate_bundle,
             )
             results.append(BatchFileResult(
                 filename=filename,

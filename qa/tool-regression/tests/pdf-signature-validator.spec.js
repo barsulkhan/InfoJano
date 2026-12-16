@@ -24,7 +24,8 @@ test.describe('PDF Digital Signature Validator', () => {
       });
     });
 
-    await expect(page.getByText(/CCA certificate trust and authenticated revocation evidence are not configured/i)).toBeVisible();
+    await expect(page.getByText(/Development validation status/i)).toBeVisible();
+    await expect(page.getByText(/no PDF receives a final “Valid” verdict/i)).toBeVisible();
     await page.locator('#pdfFile').setInputFiles({
       name: 'sample-signed.pdf',
       mimeType: 'application/pdf',

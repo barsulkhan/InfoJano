@@ -1,6 +1,6 @@
 # InfoJano PDF Signature Validator — Backend
 
-Status: **development deployment; connected to the website branch, not production-ready**. The API is deployed on Render Free at `https://infojano-pdf-validator.onrender.com` and the frontend branch points to this service. Health endpoint: `/health`. Without an independently verified CCA bundle and authenticated revocation evidence, only preliminary inspection is available and certificate trust remains unconfigured. Render Free instances spin down after inactivity; expect cold starts.
+Status: **development deployment; connected to the website branch, not production-ready**. The API is deployed on Render Free at `https://infojano-pdf-validator.onrender.com` and the frontend branch points to this service. Health endpoint: `/health`. The CCA India 2022 standard root is bundled with its user-confirmed CCA email fingerprint. nCode intermediate certificates and issuer-specific CRLs must be mounted read-only before trust/revocation readiness is reported; the API remains preliminary-only. Render Free instances spin down after inactivity; expect cold starts.
 
 ## Architecture
 - Python 3.12 + FastAPI API in a separate container.
@@ -32,11 +32,11 @@ pytest -q
 ```
 
 ## CCA trust and revocation evidence
-The API accepts a reviewed CCA trust bundle at `CCA_TRUST_BUNDLE`, DER CRLs in `CCA_CRL_BUNDLE_DIR` (files ending in `.crl` or `.der`), and DER OCSP responses in `CCA_OCSP_BUNDLE_DIR` (files ending in `.ocsp` or `.der`). Defaults are `/app/trust/cca-trust-bundle.pem`, `/app/trust/crls`, and `/app/trust/ocsp`.
+The API uses the bundled CCA India 2022 standard root at `CCA_TRUST_BUNDLE`, optional reviewed intermediate certificates from `CCA_INTERMEDIATE_BUNDLE`, DER CRLs in `CCA_CRL_BUNDLE_DIR` (files ending in `.crl` or `.der`), and DER OCSP responses in `CCA_OCSP_BUNDLE_DIR` (files ending in `.ocsp` or `.der`). Defaults are `/app/trust/cca-trust-bundle.pem`, `/app/trust/cca-intermediates.pem`, `/app/trust/crls`, and `/app/trust/ocsp`. The intermediate bundle and issuer-specific CRLs are runtime mounts and are not fabricated or replaced with placeholders.
 
 The validator supplies the local CRL/OCSP evidence to pyHanko with `revocation_mode="hard-fail"` and `allow_fetching=False`. It never follows AIA, CRL or OCSP URLs extracted from an uploaded PDF. Missing, stale, unrelated or otherwise insufficient evidence must fail validation rather than being treated as good. Keep the directories read-only and update evidence through a controlled, reviewed process. Do not assume a bundle is correct merely because it parses.
 
-**Important:** this wiring does not download, refresh, authenticate or schedule CCA/CA revocation material. The actual roots and CRLs/OCSP responses still need to be obtained from official CCA/issuing-CA sources, fingerprint-checked out-of-band, reviewed for signer/issuer scope and freshness, and tested against real certificates. Until that work is complete, the API must not issue a final Valid verdict. See [trust/README.md](trust/README.md). Do not use the host operating-system trust list as a substitute.
+**Important:** this wiring does not download, refresh, authenticate or schedule CCA/CA revocation material. The supplied nCode CA 2022, DSC Sub-CA 2022, eSign Sub-CA 2024 certificates and their matching CRLs have been parsed and their signatures checked locally. The user confirmed the CCA root fingerprints match the CCA email. Runtime mounts, policy review, signer-specific chain matching and real signed-PDF regression remain required. Until that work is complete, the API must not issue a final Valid verdict. See [trust/README.md](trust/README.md). Do not use the host operating-system trust list as a substitute.
 
 ## Hardened runtime example
 A non-production Docker Compose example is provided at `deploy/compose.hardened.example.yaml`. It demonstrates a read-only container filesystem, dedicated size-limited `/tmp` tmpfs for Starlette's multipart spool, non-root execution, dropped Linux capabilities, no-new-privileges, process/memory/CPU limits and loopback-only API binding. It is a starting point only: verify the runtime UID, host tmpfs behaviour, reverse-proxy request buffering/body limits, TLS, rate limits, network egress and monitoring on the selected host. The example is not a deployment approval or a complete production security review.

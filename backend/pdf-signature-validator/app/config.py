@@ -8,6 +8,7 @@ from dataclasses import dataclass
 class Settings:
     cca_trust_bundle: str
     crl_bundle_dir: str
+    intermediate_bundle: str
     ocsp_bundle_dir: str
     allowed_origins: tuple[str, ...]
     max_upload_bytes: int
@@ -24,6 +25,7 @@ def get_settings() -> Settings:
     return Settings(
         cca_trust_bundle=os.getenv("CCA_TRUST_BUNDLE", "/app/trust/cca-trust-bundle.pem"),
         crl_bundle_dir=os.getenv("CCA_CRL_BUNDLE_DIR", "/app/trust/crls"),
+        intermediate_bundle=os.getenv("CCA_INTERMEDIATE_BUNDLE", "/app/trust/cca-intermediates.pem"),
         ocsp_bundle_dir=os.getenv("CCA_OCSP_BUNDLE_DIR", "/app/trust/ocsp"),
         allowed_origins=origins,
         max_upload_bytes=max_bytes,

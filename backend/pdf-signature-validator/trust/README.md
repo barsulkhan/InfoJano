@@ -1,6 +1,10 @@
-# India CCA Trust Store — Not Yet Configured
+# India CCA Trust Store — Reviewed Materials, Runtime Activation Pending
 
-**Current state (15 December 2026): no certificate files are bundled. Preliminary cryptographic inspection may run without the CCA trust bundle, but certificate trust is reported as `not_configured` and the final verdict remains `indeterminate`. No final Valid result is possible.
+**Current state (16 December 2026):** the CCA India 2022 standard root certificate is bundled at `cca-trust-bundle.pem`. Its SHA-256 fingerprint is `9a3fd3176798e842ddcb12c262f11cfacca70a8b84c6ea6fda30842a95a94cd8`; the user confirmed that this exactly matches the thumbprint returned in the CCA email. The root self-signature and supplied standard-root CRL signature were verified locally.
+
+The supplied nCode CA 2022, DSC Sub-CA 2022, eSign Sub-CA 2024 certificates and their issuer-specific CRLs were also parsed and their certificate/CRL signatures checked locally. Their exact chain mapping and fingerprints are recorded in the project handoff/roadmap. Runtime still requires the matching read-only intermediate bundle and fresh CRL files to be mounted at the configured paths. The API remains preliminary-only and no final Valid verdict is enabled.
+
+The CCA India 2022 SPL root is intentionally **not** included in this generic document-signing trust bundle: it is a separate trust hierarchy and must only be enabled for a supported certificate purpose and signer chain. The nCode 2022 chain belongs under CCA India 2022 standard root, not SPL.
 
 ## Official CCA repository facts checked on 15 December 2026
 
@@ -38,19 +42,19 @@ Create a reviewed manifest outside Git and fill it only after out-of-band verifi
 
 | Field | Value |
 |---|---|
-| CCA India 2022 SHA-256 | Pending official out-of-band confirmation |
-| CCA India 2022 SPL SHA-256 | Pending official out-of-band confirmation |
-| CCA verification response reference/date | Pending |
+| CCA India 2022 SHA-256 | `9a3fd3176798e842ddcb12c262f11cfacca70a8b84c6ea6fda30842a95a94cd8` — user-confirmed CCA email match |
+| CCA India 2022 SPL SHA-256 | `b724689b79b2ef9421ef8f5cc733eb093851b170ee715177005a09f226d8c91a` — user-confirmed CCA email match; not enabled for generic document signing |
+| CCA verification response reference/date | User confirms matching email thumbprints; email body not archived in repository |
 | Bundle version/reviewed by | Pending |
-| Included issuing CA/sub-CA certificates | Pending inventory |
-| CRL/OCSP policy and freshness limits | Pending policy review |
+| Included issuing CA/sub-CA certificates | nCode CA 2022, nCode DSC Sub-CA 2022, nCode eSign Sub-CA 2024 inspected; runtime intermediate bundle mount pending |
+| CRL/OCSP policy and freshness limits | Local CRL signature/freshness checks implemented; live refresh and policy review pending |
 | Historical root policy | Pending legal/technical review |
 
 ## Fail-closed rule
 
 Until the above process is complete:
-- Keep the trust bundle absent.
+- Do not activate trust unless the reviewed root, intermediate bundle and current issuer-specific CRLs are all mounted and pass startup validation.
 - API health reports `preliminary_only` and explicitly disables final-valid verdicts.
 - The current API may return preliminary signature-integrity details, but certificate trust is `not_configured`, revocation is `not_checked`, and final status remains `indeterminate`. It must never be presented as Valid.
-- The frontend API URL remains blank.
+- The frontend is connected to the preliminary API; its UI must continue to show unknown/indeterminate outcomes as not verified.
 - No “Signature Valid” result may be issued.
