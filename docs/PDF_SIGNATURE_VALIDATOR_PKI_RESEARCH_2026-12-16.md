@@ -151,3 +151,48 @@ Do not enable a final `Valid` verdict until all are true:
 ## Evidence limitation
 
 During this research session, official pages and indexed repository/document listings were accessible, but direct network retrieval of certificate/CRL binary files was unavailable in the execution environment. No binary fingerprint, CRL signature, OCSP response or live certificate status is claimed as verified here. This is an explicit blocker, not a reason to fabricate or bypass trust verification.
+
+
+## Additional primary-source findings (second research pass)
+
+### Current RCAI CPS and policy index
+
+CCA's CPS index currently identifies RCAI CPS version 4.6 and RCAI SSL CPS version 4.6, released 21 January 2026. This matters because the trust policy must be based on the current RCAI practice statement, not only on older CA chain-installation instructions.
+
+Source: https://cca.gov.in/cps.html
+
+### Certificate and CRL profile requirements
+
+CCA's compliance page explicitly identifies certificate-profile and CRL-profile elements that a licensed CA CPS must describe, including certificate extensions and criticality, algorithm OIDs, name constraints, certificate policy OIDs, CRL versions and CRL entry extensions.
+
+Source: https://cca.gov.in/compliance_to_relevant.html
+
+### CA and Sub-CA hierarchy
+
+The CCA-published nCode CPS describes the 2022 chain as (n)Code Solutions CA 2022 certified by CCA India 2022. It also describes Sub-CAs issuing end-entity certificates and states that the issuing CA signs its CRLs. Therefore, a document-signing certificate must be matched to the exact Sub-CA/CA path in its own issuer DN and cryptographic signatures; the mere presence of a similarly named 2022 certificate is insufficient.
+
+Source: https://www.cca.gov.in/sites/files/pdf/Licensed-CA/nCode%20_4.1.1_signed.pdf
+
+### OCSP responder certificate profile
+
+The CCA interoperability profile describes the OCSP responder certificate as a distinct certificate purpose, including the OCSP Signing EKU (1.3.6.1.5.5.7.3.9) and OCSP no-check extension where applicable. The validator must verify responder authorization and must not treat any certificate or HTTP response as a trusted OCSP responder response.
+
+Source: https://cca.gov.in/sites/files/pdf/guidelines/CCA-IOG.pdf
+
+### Long-term signature verification
+
+CCA FAQ guidance says a verifier needs the signer certificate and complete issuer chain up to the root. It also explains that long-term verification requires issuer certificates and CRLs to be retained, and recommends archival signature formats (PAdES/CAdES/XAdES) for long-term preservation. OCSP responses captured at signing time may be an alternative to embedding large CRLs.
+
+Sources:
+- https://www.cca.gov.in/faq.html
+- https://cca.gov.in/faq.html
+
+### Statutory signature-verification context
+
+The Digital Signature (End Entity) Rules, 2015 describe verification of the signature by recomputing the hash and checking the public-key signature, and set out long-term validation concepts involving timestamps and the signed data, certificates and revocation information. This reinforces the need to keep signature integrity, certificate trust, revocation and timestamp validation as separate report dimensions.
+
+Source: https://indiacode.ecourtsindia.com/rules/digital-signature-end-entity-rules-2015-1069ca1c/
+
+## Second-pass status
+
+This pass adds authoritative policy and hierarchy detail, but it does not change the binary-evidence limitation: certificate/CRL bytes could not be fetched in this execution environment, and no certificate fingerprint, CRL signature, OCSP response or signer-specific chain has been verified. The implementation remains fail-closed.
