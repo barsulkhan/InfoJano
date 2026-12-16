@@ -229,3 +229,20 @@ Sources:
 ## Third-pass status
 
 The official portal discovery improves the source-acquisition path, but does not change the release gate. No root or issuer certificate bytes, CRL signatures, OCSP responses, or signer-specific chain have been verified in this session. Keep final-valid verdict disabled and deployment unchanged.
+
+
+## Fourth research pass — current CCA CA directory and IOG 4.1
+
+The current CCA-controlled directory page at https://cca.gov.in/display_cert2022.php lists valid RCAI 2022 CA certificates, including (n)Code Solutions CA 2022, alongside SafeScrypt, e-Mudhra, RajComp, Verasys, XtraTrust, IDRBT, IDSign, PantaSign, Capricorn, ProDigiSign, SignX, C-DAC and others. This is the authoritative CA-issued certificate directory to use when building broad India PKI coverage; do not install only the nCode chain and claim support for every Indian DSC.
+
+The CCA page exposes an explicit download link for the nCode Solutions CA 2022 certificate. The current IOG 4.1 PDF (16 June 2026) confirms the hierarchy model, permits a CA/Sub-CA structure with one Sub-CA level, requires CA key usage for keyCertSign and cRLSign, and requires path validation to consider issuer/subject matching, certificate signatures, validity, revocation and certificate-policy intersection. The current guideline also contains dedicated profiles for OCSP responders, document signers, timestamp authorities and CRLs.
+
+Sources:
+- https://cca.gov.in/display_cert2022.php
+- https://cca.gov.in/sites/files/pdf/guidelines/CCA-IOG.pdf
+- https://cca.gov.in/root_certificate.html
+- https://www.ncodesolutions.com/repository.php
+
+Acquisition caveat remains: the CCA listing exposes a downloadable CA certificate URL, but the execution environment cannot resolve external DNS to retrieve binary objects. The CCA root page's certificate/CRL icons are image links in the parsed page rather than exposed binary download links. The nCode repository listing is readable in search indexing, but direct repository and CRL binary downloads also fail in this environment. Therefore the exact current CA/root/CRL bytes and fingerprints are not yet verified.
+
+The CCA-IOG 4.1 path validation text is the normative implementation reference; the earlier IOG 2.1 excerpt in search results must not be treated as the current policy. No code should promote CRL or OCSP evidence to GOOD until issuer identity, signature, responder authorization, CertID/serial match, scope and freshness have been validated.
