@@ -228,3 +228,21 @@ Render config, environment/secrets, staging/manual deploy, health/logs/smoke tes
 - This uploaded CRL closes the previous binary-retrieval gap. The earlier statements in this roadmap that the DSC Sub-CA CRL was unavailable/pending are historical and are superseded by this verified upload.
 
 **Updated evidence status:** CCA India 2022 → nCode CA 2022 → DSC Sub-CA 2022 certificate signatures verify; nCode CA CRL, DSC Sub-CA CRL, and eSign Sub-CA CRL signatures verify. This is not yet a complete PDF verdict: the actual signer's certificate/issuer/serial must be extracted from a real signed PDF and checked against the correct CRL; certificate-purpose/policy, OCSP, full RFC 5280 path validation, regression, security and end-to-end release gates remain. Keep `final_valid_verdict_enabled=false`, API preliminary-only, and do not activate production trust or deploy.
+## 2026-12-16 — DSC CRL serial-index audit and validator code review
+
+**CRL serial-index audit (local, read-only):**
+- Re-parsed the uploaded DER CRL and independently re-verified its signature with the DSC Sub-CA 2022 certificate public key: **PASS**.
+- Confirmed **4,870 entries and 4,870 unique serial numbers**; no duplicate serials were found.
+- Reason-code distribution: `superseded` 4,209; `unspecified` 460; `affiliation_changed` 76; `cessation_of_operation` 119; `key_compromise` 6.
+- Exercised exact serial lookup against the CRL: a serial taken from the CRL is returned as revoked; a test serial not present is not listed. This is only a CRL membership test, not a check of any real PDF signer.
+- The CRL was current at inspection time (2026-12-16): thisUpdate 2026-12-15 12:23:31 UTC; nextUpdate 2026-12-22 12:23:31 UTC. CRL #10272.
+
+**Backend review (default branch, read-only):**
+- `backend/pdf-signature-validator/app/validator.py` loads reviewed local CRL/OCSP evidence and passes it to pyHanko with `revocation_mode="hard-fail"` and `allow_fetching=False`.
+- The API deliberately hardcodes each signature's `revocation_status="unknown"`; it does not yet expose a verified per-certificate `GOOD`/`REVOKED` outcome or identify which issuer-specific CRL covered the signer.
+- The current code therefore remains conservative, but the actual CRL evidence is not yet surfaced as a user-facing revocation determination. This needs a tested per-certificate evidence extraction/mapping layer before any GOOD result can be exposed.
+- No actual signer serial was checked because no privacy-safe signed-PDF fixture with its signer certificate was supplied for this task. The personal e-Aadhaar attachment and other personal PDFs were not opened or used.
+
+**Next implementation task:** build isolated tests for issuer-DN + AKI/SKI + serial matching and per-certificate revocation outcomes (revoked / not-listed-with-valid-applicable-CRL / unknown), then integrate only through pyHanko's verified validation result. A serial absent from one CRL must not be called GOOD unless the CRL is authenticated, fresh, applicable to that issuer/certificate scope, and the full path/policy checks pass.
+
+**Release status remains NOT READY.** Keep `final_valid_verdict_enabled=false`, API preliminary-only, and production trust inactive. No merge or deployment.
