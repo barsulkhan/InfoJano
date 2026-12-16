@@ -17,45 +17,53 @@ PDF signature integrity, cryptographic signature, signer certificate chain, vali
 ## কাজের তালিকা — একটির পর একটি
 
 ### ধাপ 1 — CCA Root Certificate ও Fingerprint
-স্ট্যাটাস: 🟡 চলছে — অফিসিয়াল উৎস যাচাই হয়েছে; binary সংগ্রহ ও fingerprint confirmation বাকি।
+স্ট্যাটাস: 🟡 চলমান — official source verified; binary ও fingerprint verification pending।
 
 **যা নিশ্চিত হয়েছে (2026-12-16):**
-1. CCA-এর অফিসিয়াল Root Certificate পেজে দুটি সক্রিয় Root Certificate তালিকাভুক্ত: CCA India 2022 (02.02.2022–02.02.2042) এবং CCA India 2022 SPL (20.09.2022–20.09.2042)।
-2. CCA একই পেজে Out-of-band verification এবং latest CRL-এর জন্য verifyroot@cca.gov.in-এ ইমেল করতে বলেছে।
-3. CCA FAQ নিশ্চিত করে যে এই ইমেলে পাঠালে Root Certificate-এর thumbprint স্বয়ংক্রিয়ভাবে ফেরত আসে।
-4. CCA-এর FAQ বলছে signer certificate এবং সম্পূর্ণ issuer chain Root পর্যন্ত প্রয়োজন। তাই কোন Root প্রযোজ্য তা signer/CA chain দেখে স্থির করতে হবে; অনুমান করে একটি Root hard-code করা যাবে না।
-5. CCA-এর অফিসিয়াল পেজের Certificate আইকন ওয়েব-রিডারে actual certificate binary-র বদলে একই image asset হিসেবে resolve হয়েছে। এই runtime থেকে CCA host-এ DNS resolution ব্যর্থ হওয়ায় binary download-ও সম্ভব হয়নি। ফলে এখনো কোনো Root certificate-এর fingerprint গণনা বা cryptographic verification করা হয়নি।
+1. CCA Root পেজে CCA India 2022 (02.02.2022–02.02.2042) এবং CCA India 2022 SPL (20.09.2022–20.09.2042) সক্রিয় Root হিসেবে তালিকাভুক্ত।
+2. CCA বলেছে Root Certificate download করার পর genuineness যাচাইয়ের জন্য verifyroot@cca.gov.in-এ ইমেল করলে thumbprint ফেরত আসে; একই ইমেল থেকে latest CRL-ও চাওয়া যায়।
+3. CCA Root পেজের Certificate/CRL ফাইল টেবিলে আছে, কিন্তু browser text extraction-এ প্রকৃত binary download href প্রকাশিত হয়নি।
+4. CCA FAQ বলছে signer certificate এবং সম্পূর্ণ issuer chain Root পর্যন্ত দরকার।
+5. CCA 2022 SPL directory-তে e-Mudhra CA SPL 2022 ও IDRBT CA SPL 2022 তালিকাভুক্ত। nCode CA 2022-এর official parent হলো CCA India 2022 (standard root), SPL নয়। তাই nCode chain-এর জন্য 2022 SPL Root অন্ধভাবে যোগ করা যাবে না।
+6. CCA CA directory থেকে nCode Solutions CA 2022-এর official direct URL পাওয়া গেছে: https://cca.gov.in/cca/sites/default/files/files/nCode%20Solutions%20CA%202022.cer
+7. CCA ও nCode binary endpoint-এ এই execution environment থেকে DNS resolution ব্যর্থ হয়েছে; কোনো actual certificate bytes বা fingerprint এখনো গণনা/যাচাই হয়নি।
+8. Gmail connected account থেকে 2026-12-16 তারিখে verifyroot@cca.gov.in-এ CCA India 2022 ও 2022 SPL-এর SHA-256 thumbprint, official download links এবং latest Root CRLs চেয়ে ইমেল পাঠানো হয়েছে। Message thread: https://mail.google.com/mail/?authuser=infojanowebsite@gmail.com#all/thread-f:1884749763435117563
 
 **অফিসিয়াল উৎস:**
-- Root list: https://www.cca.gov.in/root_certificate.html
+- Root list: https://cca.gov.in/root_certificate.html
 - Root FAQ: https://cca.gov.in/root_ca_faq.html
-- CCA FAQ (signer + full issuer chain requirement): https://cca.gov.in/faq.html
+- CCA 2022 CA directory: https://cca.gov.in/display_cert2022.php
+- CCA 2022 SPL directory: https://cca.gov.in/display_cert2022_SPL.php
+- nCode CA official certificate URL: https://cca.gov.in/cca/sites/default/files/files/nCode%20Solutions%20CA%202022.cer
 
 **এখনও বাকি:**
-- [ ] CCA India 2022 ও 2022 SPL-এর প্রকৃত DER/PEM certificate binary সংগ্রহ (যে Root signer chain-এর জন্য প্রযোজ্য)।
-- [ ] স্থানীয়ভাবে SHA-256 fingerprint গণনা।
-- [ ] verifyroot@cca.gov.in থেকে একই certificate-এর out-of-band thumbprint confirmation পাওয়া এবং byte-for-byte certificate fingerprint-এর সঙ্গে মিলানো।
-- [ ] Certificate validity, Basic Constraints, Key Usage, self-signature, issuer/subject পরীক্ষা।
-- [ ] Verified certificate ও evidence নিরাপদে project trust-material store-এ রাখা; private data বা secret কখনো Git-এ নয়।
+- [ ] CCA India 2022 Root binary ও CCA India 2022 SPL binary official source থেকে সংগ্রহ (SPL শুধুমাত্র সংশ্লিষ্ট signer chain-এর ক্ষেত্রে)।
+- [ ] প্রতিটি certificate-এর SHA-256 fingerprint স্থানীয়ভাবে গণনা।
+- [ ] CCA email thumbprint-এর সঙ্গে exact binary fingerprint মেলানো।
+- [ ] Validity, Basic Constraints, Key Usage, self-signature, issuer/subject যাচাই।
+- [ ] Matching root CRL সংগ্রহ ও signature/freshness যাচাই।
+- [ ] Evidence ও source metadata audit record-এ সংরক্ষণ।
 
-**গুরুত্বপূর্ণ সতর্কতা:** তৃতীয় পক্ষের CT/root-store fingerprint কেবল cross-check; CCA-এর out-of-band confirmation-এর বিকল্প নয়। কোনো fingerprint এখনো trusted pin হিসেবে গ্রহণ করা হয়নি।
+**Trust rule:** third-party fingerprint listing বা TLS root-store status CCA-এর out-of-band thumbprint-এর বিকল্প নয়। এখনো কোনো root pin trusted manifest-এ যোগ করা হয়নি।
 
 ### ধাপ 2 — nCode CA ও Sub-CA 2022
-স্ট্যাটাস: ⬜ অপেক্ষমাণ
-1. CCA Under RCAI 2022 থেকে nCode Solutions CA Certificate 2022 সংগ্রহ।
-2. nCode official repository থেকে nCode Solutions Sub-CA Certificate 2022 সংগ্রহ।
-3. Root → CA → Sub-CA chain-এর issuer/subject, signature, validity, CA constraints ও key usage যাচাই।
-4. প্রতিটি certificate-এর SHA-256 fingerprint ও source সংরক্ষণ।
-5. PDF signer-এর প্রকৃত issuer/chain এই chain-এর সঙ্গে মেলে কি না যাচাই।
-সতর্কতা: সব ভারতীয় DSC nCode chain ব্যবহার করে না; অন্য CA-এর signer-কে nCode chain দিয়ে trust করা যাবে না।
+স্ট্যাটাস: 🟡 official links identified; binary retrieval and chain validation pending।
+1. CCA থেকে nCode Solutions CA Certificate 2022 সংগ্রহ: https://cca.gov.in/cca/sites/default/files/files/nCode%20Solutions%20CA%202022.cer
+2. nCode official repository থেকে nCode Solutions Sub-CA Certificate 2022 সংগ্রহ: https://www.ncodesolutions.com/repository.php
+3. nCode CA installation manual অনুযায়ী candidate chain: CCA India 2022 → nCode CA 2022 → nCode Sub-CA 2022।
+4. Root → CA → Sub-CA chain-এর issuer/subject, signature, validity, CA constraints ও key usage যাচাই।
+5. প্রতিটি certificate-এর SHA-256 fingerprint ও source সংরক্ষণ।
+6. PDF signer-এর প্রকৃত issuer/chain এই chain-এর সঙ্গে মেলে কি না যাচাই।
+সতর্কতা: সব ভারতীয় DSC nCode chain ব্যবহার করে না; অন্য CA-এর signer-কে nCode chain দিয়ে trust করা যাবে না। nCode 2022 chain-কে CCA India 2022 SPL-এর অধীনে ধরা যাবে না।
 
 ### ধাপ 3 — CA ও Sub-CA CRL
-স্ট্যাটাস: ⬜ অপেক্ষমাণ
+স্ট্যাটাস: 🟡 official repository/endpoint identified; binary validation pending।
 1. nCode repository থেকে সংশ্লিষ্ট 2022 CA ও Sub-CA CRL সংগ্রহ।
-2. CRL issuer, signature, thisUpdate/nextUpdate, freshness ও cRLSign permission যাচাই।
-3. Certificate serial number revoked তালিকায় আছে কি না পরীক্ষা।
-4. Missing, stale বা invalid CRL হলে status unknown/indeterminate রাখতে হবে।
-5. CRL refresh, cache expiry ও audit logging পরিকল্পনা।
+2. nCode FAQ-তে প্রকাশিত Sub-CA CRL endpoint: https://www.ncodesolutions.com/repository/ncodeca22subca1.crl
+3. CA CRL-এর সঠিক 2022 URL repository থেকে শনাক্ত করতে হবে; generic CRL URL-কে নির্দিষ্ট issuer-এর প্রমাণ ধরা যাবে না।
+4. CRL issuer, signature, thisUpdate/nextUpdate, freshness ও cRLSign permission যাচাই।
+5. Certificate serial number revoked তালিকায় আছে কি না পরীক্ষা।
+6. Missing, stale বা invalid CRL হলে status unknown/indeterminate রাখতে হবে।
 
 ### ধাপ 4 — OCSP
 স্ট্যাটাস: ⬜ অপেক্ষমাণ
@@ -112,14 +120,15 @@ Render config, environment/secrets, staging/manual deploy, health/logs/smoke tes
 | তারিখ | ধাপ | কাজ | প্রমাণ/Commit/PR | ফলাফল | পরবর্তী কাজ |
 |---|---|---|---|---|---|
 | 2026-12-16 | পরিকল্পনা | ধাপে ধাপে roadmap তৈরি | PR #435 | Draft PR-এ নথি | ধাপ 1 |
-| 2026-12-16 | ধাপ 1 | CCA Root পেজ, দুই সক্রিয় 2022 Root, OOB fingerprint পদ্ধতি ও signer-chain requirement যাচাই | CCA official Root page + FAQ | উৎস নিশ্চিত; binary ও OOB thumbprint এখনো পাওয়া যায়নি; runtime DNS failure | CCA-র কাছ থেকে binary/ thumbprint সংগ্রহ করে cryptographic check |
+| 2026-12-16 | ধাপ 1 | CCA Root page/FAQ, Root validity, nCode CA direct URL, SPL CA directory ও chain relation যাচাই; CCA-কে ইমেল পাঠানো | CCA official pages + Gmail thread | উৎস ও email নিশ্চিত; actual binaries, hashes, CCA reply pending; outbound DNS failure | CCA Root binaries/CRLs সংগ্রহ এবং fingerprint/chain verification |
 
 ## Official / Primary Sources
-- CCA Root: https://www.cca.gov.in/root_certificate.html
+- CCA Root: https://cca.gov.in/root_certificate.html
 - CCA Root FAQ: https://cca.gov.in/root_ca_faq.html
-- CCA FAQ: https://cca.gov.in/faq.html
 - CCA RCAI 2022: https://cca.gov.in/display_cert2022.php
+- CCA RCAI 2022 SPL: https://cca.gov.in/display_cert2022_SPL.php
 - nCode Repository: https://www.ncodesolutions.com/repository.php
+- nCode CA/Sub-CA installation manual: https://www.ncodesolutions.com/images/pdf/CA_CCA-Chain-Installation-Manual.pdf
 - CCA IOG: https://cca.gov.in/sites/files/pdf/guidelines/CCA-IOG.pdf
 - pyHanko validation guide: https://docs.pyhanko.eu/en/v0.37.0/lib-guide/validation/general-api.html
 
