@@ -17,7 +17,7 @@ PDF signature integrity, cryptographic signature, signer certificate chain, vali
 ## কাজের তালিকা — একটির পর একটি
 
 ### ধাপ 1 — CCA Root Certificate ও Fingerprint
-স্ট্যাটাস: 🟡 চলমান — official source verified; binary ও fingerprint verification pending।
+স্ট্যাটাস: 🟡 আংশিক সম্পন্ন — উভয় Root binary, CCA-র fingerprint confirmation (ব্যবহারকারীর নিশ্চিতকরণ অনুযায়ী) এবং উভয় Root CRL-এর signature যাচাই সফল; signer-specific CA chain এখনো pending।
 
 **যা নিশ্চিত হয়েছে (2026-12-16):**
 1. CCA Root পেজে CCA India 2022 (02.02.2022–02.02.2042) এবং CCA India 2022 SPL (20.09.2022–20.09.2042) সক্রিয় Root হিসেবে তালিকাভুক্ত।
@@ -26,8 +26,11 @@ PDF signature integrity, cryptographic signature, signer certificate chain, vali
 4. CCA FAQ বলছে signer certificate এবং সম্পূর্ণ issuer chain Root পর্যন্ত দরকার।
 5. CCA 2022 SPL directory-তে e-Mudhra CA SPL 2022 ও IDRBT CA SPL 2022 তালিকাভুক্ত। nCode CA 2022-এর official parent হলো CCA India 2022 (standard root), SPL নয়। তাই nCode chain-এর জন্য 2022 SPL Root অন্ধভাবে যোগ করা যাবে না।
 6. CCA CA directory থেকে nCode Solutions CA 2022-এর official direct URL পাওয়া গেছে: https://cca.gov.in/cca/sites/default/files/files/nCode%20Solutions%20CA%202022.cer
-7. CCA ও nCode binary endpoint-এ এই execution environment থেকে DNS resolution ব্যর্থ হয়েছে; কোনো actual certificate bytes বা fingerprint এখনো গণনা/যাচাই হয়নি।
-8. Gmail connected account থেকে 2026-12-16 তারিখে verifyroot@cca.gov.in-এ CCA India 2022 ও 2022 SPL-এর SHA-256 thumbprint, official download links এবং latest Root CRLs চেয়ে ইমেল পাঠানো হয়েছে। Message thread: https://mail.google.com/mail/?authuser=infojanowebsite@gmail.com#all/thread-f:1884749763435117563
+7. ব্যবহারকারী CCA-এর ইমেলে পাঠানো দুই Root-এর SHA-256 fingerprint আমাদের গণনা করা fingerprint-এর সঙ্গে হুবহু মিলে গেছে বলে নিশ্চিত করেছেন। ইমেলের মূল স্ক্রিনশট/বডি এই রেকর্ডে সংরক্ষিত নয়; confirmation source হলো ব্যবহারকারীর প্রত্যক্ষ নিশ্চিতকরণ।
+8. আপলোড করা CCA India 2022 Root certificate-এর SHA-256: `9a3fd3176798e842ddcb12c262f11cfacca70a8b84c6ea6fda30842a95a94cd8`; Subject/Issuer: CCA India 2022; validity 2022-02-02 থেকে 2042-02-02; self-issued CA certificate।
+9. আপলোড করা CCA India 2022 SPL Root certificate-এর SHA-256: `b724689b79b2ef9421ef8f5cc733eb093851b170ee715177005a09f226d8c91a`; Subject/Issuer: CCA India 2022 SPL; validity 2022-09-20 থেকে 2042-09-20; self-issued CA certificate।
+10. উভয় Root-এর সংশ্লিষ্ট CRL signature OpenSSL দিয়ে যাচাই হয়েছে (`verify OK`)। Standard Root CRL number 318 (0x013E), thisUpdate 2026-12-09 06:58:47 UTC, nextUpdate 2027-01-15 06:58:47 UTC। SPL Root CRL number 275 (0x0113), thisUpdate 2026-12-09 06:58:59 UTC, nextUpdate 2027-01-15 06:58:59 UTC।
+11. Root ও CRL ফাইলগুলো এই চ্যাটে সরবরাহ করা হয়েছে; ব্যক্তিগত PDF বা পরিচয়পত্র repository-তে যোগ করা হয়নি।
 
 **অফিসিয়াল উৎস:**
 - Root list: https://cca.gov.in/root_certificate.html
@@ -37,17 +40,17 @@ PDF signature integrity, cryptographic signature, signer certificate chain, vali
 - nCode CA official certificate URL: https://cca.gov.in/cca/sites/default/files/files/nCode%20Solutions%20CA%202022.cer
 
 **এখনও বাকি:**
-- [ ] CCA India 2022 Root binary ও CCA India 2022 SPL binary official source থেকে সংগ্রহ (SPL শুধুমাত্র সংশ্লিষ্ট signer chain-এর ক্ষেত্রে)।
-- [ ] প্রতিটি certificate-এর SHA-256 fingerprint স্থানীয়ভাবে গণনা।
-- [ ] CCA email thumbprint-এর সঙ্গে exact binary fingerprint মেলানো।
-- [ ] Validity, Basic Constraints, Key Usage, self-signature, issuer/subject যাচাই।
-- [ ] Matching root CRL সংগ্রহ ও signature/freshness যাচাই।
-- [ ] Evidence ও source metadata audit record-এ সংরক্ষণ।
+- [x] CCA India 2022 Root ও SPL Root binary সংগ্রহ এবং SHA-256 fingerprint গণনা।
+- [x] ব্যবহারকারীর নিশ্চিতকরণ অনুযায়ী উভয় fingerprint CCA ইমেলের thumbprint-এর সঙ্গে exact match।
+- [x] Root subject/issuer, validity ও CA certificate পরিচয় যাচাই; SPL certificate-টি Base64 PEM body থেকে DER decode করে পরীক্ষা।
+- [x] উভয় Root CRL-এর issuer, CRL number, thisUpdate/nextUpdate এবং signature যাচাই।
+- [ ] Official download provenance-এর archived evidence এবং email-এর মূল screenshot/body সংরক্ষণ।
+- [ ] Root/CRL audit metadata commit করার আগে full audit script দিয়ে repository fixture format-এ পুনরায় পরীক্ষা।
 
 **Trust rule:** third-party fingerprint listing বা TLS root-store status CCA-এর out-of-band thumbprint-এর বিকল্প নয়। এখনো কোনো root pin trusted manifest-এ যোগ করা হয়নি।
 
 ### ধাপ 2 — nCode CA ও Sub-CA 2022
-স্ট্যাটাস: 🟡 official links identified; binary retrieval and chain validation pending।
+স্ট্যাটাস: 🟡 official links identified; signer-specific CA/Sub-CA binaries and chain validation pending।
 1. CCA থেকে nCode Solutions CA Certificate 2022 সংগ্রহ: https://cca.gov.in/cca/sites/default/files/files/nCode%20Solutions%20CA%202022.cer
 2. nCode official repository থেকে nCode Solutions Sub-CA Certificate 2022 সংগ্রহ: https://www.ncodesolutions.com/repository.php
 3. nCode CA installation manual অনুযায়ী candidate chain: CCA India 2022 → nCode CA 2022 → nCode Sub-CA 2022।
@@ -120,7 +123,7 @@ Render config, environment/secrets, staging/manual deploy, health/logs/smoke tes
 | তারিখ | ধাপ | কাজ | প্রমাণ/Commit/PR | ফলাফল | পরবর্তী কাজ |
 |---|---|---|---|---|---|
 | 2026-12-16 | পরিকল্পনা | ধাপে ধাপে roadmap তৈরি | PR #435 | Draft PR-এ নথি | ধাপ 1 |
-| 2026-12-16 | ধাপ 1 | CCA Root page/FAQ, Root validity, nCode CA direct URL, SPL CA directory ও chain relation যাচাই; CCA-কে ইমেল পাঠানো | CCA official pages + Gmail thread | উৎস ও email নিশ্চিত; actual binaries, hashes, CCA reply pending; outbound DNS failure | CCA Root binaries/CRLs সংগ্রহ এবং fingerprint/chain verification |
+| 2026-12-16 | ধাপ 1 | দুই Root certificate ও matching Root CRL সংগ্রহ; SHA-256 এবং CRL signature যাচাই | Uploaded CCA cert/CRL files; CCA email fingerprint match confirmed by user | উভয় Root fingerprint exact match (user confirmation); দুই CRL signature `verify OK`; CRL #318/#275, nextUpdate 2027-01-15 | nCode CA/Sub-CA chain ও issuer-specific revocation যাচাই |
 
 ## Official / Primary Sources
 - CCA Root: https://cca.gov.in/root_certificate.html
