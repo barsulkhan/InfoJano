@@ -199,3 +199,13 @@ Render config, environment/secrets, staging/manual deploy, health/logs/smoke tes
 3. Continue with actual signed-PDF regression, full path validation, security review and end-to-end QA.
 
 **Release status remains NOT READY.** No trust bundle activation, merge, deployment or final Valid verdict is authorized by this evidence update. Keep `final_valid_verdict_enabled=false`, API preliminary-only, and verdict indeterminate until all release gates pass.
+## 2026-12-16 — nCode DSC/eSign Sub-CA signatures checked
+
+- The previously supplied `(n)Code Solutions Sub-CA for DSC 2022` certificate issuer DN matches the newly verified `(n)Code Solutions CA 2022` subject DN. Its certificate signature verifies with the nCode CA public key: **PASS**.
+- The previously supplied `(n)Code Solutions sub-CA for eSign 2024` certificate issuer DN also matches the nCode CA subject DN. Its certificate signature verifies with the nCode CA public key: **PASS**.
+- The previously supplied eSign Sub-CA 2024 CRL signature verifies with the eSign Sub-CA certificate: **PASS**; CRL #1011, thisUpdate 2026-12-15 07:30:02 UTC, nextUpdate 2026-12-22 07:30:02 UTC, zero revoked entries.
+- The nCode CA 2022 CRL signature verifies with the nCode CA certificate: **PASS**; CRL #1710, thisUpdate 2026-12-15 21:15:09 UTC, nextUpdate 2026-12-22 21:15:09 UTC, zero revoked entries.
+- The DSC Sub-CA 2022-specific CRL is still not present in the uploaded files. nCode's official FAQ identifies `https://www.ncodesolutions.com/repository/ncodeca22subca1.crl` as the CRL endpoint for checking nCode Solutions digital certificates, but an attempt to retrieve the binary from this environment failed. Do not infer its signature, freshness, or revoked entries. The CA CRL is not a substitute for this Sub-CA CRL.
+- Official nCode repository lists separate 2022 CA and Sub-CA certificates and CRLs. The CCA-hosted nCode CPS states that CA-created Sub-CAs issue end-entity certificates and that the CA CRL is signed by the issuing CA. Sources: https://ncode.in/repository.php ; https://www.ncodesolutions.com/faq.php ; https://www.cca.gov.in/sites/files/pdf/Licensed-CA/nCode%20_4.1.1_signed.pdf.
+
+**Status:** certificate signature links CCA India 2022 → nCode CA 2022 → DSC Sub-CA 2022 and eSign Sub-CA 2024 now cryptographically verify. CA CRL and eSign Sub-CA CRL signatures verify. DSC Sub-CA CRL validation remains blocked pending the actual CRL bytes. Certificate purpose and signer-specific path/policy still require matching against real signer certificates. Keep final verdict disabled and do not activate production trust.
