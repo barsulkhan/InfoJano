@@ -167,3 +167,18 @@ Render config, environment/secrets, staging/manual deploy, health/logs/smoke tes
 - The nCode public repository lists separate 2022 CA and Sub-CA certificates and CRLs. The repository page is discoverable, but the binary files have not yet been obtained and cryptographically inspected in this run.
 - Sources reviewed: CCA-hosted nCode CPS v4.1.1 (https://www.cca.gov.in/sites/files/pdf/Licensed-CA/nCode%20_4.1.1_signed.pdf); nCode repository (https://www.ncodesolutions.com/repository.php); nCode FAQ (https://www.ncodesolutions.com/faq.php).
 - Engineering consequence: do not build a universal nCode Sub-CA chain from repository labels alone. First inspect the signer certificate's issuer and intended certificate purpose; support only the specific documented chain/purpose with its matching CRLs. Keep trust activation disabled and the final verdict indeterminate meanwhile.
+
+
+## 2026-12-16 — newly uploaded nCode / eSign trust materials inspected
+
+**Files received and parsed locally (not committed to GitHub):**
+- `ncodeca22Subca1.rar` contains `ncodeca22Subca1.cer`. Extracted certificate is **(n)Code Solutions Sub-CA for DSC 2022**, serial `6214B505`, valid 2022-04-01 through 2032-03-14, SHA-256 `ea25d9b63d0bd90fa74e9624ee94f18c9ef930c55a2f3b05e06a634a86bd9b29`. It is a CA certificate with pathLen=0 and policy OID `2.16.356.100.2`. Its issuer is **(n)Code Solutions CA 2022**. The issuer CA certificate itself is still not among the supplied files, so the Sub-CA signature cannot yet be chained to CCA Root.
+- `esignsubca24.der` is **(n)Code Solutions sub-CA for eSign 2024**, serial `6215018C`, valid 2024-02-23 through 2032-03-14, SHA-256 `5d1d01f01e6c56e8bdef2d5ff1b6395e26ba661bdf1d6d103b2223d54089317b`. Its issuer is also **(n)Code Solutions CA 2022**. It is a CA certificate with pathLen=0 and policy OID `2.16.356.100.2`; chain signature verification remains pending the issuing CA certificate.
+- `ncodeca22.crl`: issuer **(n)Code Solutions CA 2022**, CRL number 1710 (0x06AE), thisUpdate 2026-12-15 21:15:09 UTC, nextUpdate 2026-12-22 21:15:09 UTC, zero revoked entries. Its signature cannot yet be verified because the issuing CA certificate is missing.
+- `esignsubca24.crl`: issuer **(n)Code Solutions sub-CA for eSign 2024**, CRL number 1011 (0x03F3), thisUpdate 2026-12-15 07:30:02 UTC, nextUpdate 2026-12-22 07:30:02 UTC, zero revoked entries. Signature verification against the supplied eSign Sub-CA 2024 certificate **passed**.
+- The duplicated SPL root certificate files and duplicated SPL root CRLs are byte-identical. SPL Root self-signature and its CRL signature were independently rechecked and passed. Standard Root self-signature and standard Root CRL signature also passed.
+- SHA-256 fingerprints calculated for all received files. Binary materials remain in the conversation upload only; no certificate/private user document was committed.
+
+**Important chain-scope finding:** the uploaded DSC Sub-CA and eSign Sub-CA 2024 both name **nCode Solutions CA 2022** as issuer. The actual nCode CA 2022 certificate (`ncodeca22.der`, referenced by the Sub-CA AIA) is still required to verify both certificate signatures, verify the CA CRL signature, and complete the path to CCA India 2022. The uploaded archive did not contain the CA certificate; it contained the DSC Sub-CA certificate.
+
+**Status after this pass:** issuer identity and certificate metadata parsed; eSign Sub-CA CRL signature verified; both Root/Root CRL signatures verified. Full nCode path and nCode CA CRL signature remain unverified. Do not activate these materials in production trust bundle. Keep final verdict disabled / indeterminate.
