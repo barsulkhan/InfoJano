@@ -144,6 +144,15 @@ async def validate_batch(
 
     for index, file in enumerate(files):
         filename = _safe_filename(file)
+        if batch_limit_reached:
+            await file.close()
+            results.append(BatchFileResult(
+                filename=filename,
+                outcome="rejected",
+                error="The batch total upload limit of 100 MB has been reached; this file was not processed.",
+            ))
+            continue
+
         type_error = _validate_upload_type(file, filename)
         if type_error:
             await file.close()
@@ -155,6 +164,15 @@ async def validate_batch(
             continue
 
         data = await _read_bounded_upload(file)
+        total_bytes += len(data)
+        if total_bytes > MAX_BATCH_TOTAL_BYTES:
+            batch_limit_reached = True
+            results.append(BatchFileResult(
+                filename=filename,
+                outcome="rejected",
+                error="The batch total upload limit of 100 MB has been reached.",
+            ))
+            continue
         if not data:
             results.append(BatchFileResult(
                 filename=filename,
@@ -176,16 +194,6 @@ async def validate_batch(
                 error="The uploaded file does not have a valid PDF header.",
             ))
             continue
-        if batch_limit_reached or total_bytes + len(data) > MAX_BATCH_TOTAL_BYTES:
-            batch_limit_reached = True
-            results.append(BatchFileResult(
-                filename=filename,
-                outcome="rejected",
-                error="The batch total upload limit of 100 MB has been reached.",
-            ))
-            continue
-
-        total_bytes += len(data)
         password = passwords[index] if index < len(passwords) else ""
         try:
             report = await run_in_threadpool(
