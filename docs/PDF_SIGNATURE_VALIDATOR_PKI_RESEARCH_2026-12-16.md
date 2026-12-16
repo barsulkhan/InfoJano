@@ -1,0 +1,153 @@
+# PDF Signature Validator — India PKI Source Research
+
+Research date: 16 December 2026  
+Repository: InfoJano  
+Scope: PDF Signature Validator trust, certificate-chain and revocation readiness.
+
+## Executive finding
+
+Public primary-source material is available for the India PKI trust workflow. In particular, the Controller of Certifying Authorities (CCA) publishes current root-certificate information, PKI guidelines and CA service information; licensed CA (n)Code Solutions publishes a repository listing its 2022 CCA, CA and Sub-CA certificates and CRLs.
+
+This research does **not** authorize installing a trust anchor or enabling a final `Valid` verdict. The certificate/CRL binary files have not yet been downloaded and cryptographically verified in this execution environment. Their exact file bytes, SHA-256 fingerprints, signatures, issuer scope and freshness therefore remain unverified. A third-party fingerprint, search result, TLS trust-store presence or repository filename is not a substitute for an authenticated trust decision.
+
+## Primary sources reviewed
+
+### 1. CCA root certificates and out-of-band verification
+
+- Official root certificate page: https://cca.gov.in/root_certificate.html
+- Official Root CA FAQ: https://cca.gov.in/root_ca_faq.html
+
+The CCA page lists:
+- CCA India 2022 — validity shown as 02 February 2022 to 02 February 2042.
+- CCA India 2022 SPL — validity shown as 20 September 2022 to 20 September 2042.
+
+The same page identifies older roots as expired, including CCA India 2014 and CCA India 2015 SPL. They must not be added as current trust anchors merely because a legacy document chains to them. Any historical validation needs an explicit historical trust policy and reliable signing-time evidence.
+
+CCA explicitly describes out-of-band verification of root certificate thumbprints via `verifyroot@cca.gov.in`. The downloaded root bytes must be compared with the fingerprint received through that official channel before installation.
+
+### 2. Licensed CA certificate and CRL repository
+
+- (n)Code Solutions repository: https://www.ncodesolutions.com/repository.php
+- Alternate domain: https://ncode.in/repository.php
+- CCA-published nCode CPS: https://cca.gov.in/sites/files/pdf/Licensed-CA/nCode_CA_CPS_Ver4.0.0.pdf
+
+The public repository listing includes:
+- CCA India Certificate 2022
+- CCA India CRL 2022
+- (n)Code CA Certificate 2022
+- (n)Code CA CRL 2022
+- (n)Code Sub-CA Certificate 2022
+- (n)Code Sub-CA CRL 2022
+- Separate eSign Sub-CA certificate/CRL entries and legacy CA material.
+
+The existence of these entries is evidence that the repository publishes relevant material; it is not proof that a particular file is current, correctly signed, or applicable to a specific end-entity signer. Each file must be downloaded from the CA's official repository, parsed, signature-verified against its issuer, and checked for issuer DN, AKI/SKI, CRL number, thisUpdate/nextUpdate and scope.
+
+### 3. CCA services and monitoring
+
+- CCA services: https://cca.gov.in/services.html
+- CCA CA Monitoring Portal: https://camonitor.ocvs.gov.in/
+- Active licensed CA listing: https://www.cca.gov.in/CAServicesPublic.html
+
+CCA describes publication of CRLs for certificates issued to licensed CAs, updates after valid revocation requests and a minimum monthly publication cadence. CCA also describes its OCSP service at `ocvs.gov.in`. The monitoring portal exposes OCSP, CRL and TSA summaries/logs.
+
+Monitoring summaries are operational evidence only. The validator still needs to verify the actual signed CRL/OCSP response, responder authorization, certificate identifier, status, and freshness for the certificate under evaluation.
+
+### 4. CCA technical policy and implementation guidelines
+
+- CCA guidelines index: https://www.cca.gov.in/guidelines.html
+- CCA-IOG Interoperability Guidelines for DSC v4.1 — 16 June 2026.
+- CCA-CP X.509 Certificate Policy for India PKI v1.10 — 01 July 2025.
+- CCA-IVG Identity Verification Guidelines v2.6 — 16 June 2026.
+- CCA-SP PKCS#7 and CMS Signature Profile v1.0.
+- CCA-OCSP OCSP Service Guidelines v1.1.
+- CCA-TSG Time Stamping Services Guidelines v2.0.
+- CCA-CADSCSUB Submission of certificates and CRLs.
+- CCA-CAAC Audit Criteria for Certifying Authorities v1.7.
+
+These are the policy sources to review before deciding acceptable certificate profiles, algorithms, policy OIDs, chain construction, revocation semantics and timestamp handling. The index confirms document titles/versions; implementation must be checked against the actual downloaded PDFs before claiming conformance.
+
+### 5. pyHanko implementation and security references
+
+- pyHanko signing/validation guide: https://github.com/MatthiasValvekens/pyHanko/blob/master/docs/lib-guide/signing.rst
+- pyHanko validation API: https://docs.pyhanko.eu/en/stable/api-docs/pyhanko.sign.validation.html
+- pyHanko validation security guidance: https://docs.pyhanko.eu/en/latest/lib-guide/validation/general-api.html
+- pyHanko CLI validation configuration: https://github.com/MatthiasValvekens/pyHanko/blob/master/docs/cli-guide/config.rst
+
+Implementation implications:
+- Configure explicit document-signing trust roots; do not silently fall back to the host OS/TLS trust store.
+- Treat PDF parsing and certificate validation as untrusted-input processing; enforce CPU, memory, time, file-size and concurrency budgets.
+- Do not fetch arbitrary AIA, CRL or OCSP URLs supplied by an uploaded PDF. Keep network fetching disabled until a reviewed allowlist/egress design exists.
+- CRL/OCSP evidence has validity windows. Historical signatures require an explicit retroactive-evidence policy; evidence retrieved today must not automatically prove a certificate was good at an earlier signing time.
+- Separate PDF byte-range digest integrity, CMS signature verification, chain trust, revocation, timestamp trust and PDF revision/modification analysis.
+
+## Required verification inventory before enabling trust
+
+For each downloaded certificate:
+1. Record source URL, retrieval date and original filename.
+2. Record DER SHA-256 fingerprint, subject, issuer, serial, validity, basic constraints, key usage, SKI/AKI, certificate policies, EKU and AIA/CRL distribution points.
+3. Verify self-signature for root candidates.
+4. Obtain the CCA out-of-band thumbprint and compare exact bytes/fingerprint.
+5. Verify issuer chain and ensure the root is approved for the intended document-signing use, not merely TLS.
+
+For each CRL:
+1. Verify DER/PEM parsing and CRL signature with the correct issuer key.
+2. Check issuer DN, AKI, CRL number/delta indicators, issuing distribution point and certificate scope.
+3. Enforce thisUpdate/nextUpdate and clock-skew rules.
+4. Confirm the certificate serial is not revoked.
+5. Store provenance and freshness metadata; reject stale, malformed, unsigned, wrong-issuer or out-of-scope CRLs.
+
+For each OCSP response:
+1. Use only issuer-advertised endpoints after issuer-chain validation and a strict egress allowlist.
+2. Verify response signature, responder certificate authorization/delegation, CertID match, status and thisUpdate/nextUpdate/producedAt.
+3. Reject unknown, malformed, stale or mismatched responses.
+4. Never infer GOOD from an HTTP 200 response or a portal uptime summary.
+
+## UIDAI e-Aadhaar signer chain investigation
+
+A locally inspected user-provided e-Aadhaar PDF previously showed a signer identity resembling a UIDAI document signer and Poppler reported a valid signature while reporting that the issuer was not trusted. This is diagnostic context only, not proof of a trusted chain.
+
+Before accepting this signer:
+- Extract its actual embedded signer certificate and all embedded intermediates from a controlled, consented sample.
+- Read the exact issuer DN, serial, SKI/AKI, policies, EKU and AIA/CRL URLs from that certificate.
+- Determine which licensed CA issued that exact signer certificate. Do not assume the generic nCode 2022 Sub-CA listed in the repository is the issuer unless the DNs and signatures prove it.
+- Retrieve the matching issuer certificates and revocation material from that CA's official repository.
+- Verify every chain link cryptographically and apply the CCA policy profile.
+- Do not commit the user's personal Aadhaar PDF or publish extracted identity data as a fixture.
+
+## Current InfoJano implementation state (reviewed)
+
+- pyHanko is used for PDF signature parsing and preliminary validation.
+- `allow_fetching=False` is configured; this is the safe default until SSRF-safe fetching is implemented.
+- Explicit CCA trust bundle and local CRL/OCSP directories are supported.
+- Revocation evidence is supplied to pyHanko in hard-fail mode, but the API currently does not expose a verified per-certificate GOOD result.
+- Trust bundle is not configured.
+- Final verdict remains deliberately `indeterminate`; final-valid verdict is disabled.
+- Render blueprint has `autoDeploy: false`; merging code does not deploy the backend.
+- Current automated tests are mainly synthetic/mocked. They are not a real signed-PDF regression corpus.
+
+## Release gates
+
+Do not enable a final `Valid` verdict until all are true:
+- Official root fingerprints are verified out-of-band and documented.
+- Exact signer-to-CA chain is established and validated.
+- CRL/OCSP verification, freshness, issuer matching and GOOD/REVOKED/UNKNOWN mapping are tested.
+- Current-time and historical-time validation policies are explicit.
+- Trusted timestamp validation and signer-reported time are kept distinct.
+- PDF ByteRange, CMS signature, coverage, DocMDP and later incremental revisions are tested.
+- Real signed PDF fixtures cover good, revoked, expired, unknown, stale evidence, altered bytes, bad chain, timestamps, multiple signatures, encryption and incremental updates.
+- Resource limits, upload buffering/temp-file handling, rate limits, TLS, logging privacy, monitoring and deployment controls are reviewed.
+- Production deployment is separately verified after the Render deployment is actually performed.
+
+## Immediate next implementation tasks
+
+1. Obtain CCA root files and their current CRLs from the official CCA root page; complete out-of-band thumbprint verification.
+2. Obtain the exact nCode CA/Sub-CA certificates and CRLs from the nCode repository; match them to the signer certificate rather than relying on filenames.
+3. Review and extract applicable requirements from CCA-IOG v4.1, CCA-CP v1.10, CCA-SP, CCA-OCSP and relevant CA CPS documents.
+4. Implement a reviewed trust-material manifest and offline validation script that verifies fingerprints, certificate chain, CRL signatures and freshness before a bundle can be mounted.
+5. Add per-certificate revocation-result reporting and deterministic tests using controlled test PKI fixtures.
+6. Add real signed-PDF regression fixtures that contain no personal user documents.
+7. Perform security and deployment review before changing the API from preliminary-only.
+
+## Evidence limitation
+
+During this research session, official pages and indexed repository/document listings were accessible, but direct network retrieval of certificate/CRL binary files was unavailable in the execution environment. No binary fingerprint, CRL signature, OCSP response or live certificate status is claimed as verified here. This is an explicit blocker, not a reason to fabricate or bypass trust verification.
