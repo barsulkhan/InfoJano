@@ -246,3 +246,55 @@ Sources:
 Acquisition caveat remains: the CCA listing exposes a downloadable CA certificate URL, but the execution environment cannot resolve external DNS to retrieve binary objects. The CCA root page's certificate/CRL icons are image links in the parsed page rather than exposed binary download links. The nCode repository listing is readable in search indexing, but direct repository and CRL binary downloads also fail in this environment. Therefore the exact current CA/root/CRL bytes and fingerprints are not yet verified.
 
 The CCA-IOG 4.1 path validation text is the normative implementation reference; the earlier IOG 2.1 excerpt in search results must not be treated as the current policy. No code should promote CRL or OCSP evidence to GOOD until issuer identity, signature, responder authorization, CertID/serial match, scope and freshness have been validated.
+
+
+
+## Fifth research and QA pass — 16 December 2026
+
+### Exact official CA download route recovered
+
+The CCA's current RCAI 2022 directory exposes the nCode CA certificate download link. The exact URL returned by the CCA page's Download link is:
+
+`https://cca.gov.in/cca/sites/default/files/files/nCode%20Solutions%20CA%202022.cer`
+
+This is an official CCA-controlled URL, not an inferred filename. The CCA page lists nCode Solutions CA 2022 among current RCAI 2022 licensed CA certificates. The direct binary request could not be completed from this execution environment because external DNS resolution fails; the certificate bytes and DER SHA-256 therefore remain unverified.
+
+The nCode official repository lists the corresponding CA Services 2022 set: CCA India certificate and CRL, nCode CA certificate and CRL, and nCode Sub-CA certificate and CRL. Its CA installation manual explicitly identifies the three-certificate chain as CCA India 2022 → nCode CA 2022 → nCode Sub-CA 2022. This is a candidate chain only: it must be matched to each PDF signer's actual issuer DN and signature, not assumed for all Indian DSCs.
+
+Official nCode FAQ publishes the Sub-CA CRL endpoint:
+`https://www.ncodesolutions.com/repository/ncodeca22subca1.crl`
+The endpoint is documented by the CA, but the CRL bytes could not be fetched here, so issuer signature, CRL number, AKI, thisUpdate/nextUpdate and revocation entries have not been checked.
+
+### CCA operational monitoring source
+
+The CCA CA Monitoring Portal is available at `https://camonitor.ocvs.gov.in/`. It publishes OCSP and CRL summary/log views, including CA name, check time, status, response time, CRL validity interval, size and revoked-entry count. The portal is an operational monitoring aid; its status labels do not replace local cryptographic verification of the signed CRL or OCSP response and exact certificate serial/CertID.
+
+CCA's services page states that RCAI publishes CRLs for certificates issued to licensed CAs, updates after valid revocation requests and at least monthly, and provides its OCSP service through `ocvs.gov.in`. This RCAI OCSP service is for CA certificates issued by RCAI; it must not be mistaken for an OCSP responder for every end-entity signer certificate. End-entity revocation must use the actual issuing CA's AIA/OCSP or CRL information.
+
+### pyHanko validation and security reference
+
+The pyHanko validation documentation confirms that a `ValidationContext` supplies trust roots and revocation evidence, and that contexts are stateful. It also warns that certificate validation can cause outbound requests to certificate-controlled endpoints; live fetching is disabled by default. The implementation's current `allow_fetching=False` posture is retained. The same documentation describes resource-exhaustion risks when parsing untrusted PDFs and recommends CPU/memory isolation.
+
+Reference: https://docs.pyhanko.eu/en/v0.37.0/lib-guide/validation/general-api.html
+
+### Local real-PDF smoke-test observations (private files, not committed)
+
+A local-only smoke test was run with Poppler `pdfsig` against already available signed PDF samples. No sample PDF, signer identity, personal details or certificate data were copied into the repository.
+
+- Sample A: one embedded signature; Poppler reported the cryptographic signature as valid but the signing certificate as expired. Expected policy outcome: signature integrity may pass, but current trust/finality must not pass solely on that result.
+- Sample B: one embedded signature; Poppler reported the signature as invalid. Expected policy outcome: cryptographic failure.
+- The encrypted e-Aadhaar sample could not be inspected by `pdfsig` without its password and was not password-guessed or modified.
+
+These are independent Poppler smoke-test observations, not pyHanko backend regression tests and not official trust determinations. They do not satisfy the full real-PDF regression gate. A dedicated privacy-safe, independently licensed test corpus is still required to exercise pyHanko's result fields and all trust/revocation/timestamp cases.
+
+### Fifth-pass outcome and remaining blockers
+
+Research has recovered the exact official nCode CA certificate URL, the official nCode Sub-CA CRL endpoint, the official CA chain listing/manual, and the CCA monitoring portal. Local real-PDF smoke testing confirmed both a valid-signature/expired-certificate case and an invalid-signature case using Poppler.
+
+Still not completed:
+1. Download and inspect actual CCA root, nCode CA/Sub-CA certificates and matching CRLs; obtain CCA out-of-band root thumbprints and compare exact DER SHA-256 fingerprints.
+2. Validate complete RFC 5280 paths, certificate policy/EKU/key usage, CRL distribution-point scope and delta/indirect CRLs, and authorized OCSP responses with serial/CertID and freshness checks.
+3. Run the real-PDF corpus through the actual pyHanko backend and assert its structured results.
+4. Complete the production security review (including multipart spool cleanup, tmpfs, proxy buffering/body limits, rate limiting, parser resource limits, TLS, logging and monitoring) and only then approve Render deployment.
+
+The environment still cannot resolve external DNS for binary retrieval. No actual trust material has been installed, no root pin has been accepted from third-party fingerprint listings, no CRL/OCSP status has been promoted to GOOD, and final Valid remains disabled.
