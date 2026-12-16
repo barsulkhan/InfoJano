@@ -164,16 +164,26 @@ def validate_pdf_bytes(data: bytes, filename: str, trust_bundle: str, password: 
             details.append("Local CRL/OCSP evidence was supplied to hard-fail validation; this result does not yet expose a verified per-certificate GOOD status." if revocation_configured else "No local CRL/OCSP evidence is configured; revocation cannot be established.")
             details.append("Final status is deliberately indeterminate until the CCA policy and revocation evidence are implemented and verified.")
 
-            if not intact or not cms_valid:
+            # Keep the PDF byte-range digest and CMS public-key signature checks
+            # separate. A single combined flag hides which cryptographic layer failed.
+            content_integrity_status = "passed" if intact is True else "failed" if intact is False else "indeterminate"
+            cms_signature_status = "passed" if cms_valid is True else "failed" if cms_valid is False else "indeterminate"
+            if content_integrity_status == "failed" or cms_signature_status == "failed":
                 crypto_status = "failed"
-            else:
+            elif content_integrity_status == "passed" and cms_signature_status == "passed":
                 crypto_status = "passed"
+            else:
+                crypto_status = "indeterminate"
+            details.append(f"PDF signed-content digest integrity: {content_integrity_status}.")
+            details.append(f"CMS signature-value verification: {cms_signature_status}.")
 
             results.append(SignatureResult(
                 index=index,
                 field_name=str(field_name) if field_name else None,
                 signer=signer,
                 cryptographic_status=crypto_status,
+                content_integrity_status=content_integrity_status,
+                cms_signature_status=cms_signature_status,
                 trust_status=("trusted" if trusted else "untrusted") if trust_configured else "not_configured",
                 # Do not infer GOOD merely because a bundle exists. A per-certificate
                 # revocation result must be explicitly extracted and tested first.
@@ -196,6 +206,8 @@ def validate_pdf_bytes(data: bytes, filename: str, trust_bundle: str, password: 
                 field_name=str(field_name) if field_name else None,
                 signer=signer,
                 cryptographic_status="indeterminate",
+                content_integrity_status="indeterminate",
+                cms_signature_status="indeterminate",
                 trust_status="indeterminate",
                 revocation_status="unknown",
                 coverage=None,
