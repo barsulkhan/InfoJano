@@ -55,4 +55,45 @@ test.describe('PDF Digital Signature Validator preview', () => {
     expect(viewport.width).toBeGreaterThan(0);
     await expect(page.getByRole('heading', { name: 'Verify PDF Digital Signature' })).toBeVisible();
   });
+
+  test('shows a per-file batch queue and keeps the disconnected preview offline', async ({ page }) => {
+    const uploadRequests = [];
+    page.on('request', request => {
+      if (request.method() === 'POST' && request.url().includes('/api/validate')) {
+        uploadRequests.push(request.url());
+      }
+    });
+
+    await page.locator('#pdfFile').setInputFiles([
+      {
+        name: 'first.pdf',
+        mimeType: 'application/pdf',
+        buffer: Buffer.from('%PDF-1.7\\n% first preview fixture')
+      },
+      {
+        name: 'second.pdf',
+        mimeType: 'application/pdf',
+        buffer: Buffer.from('%PDF-1.7\\n% second preview fixture')
+      }
+    ]);
+
+    await expect(page.locator('.queue-item')).toHaveCount(2);
+    await expect(page.locator('[data-file-password]')).toHaveCount(2);
+    await expect(page.locator('#singlePasswordGroup')).toBeHidden();
+    await page.getByRole('button', { name: 'Scan & Verify' }).click();
+    await expect(page.locator('#status')).toContainText('Your PDF was not uploaded');
+    expect(uploadRequests).toHaveLength(0);
+  });
+
+  test('rejects batches above the 50-file limit in the browser', async ({ page }) => {
+    const files = Array.from({ length: 51 }, (_, index) => ({
+      name: `file-${index}.pdf`,
+      mimeType: 'application/pdf',
+      buffer: Buffer.from('%PDF-1.7\\n% fixture')
+    }));
+    await page.locator('#pdfFile').setInputFiles(files);
+    await expect(page.locator('#validateBtn')).toBeDisabled();
+    await expect(page.locator('#status')).toContainText('no more than 50');
+  });
+
 });
