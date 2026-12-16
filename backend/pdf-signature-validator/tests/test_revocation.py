@@ -119,3 +119,51 @@ def test_wrong_issuer_crl_is_not_accepted():
     crls = [make_crl(root_key, root), make_crl(other_key, other_ca)]
     status, _ = evaluate_validation_path_revocation(make_path(root, intermediate, leaf), crls, NOW)
     assert status == "unknown"
+
+def test_bad_signature_and_wrong_aki_fail_closed():
+    root_key, root = make_ca("Root")
+    int_key, intermediate = make_ca("Intermediate", root_key, root.subject)
+    leaf = make_leaf("Signer", int_key, intermediate, 888)
+
+    # Same issuer DN, different key: issuer-name matching alone must not pass.
+    impostor_key, impostor = make_ca("Intermediate")
+    impostor_crl = make_crl(impostor_key, impostor)
+    status, _ = evaluate_validation_path_revocation(
+        make_path(root, intermediate, leaf),
+        [make_crl(root_key, root), impostor_crl],
+        NOW,
+    )
+    assert status == "unknown"
+
+    # A validly signed CRL with an AKI pointing at another key is also rejected.
+    wrong_aki_builder = (
+        x509.CertificateRevocationListBuilder()
+        .issuer_name(intermediate.subject)
+        .last_update(NOW - timedelta(hours=1))
+        .next_update(NOW + timedelta(days=7))
+        .add_extension(
+            x509.AuthorityKeyIdentifier.from_issuer_public_key(root_key.public_key()),
+            critical=False,
+        )
+    )
+    wrong_aki_crl = wrong_aki_builder.sign(int_key, hashes.SHA256()).public_bytes(
+        serialization.Encoding.DER
+    )
+    status, _ = evaluate_validation_path_revocation(
+        make_path(root, intermediate, leaf),
+        [make_crl(root_key, root), wrong_aki_crl],
+        NOW,
+    )
+    assert status == "unknown"
+
+
+def test_malformed_crl_is_not_accepted_as_good():
+    root_key, root = make_ca("Root")
+    int_key, intermediate = make_ca("Intermediate", root_key, root.subject)
+    leaf = make_leaf("Signer", int_key, intermediate, 999)
+    status, _ = evaluate_validation_path_revocation(
+        make_path(root, intermediate, leaf),
+        [make_crl(root_key, root), b"not-a-crl"],
+        NOW,
+    )
+    assert status == "unknown"
