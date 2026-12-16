@@ -1,30 +1,42 @@
 const { test, expect } = require('@playwright/test');
 
-test.describe('PDF Digital Signature Validator preview', () => {
+const API_ORIGIN = 'https://infojano-pdf-validator.onrender.com';
+
+test.describe('PDF Digital Signature Validator', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/pdf-signature-validator.html');
   });
 
-  test('clearly explains that the disconnected preview never uploads a selected PDF', async ({ page }) => {
+  test('uploads a single PDF to the configured API and displays its preliminary response', async ({ page }) => {
     const uploadRequests = [];
-    page.on('request', request => {
-      if (request.method() === 'POST' && request.url().includes('/api/validate')) {
-        uploadRequests.push(request.url());
-      }
+    await page.route(API_ORIGIN + '/api/validate', async route => {
+      uploadRequests.push(route.request().url());
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          filename: 'sample-signed.pdf',
+          signature_count: 0,
+          document_status: 'no_signatures',
+          signatures: [],
+          notice: 'Preliminary inspection only; certificate trust and revocation evidence are not configured.'
+        })
+      });
     });
 
-    await expect(page.getByText(/secure verification service is not connected yet/i)).toBeVisible();
+    await expect(page.getByText(/CCA certificate trust and authenticated revocation evidence are not configured/i)).toBeVisible();
     await page.locator('#pdfFile').setInputFiles({
       name: 'sample-signed.pdf',
       mimeType: 'application/pdf',
-      buffer: Buffer.from('%PDF-1.7\n% preview fixture')
+      buffer: Buffer.from('%PDF-1.7\\n% preview fixture')
     });
     await expect(page.locator('#validateBtn')).toBeEnabled();
     await page.getByRole('button', { name: 'Scan & Verify' }).click();
 
-    await expect(page.locator('#status')).toContainText('Your PDF was not uploaded');
-    expect(uploadRequests).toHaveLength(0);
-    await expect(page.locator('#resultPanel')).toBeHidden();
+    await expect(page.locator('#status')).toContainText('Scan completed');
+    await expect(page.locator('#resultPanel')).toBeVisible();
+    await expect(page.getByText('No digital signature found')).toBeVisible();
+    expect(uploadRequests).toHaveLength(1);
   });
 
   test('rejects an empty or oversized file before enabling verification', async ({ page }) => {
@@ -56,12 +68,27 @@ test.describe('PDF Digital Signature Validator preview', () => {
     await expect(page.getByRole('heading', { name: 'Verify PDF Digital Signature' })).toBeVisible();
   });
 
-  test('shows a per-file batch queue and keeps the disconnected preview offline', async ({ page }) => {
+  test('uploads a batch to the API and displays independent per-file results', async ({ page }) => {
     const uploadRequests = [];
-    page.on('request', request => {
-      if (request.method() === 'POST' && request.url().includes('/api/validate')) {
-        uploadRequests.push(request.url());
-      }
+    await page.route(API_ORIGIN + '/api/validate/batch', async route => {
+      uploadRequests.push(route.request().url());
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          requested_count: 2,
+          processed_count: 2,
+          results: [
+            { filename: 'first.pdf', outcome: 'completed', report: {
+              filename: 'first.pdf', signature_count: 0, document_status: 'no_signatures', signatures: [], notice: 'Preliminary only.'
+            }},
+            { filename: 'second.pdf', outcome: 'completed', report: {
+              filename: 'second.pdf', signature_count: 0, document_status: 'no_signatures', signatures: [], notice: 'Preliminary only.'
+            }}
+          ],
+          notice: 'Preliminary inspection only.'
+        })
+      });
     });
 
     await page.locator('#pdfFile').setInputFiles([
@@ -81,8 +108,10 @@ test.describe('PDF Digital Signature Validator preview', () => {
     await expect(page.locator('[data-file-password]')).toHaveCount(2);
     await expect(page.locator('#singlePasswordGroup')).toBeHidden();
     await page.getByRole('button', { name: 'Scan & Verify' }).click();
-    await expect(page.locator('#status')).toContainText('Your PDF was not uploaded');
-    expect(uploadRequests).toHaveLength(0);
+    await expect(page.locator('#status')).toContainText('Scan completed');
+    await expect(page.getByText('Batch check finished')).toBeVisible();
+    await expect(page.locator('.result h3')).toContainText(['first.pdf', 'second.pdf']);
+    expect(uploadRequests).toHaveLength(1);
   });
 
   test('rejects batches above the 50-file limit in the browser', async ({ page }) => {
@@ -95,5 +124,4 @@ test.describe('PDF Digital Signature Validator preview', () => {
     await expect(page.locator('#validateBtn')).toBeDisabled();
     await expect(page.locator('#status')).toContainText('no more than 50');
   });
-
 });
