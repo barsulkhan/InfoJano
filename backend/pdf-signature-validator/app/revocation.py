@@ -79,10 +79,19 @@ def _check_one_certificate(
     crl = matching[0]
     aki = _extension_value(crl, x509.AuthorityKeyIdentifier)
     issuer_ski = _extension_value(issuer, x509.SubjectKeyIdentifier)
-    if aki is not None and aki.key_identifier is not None:
+    if aki is not None:
         expected_ski = issuer_ski.digest if issuer_ski is not None else x509.SubjectKeyIdentifier.from_public_key(issuer.public_key()).digest
-        if aki.key_identifier != expected_ski:
+        if aki.key_identifier is not None and aki.key_identifier != expected_ski:
             return "unknown", "CRL Authority Key Identifier does not match the issuer certificate."
+        if aki.authority_cert_serial_number is not None and aki.authority_cert_serial_number != issuer.serial_number:
+            return "unknown", "CRL Authority Key Identifier serial does not match the issuer certificate."
+        if aki.authority_cert_issuer:
+            directory_names = [
+                name.value for name in aki.authority_cert_issuer
+                if isinstance(name, x509.DirectoryName)
+            ]
+            if directory_names and issuer.issuer not in directory_names:
+                return "unknown", "CRL Authority Key Identifier issuer does not match the issuer certificate."
 
     if _extension_value(crl, x509.DeltaCRLIndicator) is not None:
         return "unknown", "Delta CRLs are not supported by this evaluator."
@@ -93,7 +102,7 @@ def _check_one_certificate(
     next_update = getattr(crl, "next_update_utc", None)
     if this_update is None or next_update is None:
         return "unknown", "CRL freshness interval is incomplete."
-    if validation_time < this_update or validation_time > next_update:
+    if validation_time < this_update or validation_time >= next_update:
         return "unknown", "CRL is not current at the requested validation time."
 
     try:
