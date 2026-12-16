@@ -33,3 +33,17 @@ class ValidationReport(BaseModel):
     document_status: Literal["signatures_found", "no_signatures", "indeterminate"]
     signatures: list[SignatureResult] = Field(default_factory=list)
     notice: str
+
+
+class BatchFileResult(BaseModel):
+    filename: str
+    outcome: Literal["completed", "rejected", "error"]
+    report: ValidationReport | None = None
+    error: str | None = None
+
+
+class BatchValidationReport(BaseModel):
+    requested_count: int = Field(ge=1, le=50)
+    processed_count: int = Field(ge=0, le=50)
+    results: list[BatchFileResult] = Field(default_factory=list)
+    notice: str

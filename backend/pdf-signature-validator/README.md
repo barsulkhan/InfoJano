@@ -1,6 +1,6 @@
 # InfoJano PDF Signature Validator — Backend
 
-Status: **development scaffold; not production-ready and not connected to the website**. The UI endpoint is intentionally blank and the API is not deployed or connected to the website. Without an independently verified CCA bundle, only preliminary integrity inspection is available and certificate trust remains unconfigured.
+Status: **development deployment; connected to the website branch, not production-ready**. The API is deployed on Render Free at `https://infojano-pdf-validator.onrender.com` and the frontend branch points to this service. Health endpoint: `/health`. Without an independently verified CCA bundle and authenticated revocation evidence, only preliminary inspection is available and certificate trust remains unconfigured. Render Free instances spin down after inactivity; expect cold starts.
 
 ## Architecture
 - Python 3.12 + FastAPI API in a separate container.
@@ -86,3 +86,18 @@ The exact CCA certificate path policy, historical trust policy, timestamp valida
 - CCA roots: https://www.cca.gov.in/root_certificate.html
 - pyHanko validation API: https://docs.pyhanko.eu/en/stable/api-docs/pyhanko.sign.validation.html
 - pyHanko validation security guidance: https://docs.pyhanko.eu/en/latest/lib-guide/validation/general-api.html
+
+
+## Batch API (development preview)
+
+A sequential batch endpoint is available at `POST /api/validate/batch` using repeated multipart `files` fields. Optional repeated `passwords` fields are matched to files by their submitted order. It accepts up to 50 PDFs, enforces the configured per-file limit (20 MiB maximum) and a 100 MiB aggregate batch limit, and returns an independent outcome/report for each file. One malformed or unsupported file does not hide the results for the other files.
+
+Example:
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/validate/batch \
+  -F "files=@first.pdf;type=application/pdf" \
+  -F "files=@second.pdf;type=application/pdf"
+```
+
+This endpoint does not change the trust policy: every signed PDF remains preliminary/indeterminate until approved CCA document-signing trust anchors, authenticated per-issuer revocation evidence, timestamp/historical validation policy and real signed-PDF tests are complete. The batch endpoint is not yet connected to the website UI. Apply a reverse-proxy/container request-body limit as well; multipart uploads may be spooled to temporary storage before the endpoint executes.

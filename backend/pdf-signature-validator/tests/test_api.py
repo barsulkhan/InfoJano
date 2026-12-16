@@ -341,3 +341,64 @@ def test_timestamp_and_algorithm_evidence_are_reported_without_overclaiming(monk
     assert item.signature_algorithm == "rsassa_pkcs1v15"
     assert item.docmdp_ok is True
     assert item.final_status == "indeterminate"
+
+
+def test_batch_endpoint_returns_independent_results_for_each_file():
+    response = client.post(
+        "/api/validate/batch",
+        files=[
+            ("files", ("first.pdf", _minimal_unsigned_pdf(), "application/pdf")),
+            ("files", ("second.pdf", _minimal_unsigned_pdf(), "application/pdf")),
+        ],
+    )
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["requested_count"] == 2
+    assert payload["processed_count"] == 2
+    assert [item["filename"] for item in payload["results"]] == ["first.pdf", "second.pdf"]
+    assert [item["outcome"] for item in payload["results"]] == ["completed", "completed"]
+    assert all(item["report"]["document_status"] == "no_signatures" for item in payload["results"])
+    assert all(item["report"]["signature_count"] == 0 for item in payload["results"])
+
+
+def test_batch_endpoint_keeps_bad_file_failure_separate_from_valid_files():
+    response = client.post(
+        "/api/validate/batch",
+        files=[
+            ("files", ("notes.txt", b"not a PDF", "text/plain")),
+            ("files", ("unsigned.pdf", _minimal_unsigned_pdf(), "application/pdf")),
+        ],
+    )
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["requested_count"] == 2
+    assert payload["results"][0]["outcome"] == "rejected"
+    assert "Only PDF" in payload["results"][0]["error"]
+    assert payload["results"][1]["outcome"] == "completed"
+    assert payload["results"][1]["report"]["document_status"] == "no_signatures"
+
+
+def test_batch_endpoint_rejects_more_than_fifty_files():
+    response = client.post(
+        "/api/validate/batch",
+        files=[
+            ("files", (f"file-{index}.pdf", _minimal_unsigned_pdf(), "application/pdf"))
+            for index in range(51)
+        ],
+    )
+    assert response.status_code == 413
+    assert "at most 50" in response.json()["detail"]
+
+
+def test_batch_endpoint_rejects_total_size_over_limit_before_processing(monkeypatch):
+    from app import main
+    monkeypatch.setattr(main, "MAX_BATCH_TOTAL_BYTES", 100)
+    response = client.post(
+        "/api/validate/batch",
+        files=[
+            ("files", ("first.pdf", _minimal_unsigned_pdf(), "application/pdf")),
+            ("files", ("second.pdf", _minimal_unsigned_pdf(), "application/pdf")),
+        ],
+    )
+    assert response.status_code == 413
+    assert "total upload limit" in response.json()["detail"]
