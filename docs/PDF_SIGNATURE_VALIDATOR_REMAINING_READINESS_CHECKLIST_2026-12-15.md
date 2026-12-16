@@ -156,3 +156,24 @@ A second public project, `danted4/offline-pdf-signature-verifier`, is a local py
 - [x] CCA India 2022 vs 2022 SPL purpose distinction flagged for trust-scope review.
 - [ ] Official CCA out-of-band thumbprint confirmation and direct official root-file download/hash verification remain pending.
 - [ ] InfoJano implementation, batch UI, production API deployment, real-PDF corpus and final release gates remain incomplete.
+
+
+## 9. InfoJano batch workflow implementation follow-on — 16 December 2026
+
+A separate application-code PR was opened so this documentation-only audit remains isolated:
+- PR #432 — https://github.com/barsulkhan/InfoJano/pull/432
+- Branch: `feat/pdf-validator-batch-api-2026-12-16`
+- Adds `POST /api/validate/batch`, sequential per-file validation outcomes, up to 50 files, 20 MiB per file (existing cap), 100 MiB combined cap, optional per-file passwords, and independent error reporting.
+- Adds a multi-file browser queue with drag/drop, clipboard paste, per-file password fields, per-file result cards, and client-side CSV/JSON report export.
+- Keeps API_BASE_URL blank and preview no-upload behaviour intact. This is not a live backend connection.
+- Does not add a SignValid-style flattened verified display copy; no final Valid verdict or trust anchor is enabled.
+- No homepage/header/hero/navigation/site-wide CSS or unrelated tool files are changed.
+
+QA on PR #432 at the time of this note:
+- [x] PDF Signature Validator API workflow run 49799949727 completed successfully: dependency install, Python compile, pytest, frontend JavaScript syntax check and isolated Docker build all passed.
+- [x] Global footer QA run 49799949776 passed.
+- [x] Tool Regression Browser Tests run 49799949723 passed its JavaScript syntax step; Chromium desktop/mobile Playwright tests and Lighthouse steps were still in progress when checked.
+- [ ] Complete browser regression and Lighthouse workflow; review any failures before merge.
+- [ ] APK build workflow run 49799949806 was still in progress; verify its completion, but do not publish APK releases as part of this validator task.
+
+This batch feature is an implementation step, not production readiness. The CCA trust/revocation, real-PDF corpus, independent security review, secure API hosting and deployment gates in sections 3–7 remain in force.
