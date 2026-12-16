@@ -12,6 +12,8 @@ class SignatureResult(BaseModel):
     field_name: str | None = None
     signer: str | None = None
     cryptographic_status: Literal["passed", "failed", "indeterminate"]
+    content_integrity_status: Literal["passed", "failed", "indeterminate"] = "indeterminate"
+    cms_signature_status: Literal["passed", "failed", "indeterminate"] = "indeterminate"
     trust_status: Literal["trusted", "untrusted", "not_configured", "indeterminate"]
     revocation_status: Literal["not_checked", "good", "revoked", "unknown"]
     coverage: str | None = None
