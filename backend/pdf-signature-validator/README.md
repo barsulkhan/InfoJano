@@ -1,6 +1,6 @@
 # InfoJano PDF Signature Validator — Backend
 
-Status: **development scaffold; not production-ready and not connected to the website**. The UI endpoint is intentionally blank and the API is not deployed or connected to the website. Without an independently verified CCA bundle, only preliminary integrity inspection is available and certificate trust remains unconfigured.
+Status: **development deployment; connected to the website branch, not production-ready**. The API is deployed on Render Free at `https://infojano-pdf-validator.onrender.com` and the frontend branch points to this service. Health endpoint: `/health`. Without an independently verified CCA bundle and authenticated revocation evidence, only preliminary inspection is available and certificate trust remains unconfigured. Render Free instances spin down after inactivity; expect cold starts.
 
 ## Architecture
 - Python 3.12 + FastAPI API in a separate container.
