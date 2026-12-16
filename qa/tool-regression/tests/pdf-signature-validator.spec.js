@@ -34,7 +34,7 @@ test.describe('PDF Digital Signature Validator preview', () => {
       buffer: Buffer.alloc(0)
     });
     await expect(page.locator('#validateBtn')).toBeDisabled();
-    await expect(page.locator('#status')).toContainText('non-empty PDF');
+    await expect(page.locator('#status')).toContainText('empty.pdf is empty.');
 
     await page.locator('#pdfFile').setInputFiles({
       name: 'oversized.pdf',
