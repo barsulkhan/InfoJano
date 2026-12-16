@@ -208,6 +208,8 @@ def test_signature_without_cca_bundle_is_inspected_but_never_trusted(monkeypatch
     )
     assert report.signature_count == 1
     assert report.signatures[0].cryptographic_status == "passed"
+    assert report.signatures[0].content_integrity_status == "passed"
+    assert report.signatures[0].cms_signature_status == "passed"
     assert report.signatures[0].trust_status == "not_configured"
     assert report.signatures[0].final_status == "indeterminate"
     assert "trust bundle is not configured" in " ".join(report.signatures[0].details)
@@ -335,6 +337,8 @@ def test_timestamp_and_algorithm_evidence_are_reported_without_overclaiming(monk
     )
     item = report.signatures[0]
     assert item.timestamp_status == "valid"
+    assert item.content_integrity_status == "passed"
+    assert item.cms_signature_status == "passed"
     assert item.signing_time_source == "trusted_timestamp"
     assert item.timestamp_time == "2026-12-01T10:30:00+00:00"
     assert item.digest_algorithm == "sha256"
