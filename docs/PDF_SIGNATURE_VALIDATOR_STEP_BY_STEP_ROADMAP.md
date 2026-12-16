@@ -256,3 +256,17 @@ Render config, environment/secrets, staging/manual deploy, health/logs/smoke tes
 - The CRL uploaded by the user is not embedded into the repository or production bundle. Personal PDF uploads were not used. No trust activation, merge or deployment.
 
 **Important implementation boundary:** `good` is a revocation-evidence result for the certificates in a pyHanko-provided trusted path, not a final PDF validity verdict. Certificate purpose/policy review, signer-specific real-PDF verification, timestamp/history policy, full end-to-end regression and security gates remain mandatory. Keep `final_valid_verdict_enabled=false` and API preliminary-only.
+
+## 2026-12-16 — consolidated continuation after user approval
+
+- User explicitly confirmed that the CCA email thumbprints matching the two supplied CCA roots are accepted as final for this work. Do not ask the user to reconfirm the same fingerprints.
+- Added the CCA India 2022 standard root PEM to `backend/pdf-signature-validator/trust/cca-trust-bundle.pem`; SHA-256 is `9a3fd3176798e842ddcb12c262f11cfacca70a8b84c6ea6fda30842a95a94cd8`. The separate SPL root remains excluded from generic document-signing trust because it is a different hierarchy and is not the parent of the supplied nCode chain.
+- Added an explicit intermediate-certificate bundle setting and wired pyHanko `other_certs` into both single-file and batch validation. Health now reports certificate trust ready only when both the root bundle and an intermediate bundle are present. The supplied nCode CA 2022, DSC Sub-CA 2022 and eSign Sub-CA 2024 certificate bytes were inspected locally; the intermediate PEM bundle still needs to be placed at the configured runtime path.
+- CRL evaluator tightened: CRL AKI key identifier, authority certificate serial and authority certificate issuer are checked when present; a CRL is stale at or after its nextUpdate boundary.
+- Added synthetic negative tests for wrong issuer/key, wrong AKI and malformed CRL, alongside existing good/revoked/missing/stale cases.
+- Docker build now copies the trust directory; hardened compose example includes a read-only CRL mount. Runtime CRL inventory requirements are documented under `trust/crls/README.md`.
+- Backend README and validator page now describe the supplied trust materials and remaining runtime activation accurately. The frontend already has single and batch upload/report flows; it continues to treat all non-final/unknown results as not verified.
+- No personal PDF was used or committed. No trust/CRL binary from the personal Aadhaar document was inspected or added.
+- Local test execution is not available in this GitHub connector environment; pyHanko is not installed in the local execution container. GitHub Actions returned no run for the latest PR head when checked. Automated tests therefore remain **not yet executed**, not passed.
+- Current branch comparison at the previous checkpoint: 24 commits ahead of main, 0 behind; further commits in this update are on the same Draft PR branch.
+- Still blocked before runtime activation/release: create and mount the complete intermediate PEM bundle and the four matching issuer CRLs (CCA root, nCode CA, DSC Sub-CA, eSign Sub-CA); run full pytest/CI; real signed-PDF corpus with permissioned non-personal fixtures; security and temp-file cleanup review; Android/Desktop end-to-end QA; Render staging/rollback. Final status remains indeterminate and `final_valid_verdict_enabled=false`.
