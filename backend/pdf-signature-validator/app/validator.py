@@ -59,6 +59,17 @@ def _load_revocation_evidence(directory: str, suffixes: tuple[str, ...]) -> list
     return items
 
 
+def _load_intermediate_certs(bundle_path: str):
+    path = Path(bundle_path)
+    if not path.is_file() or path.stat().st_size == 0:
+        return []
+    try:
+        certs = list(load_certs_from_pemder([str(path)]))
+    except Exception as exc:
+        raise TrustStoreNotReady("The configured CCA intermediate certificate bundle could not be parsed.") from exc
+    return certs
+
+
 def _subject_name(cert: Any) -> str | None:
     try:
         return cert.subject.human_friendly
@@ -72,7 +83,7 @@ def _enum_name(value: Any) -> str | None:
     return getattr(value, "name", str(value))
 
 
-def validate_pdf_bytes(data: bytes, filename: str, trust_bundle: str, password: str | None = None, crl_bundle_dir: str = "/app/trust/crls", ocsp_bundle_dir: str = "/app/trust/ocsp") -> ValidationReport:
+def validate_pdf_bytes(data: bytes, filename: str, trust_bundle: str, password: str | None = None, crl_bundle_dir: str = "/app/trust/crls", ocsp_bundle_dir: str = "/app/trust/ocsp", intermediate_bundle: str = "/app/trust/cca-intermediates.pem") -> ValidationReport:
     if not data.startswith(b"%PDF-"):
         raise InvalidPdf("The uploaded file does not have a valid PDF header.")
 
@@ -110,6 +121,7 @@ def validate_pdf_bytes(data: bytes, filename: str, trust_bundle: str, password: 
         # An empty trust list must never be interpreted as a trusted chain.
         roots = []
         trust_configured = False
+    intermediates = _load_intermediate_certs(intermediate_bundle) if trust_configured else []
     crls = _load_revocation_evidence(crl_bundle_dir, ('.crl', '.der'))
     ocsps = _load_revocation_evidence(ocsp_bundle_dir, ('.ocsp', '.der'))
     revocation_configured = bool(crls or ocsps)
@@ -121,6 +133,7 @@ def validate_pdf_bytes(data: bytes, filename: str, trust_bundle: str, password: 
     for index, embedded in enumerate(signatures, start=1):
         validation_context = ValidationContext(
             trust_roots=roots,
+            other_certs=intermediates,
             allow_fetching=False,
             crls=crls,
             ocsps=ocsps,
@@ -177,7 +190,7 @@ def validate_pdf_bytes(data: bytes, filename: str, trust_bundle: str, password: 
                 details.append("Per-certificate revocation is unknown: a trusted validation path and applicable local CRLs are required.")
             if not trust_configured:
                 details.append("CCA trust bundle is not configured; certificate trust was not evaluated.")
-            details.append("Local CRL/OCSP evidence was supplied to hard-fail validation; this result does not yet expose a verified per-certificate GOOD status." if revocation_configured else "No local CRL/OCSP evidence is configured; revocation cannot be established.")
+            details.append("Local CRL/OCSP evidence was supplied to hard-fail validation; the separate per-certificate CRL evaluator reports its own result." if revocation_configured else "No local CRL/OCSP evidence is configured; revocation cannot be established.")
             details.append("Final status is deliberately indeterminate until the CCA policy and revocation evidence are implemented and verified.")
 
             # Keep the PDF byte-range digest and CMS public-key signature checks
