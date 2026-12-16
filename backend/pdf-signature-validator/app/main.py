@@ -8,7 +8,7 @@ from starlette.concurrency import run_in_threadpool
 
 from .config import get_settings
 from .schemas import BatchFileResult, BatchValidationReport, ValidationReport
-from .validator import InvalidPdf, TrustStoreNotReady, _load_revocation_evidence, _load_trust_roots, validate_pdf_bytes
+from .validator import InvalidPdf, TrustStoreNotReady, _load_intermediate_certs, _load_revocation_evidence, _load_trust_roots, validate_pdf_bytes
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("infojano.pdf-validator")
@@ -49,6 +49,7 @@ async def security_headers(request, call_next):
 async def health():
     try:
         _load_trust_roots(settings.cca_trust_bundle)
+        _load_intermediate_certs(settings.intermediate_bundle)
         trust_ready = True
     except TrustStoreNotReady:
         trust_ready = False
@@ -113,6 +114,7 @@ async def validate(file: UploadFile = File(...), password: str = Form(default=""
             password or None,
             settings.crl_bundle_dir,
             settings.ocsp_bundle_dir,
+            settings.intermediate_bundle,
         )
     except TrustStoreNotReady:
         raise HTTPException(
