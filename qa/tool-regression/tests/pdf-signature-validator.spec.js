@@ -42,7 +42,7 @@ test.describe('PDF Digital Signature Validator preview', () => {
       buffer: Buffer.alloc(20 * 1024 * 1024 + 1, 0x25)
     });
     await expect(page.locator('#validateBtn')).toBeDisabled();
-    await expect(page.locator('#status')).toContainText('smaller than 20 MB');
+    await expect(page.locator('#status')).toContainText('oversized.pdf exceeds the 20 MB per-file limit.');
   });
 
   test('does not overflow the viewport on desktop or mobile', async ({ page }) => {
