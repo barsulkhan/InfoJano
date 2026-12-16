@@ -7,16 +7,19 @@ from fastapi.middleware.cors import CORSMiddleware
 from starlette.concurrency import run_in_threadpool
 
 from .config import get_settings
-from .schemas import ValidationReport
+from .schemas import BatchFileResult, BatchValidationReport, ValidationReport
 from .validator import InvalidPdf, TrustStoreNotReady, _load_revocation_evidence, _load_trust_roots, validate_pdf_bytes
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("infojano.pdf-validator")
 
 settings = get_settings()
+MAX_BATCH_FILES = 50
+MAX_BATCH_TOTAL_BYTES = 100 * 1024 * 1024
+
 app = FastAPI(
     title="InfoJano PDF Signature Validator API",
-    version="0.1.0",
+    version="0.2.0",
     docs_url=None,
     redoc_url=None,
     openapi_url=None,
@@ -60,28 +63,44 @@ async def health():
         ),
         "final_valid_verdict_enabled": False,
         "max_upload_bytes": settings.max_upload_bytes,
+        "max_batch_files": MAX_BATCH_FILES,
+        "max_batch_total_bytes": MAX_BATCH_TOTAL_BYTES,
     }
 
-@app.post("/api/validate", response_model=ValidationReport)
-async def validate(file: UploadFile = File(...), password: str = Form(default="")):
-    filename = (file.filename or "document.pdf").replace("\\", "/").split("/")[-1][:120]
-    if not filename.lower().endswith(".pdf"):
-        raise HTTPException(status_code=415, detail="Only PDF files are supported.")
 
+def _safe_filename(file: UploadFile) -> str:
+    return (file.filename or "document.pdf").replace("\\", "/").split("/")[-1][:120]
+
+
+def _validate_upload_type(file: UploadFile, filename: str) -> str | None:
+    if not filename.lower().endswith(".pdf"):
+        return "Only PDF files are supported."
     content_type = (file.content_type or "").lower()
     if content_type not in {"application/pdf", "application/octet-stream", ""}:
-        raise HTTPException(status_code=415, detail="The uploaded file must be a PDF.")
+        return "The uploaded file must be a PDF."
+    return None
 
+
+async def _read_bounded_upload(file: UploadFile) -> bytes:
     try:
-        data = await file.read(settings.max_upload_bytes + 1)
+        return await file.read(settings.max_upload_bytes + 1)
     finally:
         await file.close()
 
+
+@app.post("/api/validate", response_model=ValidationReport)
+async def validate(file: UploadFile = File(...), password: str = Form(default="")):
+    filename = _safe_filename(file)
+    type_error = _validate_upload_type(file, filename)
+    if type_error:
+        await file.close()
+        raise HTTPException(status_code=415, detail=type_error)
+
+    data = await _read_bounded_upload(file)
     if not data:
         raise HTTPException(status_code=400, detail="The uploaded PDF is empty.")
     if len(data) > settings.max_upload_bytes:
         raise HTTPException(status_code=413, detail="The PDF exceeds the 20 MB upload limit.")
-
     if not data.startswith(b"%PDF-"):
         raise HTTPException(status_code=422, detail="The uploaded file does not have a valid PDF header.")
 
@@ -105,3 +124,105 @@ async def validate(file: UploadFile = File(...), password: str = Form(default=""
     except Exception:
         logger.exception("PDF validation failed; document contents are not logged.")
         raise HTTPException(status_code=500, detail="The PDF could not be validated. Please try another supported PDF.")
+
+
+@app.post("/api/validate/batch", response_model=BatchValidationReport)
+async def validate_batch(
+    files: list[UploadFile] = File(...),
+    passwords: list[str] = Form(default=[]),
+):
+    if not files:
+        raise HTTPException(status_code=422, detail="Choose at least one PDF file.")
+    if len(files) > MAX_BATCH_FILES:
+        for file in files:
+            await file.close()
+        raise HTTPException(status_code=413, detail=f"A batch can contain at most {MAX_BATCH_FILES} PDF files.")
+
+    results: list[BatchFileResult] = []
+    total_bytes = 0
+    batch_limit_reached = False
+
+    for index, file in enumerate(files):
+        filename = _safe_filename(file)
+        type_error = _validate_upload_type(file, filename)
+        if type_error:
+            await file.close()
+            results.append(BatchFileResult(
+                filename=filename,
+                outcome="rejected",
+                error=type_error,
+            ))
+            continue
+
+        data = await _read_bounded_upload(file)
+        if not data:
+            results.append(BatchFileResult(
+                filename=filename,
+                outcome="rejected",
+                error="The uploaded PDF is empty.",
+            ))
+            continue
+        if len(data) > settings.max_upload_bytes:
+            results.append(BatchFileResult(
+                filename=filename,
+                outcome="rejected",
+                error="The PDF exceeds the 20 MB per-file upload limit.",
+            ))
+            continue
+        if not data.startswith(b"%PDF-"):
+            results.append(BatchFileResult(
+                filename=filename,
+                outcome="rejected",
+                error="The uploaded file does not have a valid PDF header.",
+            ))
+            continue
+        if batch_limit_reached or total_bytes + len(data) > MAX_BATCH_TOTAL_BYTES:
+            batch_limit_reached = True
+            results.append(BatchFileResult(
+                filename=filename,
+                outcome="rejected",
+                error="The batch total upload limit of 100 MB has been reached.",
+            ))
+            continue
+
+        total_bytes += len(data)
+        password = passwords[index] if index < len(passwords) else ""
+        try:
+            report = await run_in_threadpool(
+                validate_pdf_bytes,
+                data,
+                filename,
+                settings.cca_trust_bundle,
+                password or None,
+                settings.crl_bundle_dir,
+                settings.ocsp_bundle_dir,
+            )
+            results.append(BatchFileResult(
+                filename=filename,
+                outcome="completed",
+                report=report,
+            ))
+        except (InvalidPdf, TrustStoreNotReady) as exc:
+            results.append(BatchFileResult(
+                filename=filename,
+                outcome="error",
+                error=str(exc),
+            ))
+        except Exception:
+            logger.exception("PDF batch item validation failed; document contents are not logged.")
+            results.append(BatchFileResult(
+                filename=filename,
+                outcome="error",
+                error="The PDF could not be validated. Please try another supported PDF.",
+            ))
+
+    return BatchValidationReport(
+        requested_count=len(files),
+        processed_count=len(results),
+        results=results,
+        notice=(
+            "Batch processing is preliminary only. Each file and embedded signature is reported separately. "
+            "No file receives a final Valid verdict until the CCA trust policy, authenticated revocation checks "
+            "and representative real-PDF test corpus have passed review."
+        ),
+    )
