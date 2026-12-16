@@ -56,5 +56,5 @@ Until the above process is complete:
 - Do not activate trust unless the reviewed root, intermediate bundle and current issuer-specific CRLs are all mounted and pass startup validation.
 - API health reports `preliminary_only` and explicitly disables final-valid verdicts.
 - The current API may return preliminary signature-integrity details, but certificate trust is `not_configured`, revocation is `not_checked`, and final status remains `indeterminate`. It must never be presented as Valid.
-- The frontend API URL remains blank.
+- The frontend is connected to the preliminary API; its UI must continue to show unknown/indeterminate outcomes as not verified.
 - No “Signature Valid” result may be issued.
