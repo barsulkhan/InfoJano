@@ -136,3 +136,25 @@ Render config, environment/secrets, staging/manual deploy, health/logs/smoke tes
 - pyHanko validation guide: https://docs.pyhanko.eu/en/v0.37.0/lib-guide/validation/general-api.html
 
 নিয়ম: প্রতিটি ধাপ শেষ হলে এই ফাইল আপডেট হবে—তারিখ, পরিবর্তন, test/evidence, commit/PR, কী বাকি এবং পরবর্তী ধাপ উল্লেখ করে। অনুমতি ছাড়া homepage/header/hero, calculators বা protected workflows পরিবর্তন করা হবে না।
+
+
+## 2026-12-16 follow-up — evidence and scope clarification
+
+- User confirmed that the SHA-256 values returned in the CCA email match both uploaded root certificate fingerprints exactly. This is recorded as **user-reported email confirmation**; the email body/screenshot itself has not been independently inspected in this repository workflow.
+- Uploaded standard CCA India 2022 root and its CRL were parsed; root self-signature and CRL signature verification passed. CRL number 318; nextUpdate 2027-01-15 06:58:47 UTC.
+- Uploaded CCA India 2022 SPL root and its CRL were parsed; root self-signature and CRL signature verification passed. CRL number 275; nextUpdate 2027-01-15 06:58:59 UTC.
+- These checks establish the integrity of the supplied root/CRL files, not that every Indian DSC signer chains to either root or that the signer's certificate is currently unrevoked.
+- **Trust-scope correction:** CCA's 2022 SPL directory lists e-Mudhra CA SPL 2022 and IDRBT CA SPL 2022. The nCode 2022 CPS identifies nCode Solutions CA 2022 under CCA India 2022 (standard root), not the SPL root. Do not add SPL as a generic PDF document-signing anchor. Use it only for a specifically supported signer chain and certificate purpose after policy review.
+- nCode repository lists CCA India Certificate/CRL 2022, nCode CA Certificate/CRL 2022 and nCode Sub-CA Certificate/CRL 2022. Its installation manual describes the three-certificate chain: CCA India 2022 → nCode CA 2022 → nCode Sub-CA 2022. The official repository page is https://www.ncodesolutions.com/repository.php; CCA-published nCode CA 2022 certificate URL is https://cca.gov.in/cca/sites/default/files/files/nCode%20Solutions%20CA%202022.cer.
+- Current download attempt for nCode binary material from this environment failed; no nCode certificate/CRL bytes have been authenticated in this pass. Do not create a trust bundle from names/URLs alone.
+- A prior repository readiness checklist (PR #431) recorded an earlier verifyroot mailbox delivery failure. The later user-reported matching fingerprints are retained as a separate, later confirmation; preserve both records rather than silently erasing the earlier delivery issue.
+- No production configuration, deployment, API endpoint, or final Valid verdict was changed.
+
+### Immediate next actions
+1. Obtain official nCode CA 2022, Sub-CA 2022 and matching CA/Sub-CA CRLs as actual binary files; verify source, fingerprints, issuer/subject, signatures, constraints, validity, CRL scope and freshness.
+2. Confirm the actual signer issuer DN and certificate purpose before selecting a chain; do not assume every Indian DSC is nCode.
+3. Implement full path validation and per-certificate revocation evaluation only after the applicable CCA-IOG/CPS policy checks and test coverage.
+4. Obtain a privacy-safe, permissioned signed-PDF regression corpus; keep Aadhaar/eAadhaar and other personal documents out of GitHub and CI.
+5. Complete upload/resource/security and browser end-to-end QA, staging and rollback checks.
+
+**Release status remains NOT READY.** Keep `final_valid_verdict_enabled=false`, trust activation disabled until chain/policy review is complete, and the API preliminary-only. No merge or production deploy is authorized by this work update.
