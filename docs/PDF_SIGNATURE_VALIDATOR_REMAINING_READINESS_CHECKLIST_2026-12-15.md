@@ -90,3 +90,69 @@ Production status: **NOT READY**. The validator remains a development preview an
 **NOT READY FOR PUBLIC VERIFICATION.** The current implementation is a useful development scaffold and preliminary signature-inspection tool only. It is not yet connected to the website, has no approved trust anchors, does not produce explicit GOOD revocation results, lacks a real signed-PDF corpus and has no production API host. A preliminary/indeterminate result is the only safe current outcome.
 
 Next action: owner approval to contact CCA at the official general address info@cca.gov.in because the published verifyroot mailbox bounced. In parallel, continue local engineering/test preparation without activating trust or enabling final Valid status.
+
+
+## 8. Reference-site and independent implementation research — 16 December 2026
+
+### SignValid reference workflow (observed, not copied)
+Reference: https://www.signvalid.in/
+
+The public validator describes this user flow:
+1. Select/drop one or multiple PDFs; password-protected PDFs are accepted.
+2. Validate each embedded signature cryptographically, including integrity, CCA issuer chain, post-signing changes and revocation.
+3. Show a per-signature report with signer, signing-time evidence, chain, document coverage and revocation limitations.
+4. Produce a flattened, image-based display copy only when the mandatory checks pass; the site explicitly says this copy is not digitally signed and the original remains the signed record.
+5. Batch mode queues files and offers per-file results plus CSV/JSON and ZIP output.
+
+SignValid's Terms of Service expressly prohibit using its service/checks or verified-copy process as part of another website/app/service without written permission, and prohibit copying its pages/guides/design. InfoJano must therefore implement its own independent validation engine and original UI/report implementation. Do not call SignValid as an API, automate uploads to it, scrape private results, or copy its source/design. A similar high-level user journey is a product requirement, not permission to reuse its implementation.
+
+Reference pages:
+- https://www.signvalid.in/
+- https://www.signvalid.in/terms
+- https://www.signvalid.in/whats-new
+
+### CCA-IOG 4.1 requirements confirmed
+Official guideline: https://www.cca.gov.in/sites/files/pdf/guidelines/CCA-IOG.pdf (version 4.1, dated 16 June 2026; Annexure IV, Application Developer Guidelines).
+
+Annexure IV requires, at minimum:
+- Establish the RCAI trust anchor securely after verifying the certificate thumbprint.
+- Define acceptable Certificate Policy OIDs.
+- Build the complete prospective certificate path from signer to trust anchor.
+- For every certificate in the path, verify issuer signature, validity period and revocation; authenticate CRL signatures or OCSP response and responder certificate signatures.
+- Verify issuer/subject linkage, policy intersection, CA basic constraints/path-length and appropriate key usage/EKU.
+
+The CCA root page lists CCA India 2022 and CCA India 2022 SPL as current roots, but a current root listing alone is not sufficient to accept both for document signing. Microsoft CCADB's public certificate report lists the CCA India 2022 root with Document Signing EKU, while the CCA India 2022 SPL root is listed for Server Authentication and Client Authentication only. Therefore, do not automatically add the SPL root to the general PDF-document-signing trust set. Its purpose must be assessed against the certificate policy/EKU of the actual signer chain and CCA policy. This is a trust-scope finding, not a CCA out-of-band confirmation.
+
+Fingerprint comparison leads (not yet activated):
+- CCA India 2022 SHA-256: 9A3FD3176798E842DDCB12C262F11CFACCA70A8B84C6EA6FDA30842A95A94CD8.
+- CCA India 2022 SPL SHA-256: B724689B79B2EF9421EF8F5CC733EB093851B170EE715177005A09F226D8C91A.
+These values appear in independent public certificate references and an open-source repository's embedded DER constants. They are still not the required CCA out-of-band confirmation and have not been recomputed from the official CCA downloads in this environment. Do not activate either fingerprint on that basis alone.
+
+Sources:
+- CCA roots: https://www.cca.gov.in/root_certificate.html
+- CCA-IOG 4.1: https://www.cca.gov.in/sites/files/pdf/guidelines/CCA-IOG.pdf
+- Microsoft CCADB certificate report: https://ccadb.my.salesforce-sites.com/microsoft/includedcacertificatereportformsft
+- Independent implementation reference: https://github.com/xlurself/erp_dsc_signer/blob/main/doc/spec/002-india-ca-verification.md
+- Independent embedded root reference: https://github.com/xlurself/erp_dsc_signer/blob/main/erp_dsc_signer/utils/pinned_roots.py
+
+### GitHub implementation reference review
+Reviewed `xlurself/erp_dsc_signer` specification 002. It is a detailed engineering reference for CCA certificate path construction, pinned trust anchors, AIA issuer retrieval, OCSP/CRL verification, SSRF protections, strict timeouts/size limits and adversarial tests. Its real-world example is specifically a SignX Class 3 chain and its residual limitations are explicitly documented. It is not a drop-in PDF validator and must not be copied wholesale: the CA host allowlist, chain assumptions, certificate profiles, OCSP behaviour and trust-root scope are specific to that project and its tested SignX certificates.
+
+A second public project, `danted4/offline-pdf-signature-verifier`, is a local pyHanko-based Indian PDF verifier reference, but its documented revocation scope is limited to evidence embedded in the PDF; it is not a substitute for the live, issuer-matched CRL/OCSP checks required for InfoJano's intended service.
+
+### Engineering direction for InfoJano
+- Keep pyHanko as the PDF/CMS/PAdES signature-validation engine unless a documented test proves a gap.
+- Add a separately reviewed CCA trust-policy layer: permitted document-signing roots, policy OIDs, chain profile and historical validation rules. Do not trust a root solely because its name says CCA or because a third-party repo pins it.
+- Add a separate issuer-evidence layer for each non-root certificate. CRL/OCSP results must be cryptographically authenticated, match the exact issuer and serial/CertID, and meet freshness rules. CCA's RCAI CRL/OCSP services only cover the CA certificates issued by RCAI; end-entity DSCs require the relevant licensed CA's evidence.
+- Build batch processing as a queue of independent per-file validations with per-file/per-signature outcomes. A batch must not turn one successful file into an overall success if another file fails or remains indeterminate.
+- Only consider a downloadable display copy after a separately reviewed implementation proves every mandatory check; clearly label it as a non-signed convenience copy and preserve the original. Do not add a green tick or a downloadable verified copy while final status is disabled.
+- Add a supported-document directory only as test evidence grows: distinguish “verified with real samples”, “same chain/profile but real sample pending”, “no embedded signature/QR-only”, and “outside CCA trust hierarchy”. Never infer document authenticity from printed text or issuer name alone.
+
+### New status after research
+- [x] Exact reference site recovered: SignValid (signvalid.in).
+- [x] Public workflow and terms reviewed; no use of SignValid's validation service or proprietary copy implementation.
+- [x] CCA-IOG 4.1 Annexure IV minimum trust/path/revocation requirements extracted.
+- [x] Independent GitHub engineering reference reviewed; its SignX-specific assumptions and residual limitations recorded.
+- [x] CCA India 2022 vs 2022 SPL purpose distinction flagged for trust-scope review.
+- [ ] Official CCA out-of-band thumbprint confirmation and direct official root-file download/hash verification remain pending.
+- [ ] InfoJano implementation, batch UI, production API deployment, real-PDF corpus and final release gates remain incomplete.
