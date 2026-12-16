@@ -246,3 +246,13 @@ Render config, environment/secrets, staging/manual deploy, health/logs/smoke tes
 **Next implementation task:** build isolated tests for issuer-DN + AKI/SKI + serial matching and per-certificate revocation outcomes (revoked / not-listed-with-valid-applicable-CRL / unknown), then integrate only through pyHanko's verified validation result. A serial absent from one CRL must not be called GOOD unless the CRL is authenticated, fresh, applicable to that issuer/certificate scope, and the full path/policy checks pass.
 
 **Release status remains NOT READY.** Keep `final_valid_verdict_enabled=false`, API preliminary-only, and production trust inactive. No merge or deployment.
+## 2026-12-16 — per-certificate CRL evaluation implementation (draft; CI pending)
+
+- Added `backend/pdf-signature-validator/app/revocation.py` with a fail-closed evaluator for a pyHanko `ValidationPath`. It evaluates every non-root certificate against exactly one issuer-matching DER CRL, checks issuer DN, CRL AKI against issuer SKI when present, issuer `cRLSign`, CRL signature, freshness interval, and rejects delta/scoped/indirect CRLs as unsupported.
+- Evaluator outcomes are `good` only when every non-root certificate in a complete path has a current, applicable, signature-verified CRL and no matching serial; `revoked` when a serial is present in a verified applicable CRL; otherwise `unknown`.
+- Integrated the evaluator into `validator.py`. It only exposes `good` when pyHanko supplies a trusted validation path and the local CRL bundle is present. A pyHanko `RevokedError` is mapped to `revoked`; all final signature verdicts remain indeterminate.
+- Added synthetic cryptographic tests for complete current path CRLs, exact serial revocation, missing/stale CRLs and wrong-issuer CRLs. Declared `cryptography` as a direct dependency.
+- Tests have **not yet been executed in this environment**. No CI workflow run was returned for the latest branch commits; automated pass status is therefore pending. The real signed-PDF regression corpus and browser/API QA are also pending.
+- The CRL uploaded by the user is not embedded into the repository or production bundle. Personal PDF uploads were not used. No trust activation, merge or deployment.
+
+**Important implementation boundary:** `good` is a revocation-evidence result for the certificates in a pyHanko-provided trusted path, not a final PDF validity verdict. Certificate purpose/policy review, signer-specific real-PDF verification, timestamp/history policy, full end-to-end regression and security gates remain mandatory. Keep `final_valid_verdict_enabled=false` and API preliminary-only.
