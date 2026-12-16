@@ -8,7 +8,6 @@ obtained out-of-band from CCA and placed in the manifest by an operator.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import sys
 from datetime import datetime, timezone
