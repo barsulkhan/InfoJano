@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Offline, fail-closed audit of operator-supplied India PKI trust material.
 
-This tool does not download files, discover trust anchors, build a complete
-certificate path, or decide PDF signature validity. Root SHA-256 pins must be
-obtained out-of-band from CCA and placed in the manifest by an operator.
+This is a material preflight only. It does not download files, build a complete
+RFC 5280 path, or decide PDF signature validity. Root pins must be authenticated
+out-of-band with CCA before being placed in the manifest.
 """
 from __future__ import annotations
 
@@ -42,12 +42,45 @@ def utc(value: datetime) -> datetime:
     return value.astimezone(timezone.utc)
 
 
+def _check_root(cert: x509.Certificate, now: datetime) -> None:
+    if cert.subject != cert.issuer:
+        raise ValueError("Pinned certificate is not self-issued.")
+    try:
+        constraints = cert.extensions.get_extension_for_class(x509.BasicConstraints).value
+    except x509.ExtensionNotFound as exc:
+        raise ValueError("Pinned certificate has no BasicConstraints CA extension.") from exc
+    if not constraints.ca:
+        raise ValueError("Pinned certificate is not a CA.")
+    try:
+        usage = cert.extensions.get_extension_for_class(x509.KeyUsage).value
+        if not usage.key_cert_sign:
+            raise ValueError("Pinned CA certificate does not permit keyCertSign.")
+    except x509.ExtensionNotFound:
+        pass
+    if not (utc(cert.not_valid_before_utc) <= now <= utc(cert.not_valid_after_utc)):
+        raise ValueError("Pinned root certificate is outside its validity period.")
+    try:
+        cert.verify_directly_issued_by(cert)
+    except Exception as exc:
+        raise ValueError("Pinned self-issued root certificate self-signature is invalid.") from exc
+
+
 def audit(manifest_path: Path, certs_dir: Path, crls_dir: Path, now: datetime | None = None) -> dict[str, Any]:
+    if not manifest_path.is_file():
+        raise ValueError("Manifest file does not exist.")
+    if not certs_dir.is_dir():
+        raise ValueError("Certificate directory does not exist.")
+    if not crls_dir.is_dir():
+        raise ValueError("CRL directory does not exist.")
+
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     pins = {str(x).replace(":", "").upper() for x in manifest.get("approved_root_sha256", [])}
     if not pins:
         raise ValueError("Manifest has no approved_root_sha256 pins; obtain CCA out-of-band fingerprints first.")
+    if any(len(pin) != 64 or any(ch not in "0123456789ABCDEF" for ch in pin) for pin in pins):
+        raise ValueError("Every approved root pin must be a 64-character SHA-256 hex fingerprint.")
 
+    now_utc = utc(now or datetime.now(timezone.utc))
     certificates: list[tuple[Path, x509.Certificate]] = []
     for path in sorted(certs_dir.iterdir()):
         if path.is_file() and path.suffix.lower() in {".pem", ".cer", ".crt", ".der"}:
@@ -56,13 +89,16 @@ def audit(manifest_path: Path, certs_dir: Path, crls_dir: Path, now: datetime | 
             except Exception as exc:
                 raise ValueError(f"Cannot parse certificate file: {path.name}") from exc
 
-    found_pins = {sha256_fingerprint(cert): path.name for path, cert in certificates}
+    found_pins = {sha256_fingerprint(cert): (path, cert) for path, cert in certificates}
     missing_pins = sorted(pins - set(found_pins))
-    unexpected_pins = sorted(set(found_pins) & pins)
     if missing_pins:
         raise ValueError("Pinned root certificate(s) missing or fingerprint mismatch: " + ", ".join(missing_pins))
+    for pin in sorted(pins):
+        try:
+            _check_root(found_pins[pin][1], now_utc)
+        except ValueError as exc:
+            raise ValueError(f"Pinned root {found_pins[pin][0].name} failed root checks: {exc}") from exc
 
-    now_utc = utc(now or datetime.now(timezone.utc))
     crl_results = []
     failures = []
     for path in sorted(crls_dir.iterdir()):
@@ -74,10 +110,7 @@ def audit(manifest_path: Path, certs_dir: Path, crls_dir: Path, now: datetime | 
             failures.append(f"{path.name}: parse failed")
             continue
 
-        issuer_candidates = [
-            (cert_path, cert) for cert_path, cert in certificates
-            if cert.subject == crl.issuer
-        ]
+        issuer_candidates = [(cert_path, cert) for cert_path, cert in certificates if cert.subject == crl.issuer]
         if len(issuer_candidates) != 1:
             failures.append(f"{path.name}: expected exactly one issuer certificate, found {len(issuer_candidates)}")
             continue
@@ -86,8 +119,16 @@ def audit(manifest_path: Path, certs_dir: Path, crls_dir: Path, now: datetime | 
             signature_valid = crl.is_signature_valid(issuer.public_key())
         except Exception:
             signature_valid = False
-        last_update = utc(getattr(crl, "last_update_utc", crl.last_update))
-        next_update_raw = getattr(crl, "next_update_utc", crl.next_update)
+        try:
+            issuer_usage = issuer.extensions.get_extension_for_class(x509.KeyUsage).value
+            if not issuer_usage.crl_sign:
+                failures.append(f"{path.name}: issuer certificate does not permit cRLSign")
+                signature_valid = False
+        except x509.ExtensionNotFound:
+            pass
+        last_update_raw = getattr(crl, "last_update_utc", None) or crl.last_update
+        next_update_raw = getattr(crl, "next_update_utc", None) or crl.next_update
+        last_update = utc(last_update_raw)
         next_update = utc(next_update_raw) if next_update_raw else None
         fresh = last_update <= now_utc and next_update is not None and now_utc <= next_update
         if not signature_valid:
@@ -108,7 +149,7 @@ def audit(manifest_path: Path, certs_dir: Path, crls_dir: Path, now: datetime | 
         failures.append("No CRL files were audited.")
     return {
         "audit_status": "passed" if not failures else "failed",
-        "root_pins_matched": unexpected_pins,
+        "root_pins_matched": sorted(pins),
         "crls": crl_results,
         "failures": failures,
         "limitations": [
