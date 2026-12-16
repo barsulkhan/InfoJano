@@ -196,3 +196,36 @@ Source: https://indiacode.ecourtsindia.com/rules/digital-signature-end-entity-ru
 ## Second-pass status
 
 This pass adds authoritative policy and hierarchy detail, but it does not change the binary-evidence limitation: certificate/CRL bytes could not be fetched in this execution environment, and no certificate fingerprint, CRL signature, OCSP response or signer-specific chain has been verified. The implementation remains fail-closed.
+
+
+## Third research pass — India Trust Anchor portal
+
+### Official CCA-operated public trust repository surfaced
+
+The CCA's public India Trust Anchor portal is indexed at:
+
+- https://indiapki.cca.gov.in/
+
+Its public landing page describes itself as a repository for root certificates, approved CAs, CRLs, CPS documents, policy OIDs, audit status and certificate problem reporting, and identifies itself as operated under the Controller of Certifying Authorities, MeitY, Government of India.
+
+**Important access limitation:** the portal's landing page was visible in the search index, but direct page retrieval failed in this execution environment. No repository download endpoint, certificate file, CRL file, API contract, or cryptographic bytes could be inspected. Therefore this portal is now a priority official source for operator-side retrieval, but it is not yet a verified trust-material source for this build.
+
+The existing CCA root-certificate page remains the directly readable primary source for the current root names and validity periods. It explicitly provides the official out-of-band thumbprint process through `verifyroot@cca.gov.in`. The CCA service page separately states that RCAI CRLs are published and describes the OCSP service at `ocvs.gov.in`.
+
+### Updated acquisition order
+
+1. Inspect the India Trust Anchor portal manually in a normal browser and identify its repository download links/API and published metadata.
+2. Download CCA India 2022 and CCA India 2022 SPL root certificates only from an official CCA-controlled endpoint; obtain their thumbprints through the CCA out-of-band channel and compare exact DER bytes.
+3. Obtain the matching RCAI CRLs and verify issuer, signature, AKI, CRL number, scope and freshness.
+4. Obtain the exact issuer CA/Sub-CA chain and revocation evidence for each signer from the issuing CA's official repository; do not assume nCode solely from a display name.
+5. Record source URL, retrieval time, byte SHA-256, certificate/CRL metadata and validation results in a reviewed manifest before mounting any trust bundle.
+
+Sources:
+- https://indiapki.cca.gov.in/
+- https://cca.gov.in/root_certificate.html
+- https://cca.gov.in/root_ca_faq.html
+- https://cca.gov.in/services.html
+
+## Third-pass status
+
+The official portal discovery improves the source-acquisition path, but does not change the release gate. No root or issuer certificate bytes, CRL signatures, OCSP responses, or signer-specific chain have been verified in this session. Keep final-valid verdict disabled and deployment unchanged.
