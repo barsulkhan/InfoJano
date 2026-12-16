@@ -17,7 +17,6 @@ services:
       TMPDIR: /tmp
     volumes:
       - ../trust/cca-trust-bundle.pem:/app/trust/cca-trust-bundle.pem:ro
-      - ../trust/cca-intermediates.pem:/app/trust/cca-intermediates.pem:ro
       - ../trust/crls:/app/trust/crls:ro
     tmpfs:
       - /tmp:rw,noexec,nosuid,nodev,size=64m,mode=1777
