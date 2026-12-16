@@ -7,9 +7,11 @@ from typing import Any
 from pyhanko.keys import load_certs_from_pemder
 from pyhanko.pdf_utils.reader import PdfFileReader
 from pyhanko_certvalidator import ValidationContext
+from pyhanko_certvalidator.errors import RevokedError
 from pyhanko.sign.validation import validate_pdf_signature
 
 from .schemas import SignatureResult, ValidationReport
+from .revocation import evaluate_validation_path_revocation
 
 
 class TrustStoreNotReady(RuntimeError):
@@ -159,6 +161,20 @@ def validate_pdf_bytes(data: bytes, filename: str, trust_bundle: str, password: 
                 modification_analysis = _enum_name(getattr(diff_result, "modification_level", None)) or "analysed"
 
             details.append(status.pretty_print_details())
+            revocation_status = "unknown"
+            revocation_details_obj = getattr(status, "revocation_details", None)
+            validation_path = getattr(status, "validation_path", None)
+            if revocation_details_obj is not None:
+                # pyHanko reports a revocation event on the signer or its path.
+                revocation_status = "revoked"
+                details.append("pyHanko reported revocation evidence for the signer certificate or its validation path.")
+            elif trust_configured and trusted and validation_path is not None and crls:
+                revocation_status, path_revocation_details = evaluate_validation_path_revocation(
+                    validation_path, crls
+                )
+                details.extend(path_revocation_details)
+            else:
+                details.append("Per-certificate revocation is unknown: a trusted validation path and applicable local CRLs are required.")
             if not trust_configured:
                 details.append("CCA trust bundle is not configured; certificate trust was not evaluated.")
             details.append("Local CRL/OCSP evidence was supplied to hard-fail validation; this result does not yet expose a verified per-certificate GOOD status." if revocation_configured else "No local CRL/OCSP evidence is configured; revocation cannot be established.")
@@ -185,9 +201,9 @@ def validate_pdf_bytes(data: bytes, filename: str, trust_bundle: str, password: 
                 content_integrity_status=content_integrity_status,
                 cms_signature_status=cms_signature_status,
                 trust_status=("trusted" if trusted else "untrusted") if trust_configured else "not_configured",
-                # Do not infer GOOD merely because a bundle exists. A per-certificate
-                # revocation result must be explicitly extracted and tested first.
-                revocation_status="unknown",
+                # GOOD is emitted only after a trusted path is available and every
+                # non-root certificate has a current, issuer-matching, verified CRL.
+                revocation_status=revocation_status,
                 coverage=coverage,
                 signing_time=signing_time.isoformat() if hasattr(signing_time, "isoformat") else None,
                 signing_time_source=signing_time_source,
@@ -199,6 +215,28 @@ def validate_pdf_bytes(data: bytes, filename: str, trust_bundle: str, password: 
                 modification_analysis=modification_analysis,
                 final_status="indeterminate",
                 details=details,
+            ))
+        except RevokedError:
+            results.append(SignatureResult(
+                index=index,
+                field_name=str(field_name) if field_name else None,
+                signer=signer,
+                cryptographic_status="indeterminate",
+                content_integrity_status="indeterminate",
+                cms_signature_status="indeterminate",
+                trust_status="indeterminate",
+                revocation_status="revoked",
+                coverage=None,
+                signing_time=None,
+                signing_time_source="unknown",
+                timestamp_status="indeterminate",
+                timestamp_time=None,
+                digest_algorithm=None,
+                signature_algorithm=None,
+                docmdp_ok=None,
+                modification_analysis="not_available",
+                final_status="indeterminate",
+                details=["pyHanko's hard-fail path validation reported a revoked certificate in the signer chain; cryptographic signature details are not promoted from this failed validation attempt."],
             ))
         except Exception:
             results.append(SignatureResult(
