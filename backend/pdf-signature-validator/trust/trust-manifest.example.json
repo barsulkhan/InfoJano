@@ -1,0 +1,4 @@
+{
+  "_comment": "Do not populate until CCA root fingerprints are obtained through CCA's official out-of-band verification channel. SHA-256 fingerprints are uppercase hex without separators.",
+  "approved_root_sha256": []
+}
