@@ -1,7 +1,7 @@
 (() => {
   "use strict";
   // Configure only after the validation API is securely deployed.
-  const API_BASE_URL = "";
+  const API_BASE_URL = "https://infojano-pdf-validator.onrender.com";
   const MAX_BYTES = 20 * 1024 * 1024;
   const MAX_FILES = 50;
   const MAX_BATCH_BYTES = 100 * 1024 * 1024;
