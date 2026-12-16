@@ -69,3 +69,39 @@ def test_audit_fails_for_expired_crl(tmp_path):
     result = audit(manifest, certs, crls)
     assert result["audit_status"] == "failed"
     assert result["crls"][0]["fresh_at_audit_time"] is False
+
+
+
+def test_audit_rejects_pinned_non_ca_certificate(tmp_path):
+    manifest, certs, crls = make_root_and_crl(tmp_path)
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "Not A CA")])
+    now = datetime.now(timezone.utc)
+    leaf = (
+        x509.CertificateBuilder()
+        .subject_name(name).issuer_name(name).public_key(key.public_key())
+        .serial_number(2002)
+        .not_valid_before((now - timedelta(days=1)).replace(tzinfo=None))
+        .not_valid_after((now + timedelta(days=30)).replace(tzinfo=None))
+        .add_extension(x509.BasicConstraints(ca=False, path_length=None), critical=True)
+        .sign(key, hashes.SHA256())
+    )
+    (certs / "root.pem").write_bytes(leaf.public_bytes(serialization.Encoding.PEM))
+    manifest.write_text(json.dumps({"approved_root_sha256": [sha256_fingerprint(leaf)]}))
+    try:
+        audit(manifest, certs, crls)
+    except ValueError as exc:
+        assert "not a CA" in str(exc)
+    else:
+        raise AssertionError("a pinned non-CA certificate must fail closed")
+
+
+def test_audit_rejects_malformed_sha256_pin(tmp_path):
+    manifest, certs, crls = make_root_and_crl(tmp_path)
+    manifest.write_text(json.dumps({"approved_root_sha256": ["NOT-A-FINGERPRINT"]}))
+    try:
+        audit(manifest, certs, crls)
+    except ValueError as exc:
+        assert "64-character SHA-256" in str(exc)
+    else:
+        raise AssertionError("malformed root pin must fail closed")
