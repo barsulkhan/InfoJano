@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from cryptography import x509
-from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives import hashes
 
 
 def load_certificate(path: Path) -> x509.Certificate:
@@ -34,7 +34,7 @@ def load_crl(path: Path) -> x509.CertificateRevocationList:
 
 
 def sha256_fingerprint(cert: x509.Certificate) -> str:
-    return cert.fingerprint(__import__("cryptography").hazmat.primitives.hashes.SHA256()).hex().upper()
+    return cert.fingerprint(hashes.SHA256()).hex().upper()
 
 
 def utc(value: datetime) -> datetime:
