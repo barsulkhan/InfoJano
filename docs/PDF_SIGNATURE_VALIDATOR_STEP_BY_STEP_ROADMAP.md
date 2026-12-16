@@ -216,3 +216,15 @@ Render config, environment/secrets, staging/manual deploy, health/logs/smoke tes
 - Therefore DSC Sub-CA 2022 revocation remains **unknown / pending**. Do not infer good status from the CA CRL or the eSign Sub-CA CRL. The required next evidence is the actual binary `ncodeca22subca1.crl`; after receipt, verify issuer DN, signature using the DSC Sub-CA 2022 public key, CRL number, thisUpdate/nextUpdate, and revoked serial entries.
 - Official source: nCode FAQ https://www.ncodesolutions.com/faq.php; exact CRL endpoint: https://www.ncodesolutions.com/repository/ncodeca22subca1.crl; repository listing: https://www.ncodesolutions.com/repository.php.
 - No trust activation, merge, deployment, or final Valid verdict. Keep `final_valid_verdict_enabled=false`, API preliminary-only, and overall verdict indeterminate.
+## 2026-12-16 — uploaded DSC Sub-CA 2022 CRL verified (supersedes prior pending note)
+
+- Received uploaded binary `ncodeca22subca1 (1).crl` and parsed it as a DER X.509 CRL.
+- CRL issuer DN exactly matches the subject DN of the supplied `(n)Code Solutions Sub-CA for DSC 2022` certificate.
+- CRL signature verification using that DSC Sub-CA public key: **PASS**.
+- CRL Authority Key Identifier matches the DSC Sub-CA certificate Subject Key Identifier: **PASS**.
+- CRL number: **10272**. thisUpdate: **2026-12-15 12:23:31 UTC**. nextUpdate: **2026-12-22 12:23:31 UTC**. At inspection on 2026-12-16, the CRL was within its stated validity interval.
+- Revoked certificate entries: **4,870**. This is a non-zero revocation list. It does not mean the user's PDF signer is revoked; that can only be determined by matching the signer's exact issuer DN and serial number against this CRL.
+- CRL SHA-256: `d5fca2295fb81a7eab7dd970e53c10c80a80a160f1494d3caf00005c2add0fc9`.
+- This uploaded CRL closes the previous binary-retrieval gap. The earlier statements in this roadmap that the DSC Sub-CA CRL was unavailable/pending are historical and are superseded by this verified upload.
+
+**Updated evidence status:** CCA India 2022 → nCode CA 2022 → DSC Sub-CA 2022 certificate signatures verify; nCode CA CRL, DSC Sub-CA CRL, and eSign Sub-CA CRL signatures verify. This is not yet a complete PDF verdict: the actual signer's certificate/issuer/serial must be extracted from a real signed PDF and checked against the correct CRL; certificate-purpose/policy, OCSP, full RFC 5280 path validation, regression, security and end-to-end release gates remain. Keep `final_valid_verdict_enabled=false`, API preliminary-only, and do not activate production trust or deploy.
