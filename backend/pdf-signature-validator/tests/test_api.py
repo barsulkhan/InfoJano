@@ -388,3 +388,17 @@ def test_batch_endpoint_rejects_more_than_fifty_files():
     )
     assert response.status_code == 413
     assert "at most 50" in response.json()["detail"]
+
+
+def test_batch_endpoint_rejects_total_size_over_limit_before_processing(monkeypatch):
+    from app import main
+    monkeypatch.setattr(main, "MAX_BATCH_TOTAL_BYTES", 100)
+    response = client.post(
+        "/api/validate/batch",
+        files=[
+            ("files", ("first.pdf", _minimal_unsigned_pdf(), "application/pdf")),
+            ("files", ("second.pdf", _minimal_unsigned_pdf(), "application/pdf")),
+        ],
+    )
+    assert response.status_code == 413
+    assert "total upload limit" in response.json()["detail"]
