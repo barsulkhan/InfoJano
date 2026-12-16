@@ -101,3 +101,14 @@ curl -X POST http://127.0.0.1:8000/api/validate/batch \
 ```
 
 This endpoint does not change the trust policy: every signed PDF remains preliminary/indeterminate until approved CCA document-signing trust anchors, authenticated per-issuer revocation evidence, timestamp/historical validation policy and real signed-PDF tests are complete. The batch endpoint is not yet connected to the website UI. Apply a reverse-proxy/container request-body limit as well; multipart uploads may be spooled to temporary storage before the endpoint executes.
+
+
+## Cryptographic diagnostics update (16 December 2026)
+
+The API now reports two distinct cryptographic layers for each signature:
+
+- `content_integrity_status`: whether the PDF signed-content digest matches the signed digest (pyHanko `status.intact`).
+- `cms_signature_status`: whether the CMS signature value verifies cryptographically (pyHanko `status.valid`).
+- `cryptographic_status` remains the conservative combined result: failed if either layer fails, passed only if both pass, otherwise indeterminate.
+
+This separation is intended to make cross-validator discrepancies diagnosable. A local UIDAI e-Aadhaar sample was checked with Poppler `pdfsig` using its supplied password: Poppler reported “Signature is Valid” and “Certificate issuer isn't Trusted”. This is an independent diagnostic observation, not proof that pyHanko's result is wrong and not an approved trust decision. The sample contains personal information and is deliberately not committed to the repository. Before changing validation behaviour, reproduce the discrepancy in a controlled test fixture and inspect both the PDF ByteRange digest and CMS signature verification independently.
