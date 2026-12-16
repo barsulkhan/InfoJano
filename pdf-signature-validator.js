@@ -115,6 +115,8 @@
       ["Signature algorithm", signature.signature_algorithm || "Unknown"],
       ["Document modification policy", signature.docmdp_ok === true ? "Compliant" : signature.docmdp_ok === false ? "Not compliant" : "Undetermined"],
       ["Signature integrity", signature.cryptographic_status || "Unknown"],
+      ["Signed-content digest", signature.content_integrity_status || "Not separately reported"],
+      ["CMS signature value", signature.cms_signature_status || "Not separately reported"],
       ["Certificate trust", signature.trust_status || "Unknown"],
       ["Revocation check", signature.revocation_status || "Unknown"],
       ["Signed revision coverage", signature.coverage || "Unknown"],
