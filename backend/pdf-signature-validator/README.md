@@ -100,7 +100,7 @@ curl -X POST http://127.0.0.1:8000/api/validate/batch \
   -F "files=@second.pdf;type=application/pdf"
 ```
 
-This endpoint does not change the trust policy: every signed PDF remains preliminary/indeterminate until approved CCA document-signing trust anchors, authenticated per-issuer revocation evidence, timestamp/historical validation policy and real signed-PDF tests are complete. The batch endpoint is not yet connected to the website UI. Apply a reverse-proxy/container request-body limit as well; multipart uploads may be spooled to temporary storage before the endpoint executes.
+This endpoint does not change the trust policy: every signed PDF remains preliminary/indeterminate until approved CCA document-signing trust anchors, authenticated per-issuer revocation evidence, timestamp/historical validation policy and real signed-PDF tests are complete. The InfoJano `pdf-signature-validator.html` and `pdf-signature-validator.js` frontend currently expose multi-file selection and call this batch endpoint when more than one PDF is selected; verify the deployed frontend and backend versions together before enabling public use. Apply a reverse-proxy/container request-body limit as well; multipart uploads may be spooled to temporary storage before the endpoint executes.
 
 
 ## Cryptographic diagnostics update (16 December 2026)
