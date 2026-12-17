@@ -8,7 +8,7 @@ from starlette.concurrency import run_in_threadpool
 
 from .config import get_settings
 from .schemas import BatchFileResult, BatchValidationReport, ValidationReport
-from .validator import InvalidPdf, TrustStoreNotReady, _load_revocation_evidence, _load_trust_roots, validate_pdf_bytes
+from .validator import InvalidPdf, TrustStoreNotReady, _load_crl_files, _load_intermediate_certs, _load_revocation_evidence, _load_trust_roots, validate_pdf_bytes
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("infojano.pdf-validator")
@@ -52,15 +52,24 @@ async def health():
         trust_ready = True
     except TrustStoreNotReady:
         trust_ready = False
+    intermediates = _load_intermediate_certs(
+        getattr(settings, "cca_intermediates_bundle", "")
+    )
+    explicit_crls = _load_crl_files(getattr(settings, "crl_files", ()))
+    directory_crls = _load_revocation_evidence(
+        settings.crl_bundle_dir, (".crl", ".der")
+    )
+    ocsps = _load_revocation_evidence(
+        settings.ocsp_bundle_dir, (".ocsp", ".der")
+    )
     return {
         "service": "infojano-pdf-signature-validator",
         "status": "preliminary_only",
         "validation_enabled": True,
         "certificate_trust_enabled": trust_ready,
-        "revocation_evidence_configured": bool(
-            _load_revocation_evidence(settings.crl_bundle_dir, (".crl", ".der"))
-            or _load_revocation_evidence(settings.ocsp_bundle_dir, (".ocsp", ".der"))
-        ),
+        "intermediate_certificates_loaded": len(intermediates),
+        "revocation_evidence_configured": bool(explicit_crls or directory_crls or ocsps),
+        "crl_evidence_count": len(explicit_crls) + len(directory_crls),
         "final_valid_verdict_enabled": False,
         "max_upload_bytes": settings.max_upload_bytes,
         "max_batch_files": MAX_BATCH_FILES,
