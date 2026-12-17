@@ -450,3 +450,91 @@ def test_intermediate_bundle_is_not_treated_as_a_trust_anchor(tmp_path, monkeypa
     cert = object()
     monkeypatch.setattr(validator, "load_certs_from_pemder", lambda _paths: [cert])
     assert validator._load_intermediate_certs(str(bundle)) == [cert]
+
+
+
+def test_crl_health_verification_checks_issuer_signature_and_freshness(tmp_path):
+    from datetime import datetime, timedelta, timezone
+    from cryptography import x509
+    from cryptography.hazmat.primitives import hashes
+    from cryptography.hazmat.primitives.asymmetric import rsa
+    from cryptography.x509.oid import NameOID
+    from app.validator import verify_crl_file
+
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "Test CRL Issuer")])
+    now = datetime.now(timezone.utc)
+    issuer = (
+        x509.CertificateBuilder()
+        .subject_name(name)
+        .issuer_name(name)
+        .public_key(key.public_key())
+        .serial_number(x509.random_serial_number())
+        .not_valid_before(now - timedelta(days=1))
+        .not_valid_after(now + timedelta(days=30))
+        .add_extension(x509.BasicConstraints(ca=True, path_length=None), critical=True)
+        .sign(key, hashes.SHA256())
+    )
+    crl = (
+        x509.CertificateRevocationListBuilder()
+        .issuer_name(name)
+        .last_update(now - timedelta(minutes=5))
+        .next_update(now + timedelta(days=2))
+        .sign(key, hashes.SHA256())
+    )
+    path = tmp_path / "issuer.crl"
+    path.write_bytes(crl.public_bytes(__import__("cryptography").hazmat.primitives.serialization.Encoding.PEM))
+
+    result = verify_crl_file(str(path), [issuer], now=now)
+    assert result["parsed"] is True
+    assert result["issuer_matched"] is True
+    assert result["signature_valid"] is True
+    assert result["currently_valid"] is True
+
+    wrong_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    wrong_name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "Wrong Issuer")])
+    wrong_issuer = (
+        x509.CertificateBuilder()
+        .subject_name(wrong_name)
+        .issuer_name(wrong_name)
+        .public_key(wrong_key.public_key())
+        .serial_number(x509.random_serial_number())
+        .not_valid_before(now - timedelta(days=1))
+        .not_valid_after(now + timedelta(days=30))
+        .add_extension(x509.BasicConstraints(ca=True, path_length=None), critical=True)
+        .sign(wrong_key, hashes.SHA256())
+    )
+    wrong_result = verify_crl_file(str(path), [wrong_issuer], now=now)
+    assert wrong_result["issuer_matched"] is False
+    assert wrong_result["signature_valid"] is False
+
+
+def test_crl_health_verification_rejects_expired_crl(tmp_path):
+    from datetime import datetime, timedelta, timezone
+    from cryptography import x509
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import rsa
+    from cryptography.x509.oid import NameOID
+    from app.validator import verify_crl_file
+
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "Expired CRL Issuer")])
+    now = datetime.now(timezone.utc)
+    issuer = (
+        x509.CertificateBuilder().subject_name(name).issuer_name(name)
+        .public_key(key.public_key()).serial_number(x509.random_serial_number())
+        .not_valid_before(now - timedelta(days=10)).not_valid_after(now + timedelta(days=10))
+        .add_extension(x509.BasicConstraints(ca=True, path_length=None), critical=True)
+        .sign(key, hashes.SHA256())
+    )
+    crl = (
+        x509.CertificateRevocationListBuilder().issuer_name(name)
+        .last_update(now - timedelta(days=3)).next_update(now - timedelta(days=1))
+        .sign(key, hashes.SHA256())
+    )
+    path = tmp_path / "expired.crl"
+    path.write_bytes(crl.public_bytes(serialization.Encoding.PEM))
+    result = verify_crl_file(str(path), [issuer], now=now)
+    assert result["issuer_matched"] is True
+    assert result["signature_valid"] is True
+    assert result["currently_valid"] is False
