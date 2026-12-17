@@ -412,7 +412,7 @@ def test_batch_endpoint_rejects_total_size_over_limit_before_processing(monkeypa
 def test_crl_loader_decodes_pem_to_validated_der(tmp_path, monkeypatch):
     from app import validator
 
-    pem = b"-----BEGIN X509 CRL-----\\nQUJDRA==\\n-----END X509 CRL-----\\n"
+    pem = b"-----BEGIN X509 CRL-----\nQUJDRA==\n-----END X509 CRL-----\n"
     path = tmp_path / "sample.crl"
     path.write_bytes(pem)
     seen = []
