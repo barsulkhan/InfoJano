@@ -9,7 +9,7 @@ from starlette.concurrency import run_in_threadpool
 
 from .config import get_settings
 from .schemas import BatchFileResult, BatchValidationReport, ValidationReport
-from .validator import InvalidPdf, TrustStoreNotReady, _load_crl_files, _load_intermediate_certs, _load_revocation_evidence, _load_trust_roots, validate_pdf_bytes
+from .validator import InvalidPdf, TrustStoreNotReady, _load_crl_files, _load_intermediate_certs, _load_revocation_evidence, _load_trust_roots, validate_pdf_bytes, verify_crl_file
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("infojano.pdf-validator")
@@ -78,6 +78,21 @@ async def health():
                 check["error"] = str(exc)
         crl_file_checks.append(check)
 
+    # Cryptographically verify each configured CRL against the CA certificates
+    # already supplied as trust roots/intermediates. Presence or ASN.1 parsing alone
+    # must never be represented as verified revocation evidence.
+    crl_crypto_checks = []
+    try:
+        from cryptography import x509
+        issuer_certificates = []
+        for bundle in (settings.cca_trust_bundle, intermediate_path):
+            if bundle and Path(bundle).is_file():
+                issuer_certificates.extend(x509.load_pem_x509_certificates(Path(bundle).read_bytes()))
+        for filename in getattr(settings, "crl_files", ()):
+            crl_crypto_checks.append(verify_crl_file(filename, issuer_certificates))
+    except Exception as exc:
+        crl_crypto_checks = [{"error": f"CRL issuer verification unavailable: {type(exc).__name__}"}]
+
     try:
         directory_crls = _load_revocation_evidence(
             settings.crl_bundle_dir, (".crl", ".der")
@@ -104,6 +119,8 @@ async def health():
         "intermediate_certificates_loaded": len(intermediates),
         "intermediate_bundle_error": intermediate_error,
         "crl_file_checks": crl_file_checks,
+        "crl_cryptographic_checks": crl_crypto_checks,
+        "crl_crypto_failures": [item.get("file", "bundle") for item in crl_crypto_checks if not (item.get("issuer_matched") and item.get("signature_valid") and item.get("currently_valid"))],
         "missing_crl_files": [item["file"] for item in crl_file_checks if not item["present"]],
         "invalid_crl_files": [item["file"] for item in crl_file_checks if item["present"] and not item["parsed"]],
         "directory_crl_error": directory_crl_error,
