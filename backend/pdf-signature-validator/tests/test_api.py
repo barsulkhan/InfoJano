@@ -13,6 +13,8 @@ def test_health_reports_setup_required_when_trust_bundle_missing(monkeypatch):
         cca_trust_bundle="/definitely/missing/cca.pem",
         crl_bundle_dir="/definitely/missing/crls",
         ocsp_bundle_dir="/definitely/missing/ocsp",
+        cca_intermediates_bundle="/definitely/missing/intermediates.pem",
+        crl_files=("/etc/secrets/missing-test.crl",),
         allowed_origins=("http://localhost:8000",),
         max_upload_bytes=20 * 1024 * 1024,
     ))
@@ -22,6 +24,8 @@ def test_health_reports_setup_required_when_trust_bundle_missing(monkeypatch):
     assert response.json()["validation_enabled"] is True
     assert response.json()["certificate_trust_enabled"] is False
     assert response.json()["final_valid_verdict_enabled"] is False
+    assert response.json()["missing_crl_files"] == ["missing-test.crl"]
+    assert response.json()["intermediate_bundle_present"] is False
 
 
 def test_rejects_non_pdf_extension():
@@ -72,6 +76,8 @@ def test_rejects_upload_over_configured_limit(monkeypatch):
         cca_trust_bundle="/definitely/missing/cca.pem",
         crl_bundle_dir="/definitely/missing/crls",
         ocsp_bundle_dir="/definitely/missing/ocsp",
+        cca_intermediates_bundle="/definitely/missing/intermediates.pem",
+        crl_files=(),
         allowed_origins=("http://localhost:8000",),
         max_upload_bytes=32,
     ))
@@ -138,6 +144,7 @@ def test_each_signature_gets_an_isolated_validation_context(monkeypatch):
         contexts.append(context)
         assert kwargs["allow_fetching"] is False
         assert kwargs["revocation_mode"] == "hard-fail"
+        assert kwargs["other_certs"] == []
         assert kwargs["crls"] == []
         assert kwargs["ocsps"] == []
         return context
@@ -406,3 +413,40 @@ def test_batch_endpoint_rejects_total_size_over_limit_before_processing(monkeypa
     )
     assert response.status_code == 413
     assert "total upload limit" in response.json()["detail"]
+
+
+
+def test_crl_loader_decodes_pem_to_validated_der(tmp_path, monkeypatch):
+    from app import validator
+
+    pem = b"-----BEGIN X509 CRL-----\nQUJDRA==\n-----END X509 CRL-----\n"
+    path = tmp_path / "sample.crl"
+    path.write_bytes(pem)
+    seen = []
+
+    class FakeCrl:
+        @staticmethod
+        def load(data, strict=True):
+            seen.append(data)
+            return object()
+
+    monkeypatch.setattr(validator.asn1_crl, "CertificateList", FakeCrl)
+    loaded = validator._load_crl_files((str(path),))
+    assert loaded == [b"ABCD"]
+    assert seen == [b"ABCD"]
+
+
+def test_crl_loader_skips_missing_configured_files(tmp_path):
+    from app.validator import _load_crl_files
+
+    assert _load_crl_files((str(tmp_path / "not-present.crl"),)) == []
+
+
+def test_intermediate_bundle_is_not_treated_as_a_trust_anchor(tmp_path, monkeypatch):
+    from app import validator
+
+    bundle = tmp_path / "intermediates.pem"
+    bundle.write_text("certificate placeholder")
+    cert = object()
+    monkeypatch.setattr(validator, "load_certs_from_pemder", lambda _paths: [cert])
+    assert validator._load_intermediate_certs(str(bundle)) == [cert]

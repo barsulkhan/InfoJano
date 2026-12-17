@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+from pathlib import Path
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
@@ -8,7 +9,7 @@ from starlette.concurrency import run_in_threadpool
 
 from .config import get_settings
 from .schemas import BatchFileResult, BatchValidationReport, ValidationReport
-from .validator import InvalidPdf, TrustStoreNotReady, _load_revocation_evidence, _load_trust_roots, validate_pdf_bytes
+from .validator import InvalidPdf, TrustStoreNotReady, _load_crl_files, _load_intermediate_certs, _load_revocation_evidence, _load_trust_roots, validate_pdf_bytes
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("infojano.pdf-validator")
@@ -52,15 +53,63 @@ async def health():
         trust_ready = True
     except TrustStoreNotReady:
         trust_ready = False
+    intermediate_path = getattr(settings, "cca_intermediates_bundle", "")
+    intermediate_path_present = bool(intermediate_path and Path(intermediate_path).is_file())
+    try:
+        intermediates = _load_intermediate_certs(intermediate_path)
+        intermediate_error = None
+    except TrustStoreNotReady as exc:
+        intermediates = []
+        intermediate_error = str(exc)
+
+    # Report every configured Render CRL separately. Missing files must be
+    # visible in health output instead of silently looking like a complete setup.
+    crl_file_checks = []
+    explicit_crls = []
+    for filename in getattr(settings, "crl_files", ()):
+        path = Path(filename)
+        check = {"file": path.name, "present": path.is_file(), "parsed": False}
+        if path.is_file():
+            try:
+                parsed = _load_crl_files((str(path),))
+                check["parsed"] = len(parsed) == 1
+                explicit_crls.extend(parsed)
+            except TrustStoreNotReady as exc:
+                check["error"] = str(exc)
+        crl_file_checks.append(check)
+
+    try:
+        directory_crls = _load_revocation_evidence(
+            settings.crl_bundle_dir, (".crl", ".der")
+        )
+        directory_crl_error = None
+    except TrustStoreNotReady as exc:
+        directory_crls = []
+        directory_crl_error = str(exc)
+    try:
+        ocsps = _load_revocation_evidence(
+            settings.ocsp_bundle_dir, (".ocsp", ".der")
+        )
+        ocsp_error = None
+    except TrustStoreNotReady as exc:
+        ocsps = []
+        ocsp_error = str(exc)
+
     return {
         "service": "infojano-pdf-signature-validator",
         "status": "preliminary_only",
         "validation_enabled": True,
         "certificate_trust_enabled": trust_ready,
-        "revocation_evidence_configured": bool(
-            _load_revocation_evidence(settings.crl_bundle_dir, (".crl", ".der"))
-            or _load_revocation_evidence(settings.ocsp_bundle_dir, (".ocsp", ".der"))
-        ),
+        "intermediate_bundle_present": intermediate_path_present,
+        "intermediate_certificates_loaded": len(intermediates),
+        "intermediate_bundle_error": intermediate_error,
+        "crl_file_checks": crl_file_checks,
+        "missing_crl_files": [item["file"] for item in crl_file_checks if not item["present"]],
+        "invalid_crl_files": [item["file"] for item in crl_file_checks if item["present"] and not item["parsed"]],
+        "directory_crl_error": directory_crl_error,
+        "ocsp_evidence_error": ocsp_error,
+        "revocation_evidence_configured": bool(explicit_crls or directory_crls or ocsps),
+        "crl_evidence_count": len(explicit_crls) + len(directory_crls),
         "final_valid_verdict_enabled": False,
         "max_upload_bytes": settings.max_upload_bytes,
         "max_batch_files": MAX_BATCH_FILES,
@@ -113,6 +162,8 @@ async def validate(file: UploadFile = File(...), password: str = Form(default=""
             password or None,
             settings.crl_bundle_dir,
             settings.ocsp_bundle_dir,
+            getattr(settings, "cca_intermediates_bundle", ""),
+            getattr(settings, "crl_files", ()),
         )
     except TrustStoreNotReady:
         raise HTTPException(
@@ -210,6 +261,8 @@ async def validate_batch(
                 password or None,
                 settings.crl_bundle_dir,
                 settings.ocsp_bundle_dir,
+                getattr(settings, "cca_intermediates_bundle", ""),
+                getattr(settings, "crl_files", ()),
             )
             results.append(BatchFileResult(
                 filename=filename,
