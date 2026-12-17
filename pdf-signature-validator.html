@@ -40,6 +40,18 @@ footer{text-align:center;padding:25px 12px 45px;color:#72819a;font-size:12px}
 <div id="singlePasswordGroup"><label class="sub" for="pdfPassword" style="display:block;margin-top:14px">PDF password (if protected)</label><input id="pdfPassword" type="password" autocomplete="off" placeholder="Enter PDF password if required" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px"></div><div class="actions"><button class="btn" id="validateBtn" type="button" disabled>Scan &amp; Verify</button></div>
 <div id="status" class="status" role="status" aria-live="polite">Choose a PDF file to get started.</div>
 </section>
+<section class="panel" aria-labelledby="registry-check-heading">
+<h2 id="registry-check-heading">Government Record Verification — Separate Check</h2>
+<p class="sub">A PDF digital-signature result and a government birth/death-register result are two different checks. InfoJano does not currently connect to the West Bengal Janma-Mrityu Tathya portal and does not automatically verify government records.</p>
+<div class="notice" role="note"><strong>If the official portal shows “Data Found”:</strong> compare the certificate number, person's name and date of birth/death with the PDF. If all details match, the government-record check may be recorded as “Record found — details matched”. This does not make an invalid PDF digital signature valid.</div>
+<p class="sub" style="margin-top:12px"><strong>How to interpret both results:</strong></p>
+<ul class="sub">
+<li><strong>Government record found + PDF signature invalid:</strong> the registry details match, but the PDF's cryptographic signature still needs investigation.</li>
+<li><strong>Government record not found:</strong> recheck the certificate number, date and QR code on the official portal.</li>
+<li><strong>Government record found + PDF signature valid:</strong> both checks have separate positive results; neither alone proves every statement in the document.</li>
+</ul>
+<p class="sub">Official portal: <a href="https://janma-mrityutathya.wb.gov.in/" target="_blank" rel="noopener noreferrer">West Bengal Janma-Mrityu Tathya</a>. Always verify sensitive records on the official government portal.</p>
+</section>
 <section class="panel" id="resultPanel" hidden><h2>Verification result</h2><div id="results" class="results" aria-live="polite"></div><button class="btn" id="downloadBtn" type="button" hidden>Download Verified PDF</button></section>
 <section class="panel"><div class="notice"><strong>Note:</strong> Only a PDF that passes all required signature, certificate and revocation checks can receive a verified result. Unknown checks are never marked valid.</div></section>
 <section class="panel"><h2>How to use this tool</h2><div class="info-grid">
