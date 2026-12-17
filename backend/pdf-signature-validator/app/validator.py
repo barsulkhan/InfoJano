@@ -4,6 +4,7 @@ import io
 from pathlib import Path
 from typing import Any
 
+from asn1crypto import crl as asn1_crl, pem as asn1_pem
 from pyhanko.keys import load_certs_from_pemder
 from pyhanko.pdf_utils.reader import PdfFileReader
 from pyhanko_certvalidator import ValidationContext
@@ -37,8 +38,58 @@ def _load_trust_roots(bundle_path: str):
     return roots
 
 
+def _load_intermediate_certs(bundle_path: str) -> list:
+    """Load issuer/intermediate certificates as chain-building material, never trust anchors."""
+    if not bundle_path:
+        return []
+    path = Path(bundle_path)
+    if not path.is_file():
+        return []
+    if path.stat().st_size <= 0 or path.stat().st_size > 5 * 1024 * 1024:
+        raise TrustStoreNotReady("The intermediate certificate bundle has an invalid size.")
+    try:
+        certs = list(load_certs_from_pemder([str(path)]))
+    except Exception as exc:
+        raise TrustStoreNotReady("The intermediate certificate bundle could not be parsed.") from exc
+    if not certs:
+        raise TrustStoreNotReady("The intermediate certificate bundle contains no certificates.")
+    return certs
+
+
+def _load_crl_files(file_paths: tuple[str, ...]) -> list[bytes]:
+    """Load explicit PEM/DER CRL files and return validated DER bytes."""
+    items: list[bytes] = []
+    total = 0
+    for filename in file_paths:
+        path = Path(filename)
+        if not path.is_file():
+            continue
+        size = path.stat().st_size
+        if size <= 0 or size > 10 * 1024 * 1024:
+            raise TrustStoreNotReady("A configured CRL file has an invalid size.")
+        total += size
+        if total > 50 * 1024 * 1024:
+            raise TrustStoreNotReady("The configured CRL files exceed 50 MiB.")
+        raw = path.read_bytes()
+        try:
+            if raw.lstrip().startswith(b"-----BEGIN"):
+                label, _headers, der_bytes = asn1_pem.unarmor(raw)
+                if label not in {"X509 CRL", "CRL"}:
+                    raise ValueError("Unexpected PEM object type.")
+            else:
+                der_bytes = raw
+            # Validate ASN.1 structure before passing evidence to pyhanko-certvalidator.
+            asn1_crl.CertificateList.load(der_bytes, strict=True)
+        except Exception as exc:
+            raise TrustStoreNotReady(
+                f"A configured CRL file is not a valid PEM/DER X.509 CRL: {path.name}"
+            ) from exc
+        items.append(der_bytes)
+    return items
+
+
 def _load_revocation_evidence(directory: str, suffixes: tuple[str, ...]) -> list[bytes]:
-    """Load reviewed DER CRL/OCSP evidence; never fetch URLs from uploaded PDFs."""
+    """Load DER CRL/OCSP evidence from a directory; never fetch uploaded URLs."""
     path = Path(directory)
     if not path.is_dir():
         return []
@@ -53,7 +104,14 @@ def _load_revocation_evidence(directory: str, suffixes: tuple[str, ...]) -> list
         total += size
         if total > 50 * 1024 * 1024:
             raise TrustStoreNotReady("The revocation evidence bundle exceeds 50 MiB.")
-        items.append(item.read_bytes())
+        raw = item.read_bytes()
+        if item.suffix.lower() in {".crl", ".der"} and raw.lstrip().startswith(b"-----BEGIN"):
+            try:
+                _label, _headers, raw = asn1_pem.unarmor(raw)
+                asn1_crl.CertificateList.load(raw, strict=True)
+            except Exception as exc:
+                raise TrustStoreNotReady("A PEM CRL in the evidence directory could not be parsed.") from exc
+        items.append(raw)
     return items
 
 
@@ -70,7 +128,16 @@ def _enum_name(value: Any) -> str | None:
     return getattr(value, "name", str(value))
 
 
-def validate_pdf_bytes(data: bytes, filename: str, trust_bundle: str, password: str | None = None, crl_bundle_dir: str = "/app/trust/crls", ocsp_bundle_dir: str = "/app/trust/ocsp") -> ValidationReport:
+def validate_pdf_bytes(
+    data: bytes,
+    filename: str,
+    trust_bundle: str,
+    password: str | None = None,
+    crl_bundle_dir: str = "/app/trust/crls",
+    ocsp_bundle_dir: str = "/app/trust/ocsp",
+    intermediates_bundle: str = "",
+    crl_files: tuple[str, ...] = (),
+) -> ValidationReport:
     if not data.startswith(b"%PDF-"):
         raise InvalidPdf("The uploaded file does not have a valid PDF header.")
 
@@ -80,8 +147,6 @@ def validate_pdf_bytes(data: bytes, filename: str, trust_bundle: str, password: 
             if not password:
                 raise PdfPasswordError("This PDF is password-protected. Enter its password and try again.")
             auth_result = reader.decrypt(password)
-            # pyHanko versions expose AuthStatus either directly or via a
-            # small result wrapper. Handle both without assuming .status.
             auth_status = getattr(auth_result, "status", auth_result)
             if _enum_name(auth_status) == "FAILED":
                 raise PdfPasswordError("The PDF password is incorrect. Check it and try again.")
@@ -104,21 +169,21 @@ def validate_pdf_bytes(data: bytes, filename: str, trust_bundle: str, password: 
         roots = _load_trust_roots(trust_bundle)
         trust_configured = True
     except TrustStoreNotReady:
-        # Allow a preliminary integrity-only inspection for development/testing.
-        # An empty trust list must never be interpreted as a trusted chain.
         roots = []
         trust_configured = False
-    crls = _load_revocation_evidence(crl_bundle_dir, ('.crl', '.der'))
-    ocsps = _load_revocation_evidence(ocsp_bundle_dir, ('.ocsp', '.der'))
+
+    # Intermediate certificates help build a chain but are never promoted to trust anchors.
+    intermediates = _load_intermediate_certs(intermediates_bundle)
+    crls = _load_crl_files(crl_files)
+    crls.extend(_load_revocation_evidence(crl_bundle_dir, (".crl", ".der")))
+    ocsps = _load_revocation_evidence(ocsp_bundle_dir, (".ocsp", ".der"))
     revocation_configured = bool(crls or ocsps)
-    # ValidationContext is stateful: it accumulates certificate and revocation
-    # evidence. Create one context per signature to prevent evidence gathered
-    # while processing one signer from influencing another signer.
-    # Remote fetching remains disabled until a reviewed SSRF-safe policy exists.
+
     results: list[SignatureResult] = []
     for index, embedded in enumerate(signatures, start=1):
         validation_context = ValidationContext(
             trust_roots=roots,
+            other_certs=intermediates,
             allow_fetching=False,
             crls=crls,
             ocsps=ocsps,
@@ -153,19 +218,21 @@ def validate_pdf_bytes(data: bytes, filename: str, trust_bundle: str, password: 
             signing_time_source = "trusted_timestamp" if timestamp_status == "valid" else "signer_reported" if signer_reported_dt is not None else "unknown"
             docmdp_ok = getattr(status, "docmdp_ok", None)
             diff_result = getattr(status, "diff_result", None)
-            if diff_result is None:
-                modification_analysis = "not_available"
-            else:
-                modification_analysis = _enum_name(getattr(diff_result, "modification_level", None)) or "analysed"
+            modification_analysis = (
+                "not_available" if diff_result is None
+                else _enum_name(getattr(diff_result, "modification_level", None)) or "analysed"
+            )
 
             details.append(status.pretty_print_details())
             if not trust_configured:
-                details.append("CCA trust bundle is not configured; certificate trust was not evaluated.")
-            details.append("Local CRL/OCSP evidence was supplied to hard-fail validation; this result does not yet expose a verified per-certificate GOOD status." if revocation_configured else "No local CRL/OCSP evidence is configured; revocation cannot be established.")
-            details.append("Final status is deliberately indeterminate until the CCA policy and revocation evidence are implemented and verified.")
+                details.append("CCA root trust bundle is not configured; certificate trust was not evaluated.")
+            details.append(
+                "Local CRL/OCSP evidence was supplied to hard-fail validation; per-certificate GOOD status still requires fixture-based verification."
+                if revocation_configured else
+                "No local CRL/OCSP evidence is configured; revocation cannot be established."
+            )
+            details.append("Final status remains indeterminate until the CCA trust policy and real signed-PDF test corpus pass review.")
 
-            # Keep the PDF byte-range digest and CMS public-key signature checks
-            # separate. A single combined flag hides which cryptographic layer failed.
             content_integrity_status = "passed" if intact is True else "failed" if intact is False else "indeterminate"
             cms_signature_status = "passed" if cms_valid is True else "failed" if cms_valid is False else "indeterminate"
             if content_integrity_status == "failed" or cms_signature_status == "failed":
@@ -185,8 +252,6 @@ def validate_pdf_bytes(data: bytes, filename: str, trust_bundle: str, password: 
                 content_integrity_status=content_integrity_status,
                 cms_signature_status=cms_signature_status,
                 trust_status=("trusted" if trusted else "untrusted") if trust_configured else "not_configured",
-                # Do not infer GOOD merely because a bundle exists. A per-certificate
-                # revocation result must be explicitly extracted and tested first.
                 revocation_status="unknown",
                 coverage=coverage,
                 signing_time=signing_time.isoformat() if hasattr(signing_time, "isoformat") else None,
@@ -228,5 +293,9 @@ def validate_pdf_bytes(data: bytes, filename: str, trust_bundle: str, password: 
         signature_count=len(results),
         document_status="signatures_found",
         signatures=results,
-        notice=("Preliminary validation only. CCA trust bundle is not configured, so certificate trust was not evaluated. Final Valid status is disabled until the CCA trust policy, revocation checks and representative test corpus have passed review." if not trust_configured else "Preliminary validation only. Final Valid status is disabled until the CCA trust policy, revocation checks and representative test corpus have passed review."),
+        notice=(
+            "Preliminary validation only. CCA root trust bundle is not configured; intermediate certificates and CRLs are supplemental evidence only. Final Valid status remains disabled."
+            if not trust_configured else
+            "Preliminary validation only. Final Valid status remains disabled until the CCA policy, revocation checks and representative test corpus pass review."
+        ),
     )
