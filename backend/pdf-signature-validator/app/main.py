@@ -122,6 +122,8 @@ async def validate(file: UploadFile = File(...), password: str = Form(default=""
             password or None,
             settings.crl_bundle_dir,
             settings.ocsp_bundle_dir,
+            getattr(settings, "cca_intermediates_bundle", ""),
+            getattr(settings, "crl_files", ()),
         )
     except TrustStoreNotReady:
         raise HTTPException(
