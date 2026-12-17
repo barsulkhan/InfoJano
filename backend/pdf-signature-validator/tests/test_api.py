@@ -14,7 +14,7 @@ def test_health_reports_setup_required_when_trust_bundle_missing(monkeypatch):
         crl_bundle_dir="/definitely/missing/crls",
         ocsp_bundle_dir="/definitely/missing/ocsp",
         cca_intermediates_bundle="/definitely/missing/intermediates.pem",
-        crl_files=(),
+        crl_files=("/etc/secrets/missing-test.crl",),
         allowed_origins=("http://localhost:8000",),
         max_upload_bytes=20 * 1024 * 1024,
     ))
@@ -24,6 +24,8 @@ def test_health_reports_setup_required_when_trust_bundle_missing(monkeypatch):
     assert response.json()["validation_enabled"] is True
     assert response.json()["certificate_trust_enabled"] is False
     assert response.json()["final_valid_verdict_enabled"] is False
+    assert response.json()["missing_crl_files"] == ["missing-test.crl"]
+    assert response.json()["intermediate_bundle_present"] is False
 
 
 def test_rejects_non_pdf_extension():
