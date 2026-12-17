@@ -13,7 +13,8 @@ def test_health_reports_setup_required_when_trust_bundle_missing(monkeypatch):
         cca_trust_bundle="/definitely/missing/cca.pem",
         crl_bundle_dir="/definitely/missing/crls",
         ocsp_bundle_dir="/definitely/missing/ocsp",
-        cca_intermediates_bundle="/definitely/missing/intermediates.pem",\n        crl_files=(),
+        cca_intermediates_bundle="/definitely/missing/intermediates.pem",
+        crl_files=(),
         allowed_origins=("http://localhost:8000",),
         max_upload_bytes=20 * 1024 * 1024,
     ))
