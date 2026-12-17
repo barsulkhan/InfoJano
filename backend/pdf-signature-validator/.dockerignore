@@ -11,3 +11,4 @@ tests
 trust/*
 !trust/README.md
 !trust/.gitkeep
+!trust/cca-trust-bundle.pem
