@@ -115,6 +115,58 @@ def _load_revocation_evidence(directory: str, suffixes: tuple[str, ...]) -> list
     return items
 
 
+def verify_crl_file(path: str, issuer_certificates: list, now=None) -> dict:
+    """Verify a local CRL's issuer, signature and validity window against supplied CA certificates."""
+    from datetime import datetime, timezone
+    from cryptography import x509
+    from cryptography.hazmat.primitives.asymmetric import dsa, ec, ed25519, ed448, padding, rsa
+
+    file_path = Path(path)
+    result = {"file": file_path.name, "present": file_path.is_file(), "parsed": False,
+              "issuer_matched": False, "signature_valid": False, "currently_valid": False}
+    if not file_path.is_file():
+        return result
+    try:
+        raw = file_path.read_bytes()
+        crl = (x509.load_pem_x509_crl(raw) if raw.lstrip().startswith(b"-----BEGIN")
+               else x509.load_der_x509_crl(raw))
+        result["parsed"] = True
+        result["issuer"] = crl.issuer.rfc4514_string()
+        result["last_update"] = crl.last_update_utc.isoformat()
+        result["next_update"] = crl.next_update_utc.isoformat() if crl.next_update_utc else None
+        matches = [cert for cert in issuer_certificates if cert.subject == crl.issuer]
+        if len(matches) != 1:
+            result["error"] = "CRL issuer did not match exactly one configured CA certificate."
+            return result
+        issuer = matches[0]
+        result["issuer_matched"] = True
+        key = issuer.public_key()
+        signature = crl.signature
+        payload = crl.tbs_certlist_bytes
+        algorithm = crl.signature_hash_algorithm
+        if isinstance(key, rsa.RSAPublicKey):
+            key.verify(signature, payload, padding.PKCS1v15(), algorithm)
+        elif isinstance(key, ec.EllipticCurvePublicKey):
+            key.verify(signature, payload, ec.ECDSA(algorithm))
+        elif isinstance(key, dsa.DSAPublicKey):
+            key.verify(signature, payload, algorithm)
+        elif isinstance(key, (ed25519.Ed25519PublicKey, ed448.Ed448PublicKey)):
+            key.verify(signature, payload)
+        else:
+            result["error"] = "Unsupported CRL issuer public-key algorithm."
+            return result
+        result["signature_valid"] = True
+        current = now or datetime.now(timezone.utc)
+        last_update = crl.last_update_utc
+        next_update = crl.next_update_utc
+        result["currently_valid"] = bool(next_update and last_update <= current <= next_update)
+        if not result["currently_valid"]:
+            result["error"] = "CRL is outside its validity window or has no nextUpdate."
+    except Exception as exc:
+        result["error"] = f"CRL verification failed: {type(exc).__name__}"
+    return result
+
+
 def _subject_name(cert: Any) -> str | None:
     try:
         return cert.subject.human_friendly
