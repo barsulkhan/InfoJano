@@ -48,11 +48,18 @@ async def security_headers(request, call_next):
 
 @app.get("/health")
 async def health():
+    trust_store_error = None
+    trust_store_path = Path(settings.cca_trust_bundle)
     try:
         _load_trust_roots(settings.cca_trust_bundle)
         trust_ready = True
-    except TrustStoreNotReady:
+    except TrustStoreNotReady as exc:
         trust_ready = False
+        # Expose only safe operational diagnostics; never return certificate contents.
+        trust_store_error = str(exc)
+    except Exception as exc:
+        trust_ready = False
+        trust_store_error = f"Unexpected trust-store loading error: {type(exc).__name__}"
     intermediate_path = getattr(settings, "cca_intermediates_bundle", "")
     intermediate_path_present = bool(intermediate_path and Path(intermediate_path).is_file())
     try:
@@ -100,6 +107,10 @@ async def health():
         "status": "preliminary_only",
         "validation_enabled": True,
         "certificate_trust_enabled": trust_ready,
+        "trust_store_path": str(trust_store_path),
+        "trust_store_file_present": trust_store_path.is_file(),
+        "trust_store_file_size_bytes": trust_store_path.stat().st_size if trust_store_path.is_file() else 0,
+        "trust_store_error": trust_store_error,
         "intermediate_bundle_present": intermediate_path_present,
         "intermediate_certificates_loaded": len(intermediates),
         "intermediate_bundle_error": intermediate_error,
