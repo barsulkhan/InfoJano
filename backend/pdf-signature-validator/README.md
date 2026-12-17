@@ -112,3 +112,12 @@ The API now reports two distinct cryptographic layers for each signature:
 - `cryptographic_status` remains the conservative combined result: failed if either layer fails, passed only if both pass, otherwise indeterminate.
 
 This separation is intended to make cross-validator discrepancies diagnosable. A local UIDAI e-Aadhaar sample was checked with Poppler `pdfsig` using its supplied password: Poppler reported “Signature is Valid” and “Certificate issuer isn't Trusted”. This is an independent diagnostic observation, not proof that pyHanko's result is wrong and not an approved trust decision. The sample contains personal information and is deliberately not committed to the repository. Before changing validation behaviour, reproduce the discrepancy in a controlled test fixture and inspect both the PDF ByteRange digest and CMS signature verification independently.
+
+
+## Render Secret Files integration (development only)
+
+The Render preview may mount the following user-supplied files under `/etc/secrets`:
+- `cca-intermediates.pem` — issuer/intermediate certificates only; never a trust anchor.
+- `cca-india-2022.crl`, `ncode-ca-2022.crl`, `ncode-dsc-subca-2022.crl`, `ncode-esign-subca-2024.crl` — supplemental CRL evidence.
+
+The application reads these paths by default. PEM-encoded X.509 CRLs are parsed and converted to DER before being passed to pyhanko-certvalidator. The intermediate bundle is passed as `other_certs`, not `trust_roots`. A separate `/etc/secrets/cca-root-bundle.pem` is intentionally required for trust-anchor configuration and is not among the five uploaded files. Consequently, certificate trust remains disabled and every final verdict remains `indeterminate`. Do not add a root certificate until its SHA-256 thumbprint has been confirmed through CCA's official out-of-band process. Keep this Render service as a development preview; do not connect the public frontend or submit sensitive citizen PDFs.
