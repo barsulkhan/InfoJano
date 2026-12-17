@@ -34,10 +34,12 @@ def get_settings() -> Settings:
         max_bytes = 20 * 1024 * 1024
     max_bytes = min(max(max_bytes, 1024 * 1024), 20 * 1024 * 1024)
     return Settings(
-        # A separately verified CCA root bundle is deliberately NOT among the
-        # five uploaded files. Keep this path absent until official fingerprints
-        # have been confirmed out-of-band.
-        cca_trust_bundle=os.getenv("CCA_TRUST_BUNDLE", "/etc/secrets/cca-root-bundle.pem"),
+        # The CCA India 2022 standard document-signing root was supplied
+        # for this project and its SHA-256 fingerprint was confirmed by the
+        # project owner against the CCA email. The separate SPL root is excluded.
+        cca_trust_bundle=os.getenv(
+            "CCA_TRUST_BUNDLE", "/app/trust/cca-trust-bundle.pem"
+        ),
         cca_intermediates_bundle=os.getenv(
             "CCA_INTERMEDIATES_BUNDLE", "/etc/secrets/cca-intermediates.pem"
         ),
