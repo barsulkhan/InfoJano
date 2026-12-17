@@ -48,11 +48,15 @@ async def security_headers(request, call_next):
 
 @app.get("/health")
 async def health():
+    trust_bundle_path = Path(settings.cca_trust_bundle)
+    trust_bundle_present = trust_bundle_path.is_file()
     try:
         _load_trust_roots(settings.cca_trust_bundle)
         trust_ready = True
-    except TrustStoreNotReady:
+        trust_bundle_error = None
+    except TrustStoreNotReady as exc:
         trust_ready = False
+        trust_bundle_error = str(exc)
     intermediate_path = getattr(settings, "cca_intermediates_bundle", "")
     intermediate_path_present = bool(intermediate_path and Path(intermediate_path).is_file())
     try:
@@ -100,6 +104,8 @@ async def health():
         "status": "preliminary_only",
         "validation_enabled": True,
         "certificate_trust_enabled": trust_ready,
+        "trust_bundle_file_present": trust_bundle_present,
+        "trust_bundle_error": trust_bundle_error,
         "intermediate_bundle_present": intermediate_path_present,
         "intermediate_certificates_loaded": len(intermediates),
         "intermediate_bundle_error": intermediate_error,
