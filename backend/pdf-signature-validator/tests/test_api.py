@@ -456,7 +456,7 @@ def test_intermediate_bundle_is_not_treated_as_a_trust_anchor(tmp_path, monkeypa
 def test_crl_health_verification_checks_issuer_signature_and_freshness(tmp_path):
     from datetime import datetime, timedelta, timezone
     from cryptography import x509
-    from cryptography.hazmat.primitives import hashes
+    from cryptography.hazmat.primitives import hashes, serialization
     from cryptography.hazmat.primitives.asymmetric import rsa
     from cryptography.x509.oid import NameOID
     from app.validator import verify_crl_file
@@ -483,7 +483,7 @@ def test_crl_health_verification_checks_issuer_signature_and_freshness(tmp_path)
         .sign(key, hashes.SHA256())
     )
     path = tmp_path / "issuer.crl"
-    path.write_bytes(crl.public_bytes(__import__("cryptography").hazmat.primitives.serialization.Encoding.PEM))
+    path.write_bytes(crl.public_bytes(serialization.Encoding.PEM))
 
     result = verify_crl_file(str(path), [issuer], now=now)
     assert result["parsed"] is True
