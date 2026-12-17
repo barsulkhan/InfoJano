@@ -73,6 +73,8 @@ def test_rejects_upload_over_configured_limit(monkeypatch):
         cca_trust_bundle="/definitely/missing/cca.pem",
         crl_bundle_dir="/definitely/missing/crls",
         ocsp_bundle_dir="/definitely/missing/ocsp",
+        cca_intermediates_bundle="/definitely/missing/intermediates.pem",
+        crl_files=(),
         allowed_origins=("http://localhost:8000",),
         max_upload_bytes=32,
     ))
