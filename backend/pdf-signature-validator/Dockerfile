@@ -12,7 +12,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY app ./app
-COPY trust/README.md ./trust/README.md
+COPY trust/ ./trust/
 
 RUN mkdir -p /tmp/pdf-validator && chown -R app:app /app /tmp/pdf-validator
 USER app
