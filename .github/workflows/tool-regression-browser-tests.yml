@@ -16,7 +16,7 @@ jobs:
   tool-regression-browser:
     name: Tool regression — Chromium desktop and mobile
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     defaults:
       run:
         working-directory: qa/tool-regression
@@ -78,6 +78,22 @@ jobs:
             qa/tool-regression/lighthouse-desktop.json
             qa/tool-regression/lighthouse-home-mobile.json
             qa/tool-regression/lighthouse-home-desktop.json
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: Run Lighthouse mobile and desktop audits on changed content pages
+        run: |
+          CHROME_PATH="$(find "$HOME/.cache/ms-playwright" -type f -name chrome -perm -111 | head -n 1)"
+          test -n "$CHROME_PATH"
+          for page in number-to-words percentage text-counter savings bmr-calculator currency-converter; do
+            npx --yes lighthouse@12.8.2 "http://127.0.0.1:4174/$page.html" --chrome-path="$CHROME_PATH" --chrome-flags="--headless --no-sandbox" --output=json --output-path="./lighthouse-$page-mobile.json"
+            npx --yes lighthouse@12.8.2 "http://127.0.0.1:4174/$page.html" --preset=desktop --chrome-path="$CHROME_PATH" --chrome-flags="--headless --no-sandbox" --output=json --output-path="./lighthouse-$page-desktop.json"
+          done
+      - name: Upload changed-page Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: content-pages-lighthouse-reports
+          path: qa/tool-regression/lighthouse-*.json
           if-no-files-found: ignore
           retention-days: 14
       - name: Upload Playwright report and traces
