@@ -41,6 +41,17 @@ h1{color:#17264a!important}
 </script>
 <link rel="icon" type="image/svg+xml" href="/infojano-mark.svg">
 <link rel="shortcut icon" href="/infojano-mark.svg" type="image/svg+xml">
+<script>
+(function () {
+  var path = window.location.pathname;
+  if (window.location.hostname === "barsulkhan.github.io" &&
+      (path === "/InfoJano" || path.indexOf("/InfoJano/") === 0)) {
+    window.location.replace("https://infojano.com" +
+      path.slice("/InfoJano".length) +
+      window.location.search + window.location.hash);
+  }
+})();
+</script>
 </head><body>
 
 <main>
