@@ -67,6 +67,17 @@ main > section:not([style]) h2,main > section:not([style]) h3{line-height:1.3;ov
 }
 </script>
 <link rel="icon" type="image/svg+xml" href="./infojano-mark.svg">
+<script>
+(function () {
+  var path = window.location.pathname;
+  if (window.location.hostname === "barsulkhan.github.io" &&
+      (path === "/InfoJano" || path.indexOf("/InfoJano/") === 0)) {
+    window.location.replace("https://infojano.com" +
+      path.slice("/InfoJano".length) +
+      window.location.search + window.location.hash);
+  }
+})();
+</script>
 </head>
 <body>
 
